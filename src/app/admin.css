@@ -8,7 +8,7 @@
    stylesheet: a component rule is a single `ms-` prefixed class (`.ms-panel`),
    and a rule on a bare element is `:where(.ms) :where(el)`, which scopes it
    without raising its specificity, so any class and any inline style still wins.
-   Never `ad-`: ad blockers hide `.ad-main`, `.ad-panel` and the like on every
+   Never `ad-`: ad blockers hide names like ad-main and ad-panel on every
    site, which blanked the console in 1.67 (no-ad-classes.test.ts guards it).
 
    Colour is used in tested pairs (WCAG 2.2 AA). Text is 4.5:1 or better on every
