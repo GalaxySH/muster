@@ -113,18 +113,18 @@ export function DigestSettingsPanel({
         </Button>
       </SettingRow>
 
-      <div className="ad-stack">
+      <div className="ms-stack">
         {enabled && health === "ok" ? (
           <Status tone="ok">Last run: {fmtTime(lastRunAt)}</Status>
         ) : (
-          <p className="ad-muted">Last run: {fmtTime(lastRunAt)}</p>
+          <p className="ms-muted">Last run: {fmtTime(lastRunAt)}</p>
         )}
         {enabled && broken && (
           <Notice tone="danger" title={brokenTitle}>
             {healthNote}
           </Notice>
         )}
-        {enabled && !broken && healthNote && <p className="ad-muted">{healthNote}</p>}
+        {enabled && !broken && healthNote && <p className="ms-muted">{healthNote}</p>}
 
         <Field
           label="Recipients"
@@ -135,11 +135,11 @@ export function DigestSettingsPanel({
             onChange={(e) => setDraft(e.target.value)}
             rows={2}
             placeholder="scheduler@wisc.edu, backup@example.com"
-            className="ad-input--block"
+            className="ms-input--block"
           />
         </Field>
       </div>
-      <div className="ad-actions">
+      <div className="ms-actions">
         <Button variant="primary" onClick={save} pending={pendingSave} pendingLabel="Saving…">
           Save recipients
         </Button>

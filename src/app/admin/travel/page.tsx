@@ -28,18 +28,18 @@ export default async function AdminTravelPage() {
       title="Upcoming travel"
       description="Travel for the next three weeks. Mark each one resolved once you have worked it into the schedule."
     >
-      <div className="ad-stack">
+      <div className="ms-stack">
         {/* The late-travel toggles live with the semester. */}
         <PageSettings summary="On the Semester page">
-          <p className="ad-ls-settings-link">
+          <p className="ms-ls-settings-link">
             <Link href="/admin/terms">Travel settings</Link>
           </p>
         </PageSettings>
 
         <Panel flush as="div">
-          <div className="ad-toolbar">
-            <div className="ad-toolbar-end">
-              <span className="ad-ls-count">
+          <div className="ms-toolbar">
+            <div className="ms-toolbar-end">
+              <span className="ms-ls-count">
                 {total} {total === 1 ? "trip" : "trips"}
               </span>
             </div>
@@ -47,7 +47,7 @@ export default async function AdminTravelPage() {
           {weeks.length === 0 ? (
             <EmptyState>No travel in the next three weeks.</EmptyState>
           ) : (
-            <table className="ad-table ad-table--stack ad-table--middle">
+            <table className="ms-table ms-table--stack ms-table--middle">
               <thead>
                 <tr>
                   <th scope="col">Student</th>
@@ -60,7 +60,7 @@ export default async function AdminTravelPage() {
               </thead>
               {weeks.map((w) => (
                 <tbody key={w.weekStart}>
-                  <tr className="ad-tr-group ad-ls-group">
+                  <tr className="ms-tr-group ms-ls-group">
                     <th scope="colgroup" colSpan={6}>
                       Week of {formatDayLabel(w.weekStart)}
                     </th>

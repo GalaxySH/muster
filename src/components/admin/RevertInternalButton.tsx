@@ -42,7 +42,7 @@ export function RevertInternalButton({ studentEmail }: { studentEmail: string })
     );
   }
   return (
-    <span className="ad-row">
+    <span className="ms-row">
       <span>Discard the adjustments?</span>
       <Button variant="danger-fill" onClick={revert} pending={pending} pendingLabel="Reverting…">
         Discard

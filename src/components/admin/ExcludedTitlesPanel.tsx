@@ -51,10 +51,10 @@ export function ExcludedTitlesPanel({ titles }: { titles: string[] }) {
           onChange={(e) => setDraft(e.target.value)}
           rows={3}
           placeholder="Dining Advisor Board Member (DAB)"
-          className="ad-input--block"
+          className="ms-input--block"
         />
       </Field>
-      <div className="ad-actions">
+      <div className="ms-actions">
         <Button variant="primary" onClick={save} pending={pending} pendingLabel="Saving…">
           Save excluded titles
         </Button>

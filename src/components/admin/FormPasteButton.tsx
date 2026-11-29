@@ -118,10 +118,10 @@ export function FormPasteButton({
           {results ? (
             <ResultList results={results} onDone={close} />
           ) : (
-            <div className="ad-stack ad-dg-body">
+            <div className="ms-stack ms-dg-body">
               {!plan && (
                 <>
-                  <p className="ad-muted">
+                  <p className="ms-muted">
                     In the response sheet, pick the row and use Muster &gt; Copy response for
                     Muster. Then paste it here.
                   </p>
@@ -131,7 +131,7 @@ export function FormPasteButton({
                       value={text}
                       onChange={(e) => setText(e.target.value)}
                       placeholder="MUSTER-FORM v1"
-                      className="ad-input--block ad-input--mono ad-dg-paste"
+                      className="ms-input--block ms-input--mono ms-dg-paste"
                     />
                   </Field>
                   {read && "error" in read && (
@@ -144,13 +144,13 @@ export function FormPasteButton({
 
               {plan && (
                 <>
-                  <div className="ad-strong">{plan.name}</div>
+                  <div className="ms-strong">{plan.name}</div>
                   {plan.warnings.map((w) => (
                     <Notice key={w} tone="warning">
                       {w}
                     </Notice>
                   ))}
-                  <div className="ad-stack ad-stack--tight">
+                  <div className="ms-stack ms-stack--tight">
                     {plan.steps.map((s) => (
                       <StepRow
                         key={s.id}
@@ -164,9 +164,9 @@ export function FormPasteButton({
                 </>
               )}
 
-              {badDates && <p className="ad-error">Fix the travel dates first.</p>}
+              {badDates && <p className="ms-error">Fix the travel dates first.</p>}
 
-              <div className="ad-actions">
+              <div className="ms-actions">
                 <Button
                   variant="primary"
                   pending={pending}
@@ -205,13 +205,13 @@ function StepRow({
   onDates: (d: { start: string; end: string }) => void;
 }) {
   return (
-    <div className={on ? "ad-dg-step" : "ad-dg-step ad-dg-step--off"}>
+    <div className={on ? "ms-dg-step" : "ms-dg-step ms-dg-step--off"}>
       <CheckRow label={step.label}>
         <input type="checkbox" checked={on} onChange={(e) => onToggle(e.target.checked)} />
       </CheckRow>
-      <div className="ad-dg-step-body">
+      <div className="ms-dg-step-body">
         {step.kind === "travel" ? (
-          <div className="ad-dg-step-dates">
+          <div className="ms-dg-step-dates">
             <input
               type="date"
               value={step.start}
@@ -227,15 +227,15 @@ function StepRow({
             />
           </div>
         ) : (
-          <div className="ad-prewrap">{step.value}</div>
+          <div className="ms-prewrap">{step.value}</div>
         )}
         {step.kind === "travel" && step.travelNote && (
-          <div className="ad-dg-step-note">Note: {step.travelNote}</div>
+          <div className="ms-dg-step-note">Note: {step.travelNote}</div>
         )}
         {step.current && step.kind !== "notes" && (
-          <div className="ad-dg-step-note">On file: {step.current}</div>
+          <div className="ms-dg-step-note">On file: {step.current}</div>
         )}
-        {step.note && <div className="ad-dg-step-note">{step.note}</div>}
+        {step.note && <div className="ms-dg-step-note">{step.note}</div>}
       </div>
     </div>
   );
@@ -244,22 +244,22 @@ function StepRow({
 function ResultList({ results, onDone }: { results: StepResult[]; onDone: () => void }) {
   const failed = results.filter((r) => !r.ok).length;
   return (
-    <div className="ad-stack ad-dg-body">
+    <div className="ms-stack ms-dg-body">
       <Notice tone={failed === 0 ? "success" : "warning"} role="status">
         {failed === 0
           ? "All changes applied."
           : `${failed} of ${results.length} didn't apply. The rest did.`}
       </Notice>
-      <div className="ad-stack ad-stack--tight">
+      <div className="ms-stack ms-stack--tight">
         {results.map((r) => (
-          <div key={r.id} className="ad-dg-result">
+          <div key={r.id} className="ms-dg-result">
             <Pill tone={r.ok ? "success" : "danger"}>{r.ok ? "done" : "failed"}</Pill>
             <span>{r.label}</span>
-            {r.error && <span className="ad-danger-text">{r.error}</span>}
+            {r.error && <span className="ms-danger-text">{r.error}</span>}
           </div>
         ))}
       </div>
-      <div className="ad-actions">
+      <div className="ms-actions">
         <Button variant="primary" onClick={onDone}>
           Done
         </Button>

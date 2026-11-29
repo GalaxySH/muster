@@ -41,10 +41,10 @@ export default async function AdminSchedulePlanPage() {
       width="form"
       back={{ href: "/admin/schedule", label: "Schedule" }}
     >
-      <div className="ad-stack">
+      <div className="ms-stack">
         <Panel title="Import a plan">
-          <div className="ad-stack">
-            <p className="ad-muted">
+          <div className="ms-stack">
+            <p className="ms-muted">
               Export the shift schedule for one week from W2W as a CSV and upload it here. The plan
               is the shift budget: Muster fills names into these exact shifts and never adds or
               removes any. Importing a new file replaces the current plan.
@@ -69,8 +69,8 @@ export default async function AdminSchedulePlanPage() {
             )
           }
         >
-          <div className="ad-stack">
-            <p className="ad-muted">
+          <div className="ms-stack">
+            <p className="ms-muted">
               Upload the Employee Details export from W2W so schedule exports use the exact names
               W2W knows.
             </p>
@@ -103,7 +103,7 @@ function ExportCard({ model }: { model: ExportModel | { reason: "no-plan" | "no-
   if ("reason" in model) {
     return (
       <Panel title="Export for W2W">
-        <p className="ad-muted">{EXPORT_EMPTY_LINE[model.reason]}</p>
+        <p className="ms-muted">{EXPORT_EMPTY_LINE[model.reason]}</p>
       </Panel>
     );
   }
@@ -115,13 +115,13 @@ function ExportCard({ model }: { model: ExportModel | { reason: "no-plan" | "no-
 
   return (
     <Panel title="Export for W2W">
-      <div className="ad-stack">
-        <p className="ad-muted">
+      <div className="ms-stack">
+        <p className="ms-muted">
           Two files, one per weekend rotation. Upload each into an empty unpublished W2W week, then
           use W2W&apos;s Import to copy the weeks forward, alternating A and B. Every file holds all{" "}
           {total} planned shifts.
         </p>
-        <div className="ad-row">
+        <div className="ms-row">
           <ButtonLink href="/admin/schedule/plan/export?week=a" download>
             Download week A ({total - openA} filled, {openA} open)
           </ButtonLink>
@@ -142,7 +142,7 @@ function ExportCard({ model }: { model: ExportModel | { reason: "no-plan" | "no-
               The schedule places these students on shifts the plan has no seat for, so they are not
               in the file:
             </p>
-            <ul className="ad-bullets ad-bullets--scroll">
+            <ul className="ms-bullets ms-bullets--scroll">
               {warnings.overflow.map((o, i) => (
                 <li key={i}>
                   {o.displayName} · {o.blockLabel}
@@ -158,7 +158,7 @@ function ExportCard({ model }: { model: ExportModel | { reason: "no-plan" | "no-
               clears their shifts in W2W. To keep them, generate the schedule again with
               &quot;Repair only&quot; turned on.
             </p>
-            <ul className="ad-bullets ad-bullets--scroll">
+            <ul className="ms-bullets ms-bullets--scroll">
               {warnings.droppedNames.map((d) => (
                 <li key={d.name}>
                   {d.name} · {d.rowCount} shift{d.rowCount === 1 ? "" : "s"}
@@ -174,7 +174,7 @@ function ExportCard({ model }: { model: ExportModel | { reason: "no-plan" | "no-
               and their shifts will import unassigned. Fix the name in the W2W employee list, then
               re-upload the Employee Details export here:
             </p>
-            <ul className="ad-bullets">
+            <ul className="ms-bullets">
               {warnings.lossyNames.map((n) => (
                 <li key={n.email}>
                   {n.name} ({n.email})
@@ -185,11 +185,11 @@ function ExportCard({ model }: { model: ExportModel | { reason: "no-plan" | "no-
         )}
         {warnings.fallback.length > 0 && (
           <Notice tone="warning">
-            <p className="ad-strong">
+            <p className="ms-strong">
               Names guessed from the roster (not in the W2W name list). Check them against W2W
               before uploading; a name W2W doesn&apos;t recognize leaves the shift unassigned:
             </p>
-            <ul className="ad-bullets">
+            <ul className="ms-bullets">
               {warnings.fallback.map((f) => (
                 <li key={f.email}>
                   {f.name} ({f.email})
@@ -199,7 +199,7 @@ function ExportCard({ model }: { model: ExportModel | { reason: "no-plan" | "no-
           </Notice>
         )}
         {warnings.unmatchedRowCount > 0 && (
-          <p className="ad-muted">
+          <p className="ms-muted">
             {warnings.unmatchedRowCount} shifts have no matching Muster block and export open (see
             below).
           </p>
@@ -216,14 +216,14 @@ function PlanReport({ model }: { model: PlanPageModel }) {
   return (
     <>
       <Panel title="Current plan">
-        <div className="ad-stack ad-stack--tight">
+        <div className="ms-stack ms-stack--tight">
           <p>
             <strong>{meta.sourceFilename}</strong> · {meta.rowCount} shifts · weekend rotation{" "}
             {meta.rotationWeek.toUpperCase()} · imported {meta.importedAt.toLocaleString()} by{" "}
             {meta.importedBy}
           </p>
-          <p className="ad-muted">{perPosition.map((p) => `${p.name} ${p.rows}`).join(" · ")}</p>
-          <p className="ad-muted">
+          <p className="ms-muted">{perPosition.map((p) => `${p.name} ${p.rows}`).join(" · ")}</p>
+          <p className="ms-muted">
             {report.matchedCount} of {meta.rowCount} shifts match a Muster block
             {model.assignedRowCount > 0 && <> · {model.assignedRowCount} came in with a name</>}
           </p>
@@ -232,7 +232,7 @@ function PlanReport({ model }: { model: PlanPageModel }) {
 
       {report.unknownPositions.length > 0 && (
         <Notice tone="danger" title="W2W positions with no Muster mapping">
-          <ul className="ad-bullets">
+          <ul className="ms-bullets">
             {report.unknownPositions.map((p) => (
               <li key={p.w2wPositionId}>
                 {p.w2wPositionName} (id {p.w2wPositionId})
@@ -248,13 +248,13 @@ function PlanReport({ model }: { model: PlanPageModel }) {
 
       {report.unmatched.length > 0 && (
         <Panel title={<>Shifts with no matching block ({unmatchedRows})</>}>
-          <div className="ad-stack ad-stack--tight">
-            <p className="ad-muted">
+          <div className="ms-stack ms-stack--tight">
+            <p className="ms-muted">
               These shifts stay in the plan and export unassigned. To let Muster fill them, adjust
               the blocks on <Link href="/admin/positions">Positions</Link> or the shifts in W2W
               until the times agree.
             </p>
-            <ul className="ad-bullets">
+            <ul className="ms-bullets">
               {report.unmatched.map((u, i) => (
                 <li key={i}>
                   {u.w2wPositionName} · {DAY_TYPE_LABEL[u.dayType]}{" "}
@@ -269,23 +269,23 @@ function PlanReport({ model }: { model: PlanPageModel }) {
       )}
 
       <Panel flush title="Plan seats vs staffing targets">
-        <div className="ad-panel-pad">
+        <div className="ms-panel-pad">
           <Disclosure panel={false} title="What Seats and Target mean">
-            <p className="ad-muted">
+            <p className="ms-muted">
               Seats is the most shifts the plan holds on one day for that block. The import option
               “Set staffing targets from this plan” writes that number as the block target.
             </p>
           </Disclosure>
         </div>
-        <table className="ad-table ad-table--stack">
+        <table className="ms-table ms-table--stack">
           <thead>
             <tr>
               <th scope="col">Position</th>
               <th scope="col">Block</th>
-              <th scope="col" className="ad-num">
+              <th scope="col" className="ms-num">
                 Seats
               </th>
-              <th scope="col" className="ad-num">
+              <th scope="col" className="ms-num">
                 Target
               </th>
             </tr>
@@ -303,10 +303,10 @@ function PlanReport({ model }: { model: PlanPageModel }) {
                     </>
                   )}
                 </td>
-                <td data-label="Seats" className="ad-num">
+                <td data-label="Seats" className="ms-num">
                   {line.planSeats}
                 </td>
-                <td data-label="Target" className="ad-num">
+                <td data-label="Target" className="ms-num">
                   <TargetCell target={line.desiredCapacity} seats={line.planSeats} />
                 </td>
               </tr>
@@ -320,7 +320,7 @@ function PlanReport({ model }: { model: PlanPageModel }) {
 
 /** The block's target, marked when it is not what the plan holds. */
 function TargetCell({ target, seats }: { target: number | null | undefined; seats: number }) {
-  if (target == null) return <span className="ad-warning-text">none</span>;
+  if (target == null) return <span className="ms-warning-text">none</span>;
   if (target === seats) return <>{target}</>;
   return (
     <>

@@ -91,13 +91,13 @@ export function MarkScheduledButton({
   }
 
   return (
-    <div ref={menuRef} className={scheduled ? "ad-dg-split ad-dg-split--on" : "ad-dg-split"}>
+    <div ref={menuRef} className={scheduled ? "ms-dg-split ms-dg-split--on" : "ms-dg-split"}>
       <Button
         onClick={toggle}
         pending={pending}
         pendingLabel="saving…"
         aria-pressed={scheduled}
-        className="ad-dg-split-main"
+        className="ms-dg-split-main"
       >
         {scheduled ? (
           <>
@@ -112,16 +112,16 @@ export function MarkScheduledButton({
         aria-haspopup="menu"
         aria-expanded={menuOpen}
         onClick={() => setMenuOpen((o) => !o)}
-        className="ad-dg-split-caret"
+        className="ms-dg-split-caret"
       >
         <FontAwesomeIcon icon={faCaretDown} aria-hidden />
       </Button>
       {menuOpen && (
-        <div role="menu" className="ad-menu ad-menu--below">
+        <div role="menu" className="ms-menu ms-menu--below">
           <button
             type="button"
             role="menuitem"
-            className="ad-menu-item"
+            className="ms-menu-item"
             onClick={() => {
               // Focus goes back to the caret first, so the dialog returns it
               // there when it closes (this item is gone by then).

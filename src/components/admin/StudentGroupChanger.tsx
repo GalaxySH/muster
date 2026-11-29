@@ -54,7 +54,7 @@ export function StudentGroupChanger({
 
   return (
     <Field label="Group" htmlFor={selectId}>
-      <div className="ad-row">
+      <div className="ms-row">
         <select
           id={selectId}
           value={target}
@@ -63,7 +63,7 @@ export function StudentGroupChanger({
             setMsg(null);
           }}
           disabled={pending}
-          className="ad-st-grow"
+          className="ms-st-grow"
         >
           <option value={NO_GROUP}>No group</option>
           {options.map((o) => (
@@ -83,7 +83,7 @@ export function StudentGroupChanger({
       </div>
       {msg &&
         (msg.ok ? (
-          <p role="status" className="ad-help ad-success-text">
+          <p role="status" className="ms-help ms-success-text">
             {msg.text}
           </p>
         ) : (

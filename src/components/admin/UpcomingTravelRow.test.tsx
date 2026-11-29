@@ -43,7 +43,7 @@ describe("UpcomingTravelRow", () => {
     const note = screen.getByText(LONG_NOTE);
     expect(note).toHaveAttribute("title", LONG_NOTE);
     // The class carries the two-line clamp (admin-lists.css).
-    expect(note).toHaveClass("ad-ls-note");
+    expect(note).toHaveClass("ms-ls-note");
   });
 
   it("shows nothing extra when there is no note", () => {
@@ -68,7 +68,7 @@ describe("UpcomingTravelRow", () => {
     expect(name.compareDocumentPosition(thumb) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(thumb.compareDocumentPosition(dates) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // A flex wrapper hugs the button, with no baseline gap below it.
-    expect(thumb.parentElement).toHaveClass("ad-ls-proof");
+    expect(thumb.parentElement).toHaveClass("ms-ls-proof");
     expect(thumb.closest('td[data-label="Proof"]')).not.toBeNull();
     // The dates sit in their own column, so the thumbnails line up from row to row.
     expect(dates.closest('td[data-label="Dates"]')).not.toBeNull();
@@ -93,14 +93,14 @@ describe("UpcomingTravelRow", () => {
   it("keeps the late cues", () => {
     const { container } = renderRow(entry({ excused: false }));
     expect(screen.getByText("late")).toBeInTheDocument();
-    expect(container.querySelector("tr")).toHaveClass("ad-tr--danger");
+    expect(container.querySelector("tr")).toHaveClass("ms-tr--danger");
   });
 
   it("carries both cues on a trip that is late and resolved", () => {
     const { container } = renderRow(entry({ excused: false, resolved: true }));
     const row = container.querySelector("tr");
-    expect(row).toHaveClass("ad-tr--danger");
-    expect(row).toHaveClass("ad-tr--success");
+    expect(row).toHaveClass("ms-tr--danger");
+    expect(row).toHaveClass("ms-tr--success");
     expect(screen.getByText("late")).toBeInTheDocument();
     expect(screen.getByRole("checkbox")).toBeChecked();
   });
@@ -108,8 +108,8 @@ describe("UpcomingTravelRow", () => {
   it("marks a resolved trip that is not late as resolved only", () => {
     const { container } = renderRow(entry({ resolved: true }));
     const row = container.querySelector("tr");
-    expect(row).toHaveClass("ad-tr--success");
-    expect(row).not.toHaveClass("ad-tr--danger");
+    expect(row).toHaveClass("ms-tr--success");
+    expect(row).not.toHaveClass("ms-tr--danger");
   });
 
   it("says no proof on a late entry without one", () => {
@@ -130,7 +130,7 @@ describe("UpcomingTravelRow", () => {
       .parentElement as HTMLElement;
     // The class lets the cell break a word anywhere (admin-lists.css).
     expect(column.tagName).toBe("TD");
-    expect(column).toHaveClass("ad-ls-break");
+    expect(column).toHaveClass("ms-ls-break");
   });
 
   it("shows no separator without a position", () => {

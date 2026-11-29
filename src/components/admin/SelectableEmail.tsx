@@ -20,7 +20,7 @@ export function SelectableEmail({ email }: { email: string }) {
   }
 
   return (
-    <span ref={ref} onClick={selectAll} title="Click to select" className="ad-st-email">
+    <span ref={ref} onClick={selectAll} title="Click to select" className="ms-st-email">
       {email}
     </span>
   );

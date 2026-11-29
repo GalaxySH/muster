@@ -109,8 +109,8 @@ export function ScheduleEmailSettingsPanel({
 
   return (
     <Panel id="schedule-email" title="Schedule email">
-      <div className="ad-stack">
-        <p className="ad-muted">
+      <div className="ms-stack">
+        <p className="ms-muted">
           The email you send a student from their page once their schedule is in When2Work.
         </p>
 
@@ -119,7 +119,7 @@ export function ScheduleEmailSettingsPanel({
             id="se-subject"
             value={draft.subject}
             onChange={(e) => set("subject", e.target.value)}
-            className="ad-input--block"
+            className="ms-input--block"
           />
         </Field>
 
@@ -129,7 +129,7 @@ export function ScheduleEmailSettingsPanel({
             value={draft.body}
             onChange={(e) => set("body", e.target.value)}
             rows={12}
-            className="ad-input--block ad-input--mono"
+            className="ms-input--block ms-input--mono"
           />
         </Field>
         <Disclosure title="Variables you can use" panel={false}>
@@ -143,7 +143,7 @@ export function ScheduleEmailSettingsPanel({
             <code>{"<mark>"}</code> for bold, italics, underline and highlight, e.g.{" "}
             <code>{"<b>Welcome!</b>"}</code>.
           </p>
-          <table className="ad-table ad-se-vars">
+          <table className="ms-table ms-se-vars">
             <thead>
               <tr>
                 <th scope="col">Variable</th>
@@ -168,7 +168,7 @@ export function ScheduleEmailSettingsPanel({
             id="se-font"
             value={draft.font}
             onChange={(e) => set("font", e.target.value)}
-            className="ad-se-font"
+            className="ms-se-font"
           >
             {EMAIL_FONTS.map((f) => (
               <option key={f.id} value={f.id} style={f.stack ? { fontFamily: f.stack } : undefined}>
@@ -178,17 +178,17 @@ export function ScheduleEmailSettingsPanel({
           </select>
         </Field>
 
-        <div className="ad-field">
-          <div className="ad-label">Preview with sample values</div>
-          <div className="ad-se-preview">
+        <div className="ms-field">
+          <div className="ms-label">Preview with sample values</div>
+          <div className="ms-se-preview">
             {preview.ok ? (
               <>
-                <div className="ad-se-preview-subject">{preview.email.subject}</div>
+                <div className="ms-se-preview-subject">{preview.email.subject}</div>
                 {/* Sanitized by renderScheduleEmail; the schedule table is app-built. */}
                 <div dangerouslySetInnerHTML={{ __html: preview.email.html }} />
               </>
             ) : (
-              <div className="ad-danger-text">The template has a problem: {preview.error}</div>
+              <div className="ms-danger-text">The template has a problem: {preview.error}</div>
             )}
           </div>
         </div>
@@ -203,19 +203,19 @@ export function ScheduleEmailSettingsPanel({
             value={draft.cc}
             onChange={(e) => set("cc", e.target.value)}
             placeholder="team@wisc.edu"
-            className="ad-input--block"
+            className="ms-input--block"
           />
         </Field>
 
-        <fieldset className="ad-fieldset ad-se-sender">
-          <legend className="ad-label">Sender</legend>
+        <fieldset className="ms-fieldset ms-se-sender">
+          <legend className="ms-label">Sender</legend>
           <input
             aria-label="Sender name"
             value={draft.fromName}
             onChange={(e) => set("fromName", e.target.value)}
-            className="ad-se-sender-name"
+            className="ms-se-sender-name"
           />
-          <span className="ad-se-sender-address">
+          <span className="ms-se-sender-address">
             <input
               aria-label="Sender address"
               value={draft.fromLocal}
@@ -237,7 +237,7 @@ export function ScheduleEmailSettingsPanel({
         />
       </SettingRow>
 
-      <div className="ad-actions">
+      <div className="ms-actions">
         <Button
           variant="primary"
           onClick={save}
@@ -254,24 +254,24 @@ export function ScheduleEmailSettingsPanel({
           Reset to default
         </Button>
       </div>
-      <p className="ad-help ad-se-after-help">
+      <p className="ms-help ms-se-after-help">
         {dirty
           ? "Save your changes to send a test."
           : `The test goes only to ${adminEmail}, filled with sample values.`}
       </p>
       {msg && (
-        <ActionMessage ok={msg.ok} as="p" className="ad-se-after-help">
+        <ActionMessage ok={msg.ok} as="p" className="ms-se-after-help">
           {msg.text}
         </ActionMessage>
       )}
       {confirmReset && (
         <Modal label="Reset to default" onClose={() => setConfirmReset(false)} maxWidth="440px">
-          <p className="ad-strong">Reset the email to the default?</p>
+          <p className="ms-strong">Reset the email to the default?</p>
           <p>
             The subject, email text and font go back to the default version, and any changes you
             made to them are lost. The cc email, sender and other settings stay as they are.
           </p>
-          <div className="ad-actions ad-actions--end">
+          <div className="ms-actions ms-actions--end">
             <Button onClick={() => setConfirmReset(false)}>Cancel</Button>
             <Button
               variant="danger-fill"

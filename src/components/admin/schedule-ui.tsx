@@ -10,7 +10,7 @@
  *
  * Hook-free, so server pages and client components can both import it. Every
  * colour is a console token (app/admin.css), so these only resolve inside the
- * console's `.ad` root, which is the only place they are rendered.
+ * console's `.ms` root, which is the only place they are rendered.
  */
 import type { HealthBar } from "@/lib/admin/schedule-health-view";
 import type { FrozenReason } from "@/lib/domain/scheduling/run-warnings";
@@ -22,10 +22,10 @@ export const FROZEN_LABEL: Record<FrozenReason, string> = {
   kept: "kept",
 };
 
-const TONE_TEXT_CLASS = { danger: "ad-danger-text", warning: "ad-warning-text" } as const;
+const TONE_TEXT_CLASS = { danger: "ms-danger-text", warning: "ms-warning-text" } as const;
 const TONE_FILL_CLASS = {
-  danger: "ad-bar-fill ad-bar-fill--danger",
-  warning: "ad-bar-fill ad-bar-fill--warning",
+  danger: "ms-bar-fill ms-bar-fill--danger",
+  warning: "ms-bar-fill ms-bar-fill--warning",
 } as const;
 
 /**
@@ -35,14 +35,14 @@ const TONE_FILL_CLASS = {
  */
 export function Bar({ bar }: { bar: HealthBar }) {
   return (
-    <div className="ad-gr-bar">
-      <div className="ad-gr-bar-head">
+    <div className="ms-gr-bar">
+      <div className="ms-gr-bar-head">
         <span className={bar.tone ? TONE_TEXT_CLASS[bar.tone] : undefined}>{bar.label}</span>
-        <span className="ad-muted">{bar.caption}</span>
+        <span className="ms-muted">{bar.caption}</span>
       </div>
-      <div className="ad-bar">
+      <div className="ms-bar">
         <div
-          className={bar.tone ? TONE_FILL_CLASS[bar.tone] : "ad-bar-fill"}
+          className={bar.tone ? TONE_FILL_CLASS[bar.tone] : "ms-bar-fill"}
           style={{ width: `${bar.percent}%` }}
         />
       </div>

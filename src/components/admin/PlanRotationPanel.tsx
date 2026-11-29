@@ -43,8 +43,8 @@ export function PlanRotationPanel({
   }
 
   return (
-    <div className="ad-pl-rotation" role="radiogroup" aria-label="Weekend rotation">
-      <span className="ad-pl-rotation-label">Weekend rotation:</span>
+    <div className="ms-pl-rotation" role="radiogroup" aria-label="Weekend rotation">
+      <span className="ms-pl-rotation-label">Weekend rotation:</span>
       {(["a", "b"] as const).map((week) => (
         <CheckRow key={week} label={`Week ${week.toUpperCase()}`}>
           <input

@@ -122,9 +122,9 @@ export function TermDetailsForm({
 
   return (
     <Panel title="Details">
-      <section className="ad-su-group ad-su-group--first">
-        <h3 className="ad-minititle">Dates</h3>
-        <div className="ad-fields">
+      <section className="ms-su-group ms-su-group--first">
+        <h3 className="ms-minititle">Dates</h3>
+        <div className="ms-fields">
           <Field label="Name" htmlFor="term-name">
             <input
               id="term-name"
@@ -165,9 +165,9 @@ export function TermDetailsForm({
         </div>
       </section>
 
-      <section id="closes" className="ad-su-group ad-anchor">
-        <h3 className="ad-minititle">Shift Leads</h3>
-        <div className="ad-su-medium">
+      <section id="closes" className="ms-su-group ms-anchor">
+        <h3 className="ms-minititle">Shift Leads</h3>
+        <div className="ms-su-medium">
           <Field
             label="Closes per Shift Lead"
             htmlFor="term-closes"
@@ -180,7 +180,7 @@ export function TermDetailsForm({
           >
             <input
               id="term-closes"
-              className="ad-su-narrow"
+              className="ms-su-narrow"
               type="number"
               min={0}
               max={MAX_CLOSE_REQUIREMENT}
@@ -192,9 +192,9 @@ export function TermDetailsForm({
         </div>
       </section>
 
-      <section id="travel" className="ad-su-group ad-anchor">
-        <h3 className="ad-minititle">Travel</h3>
-        <div className="ad-su-medium">
+      <section id="travel" className="ms-su-group ms-anchor">
+        <h3 className="ms-minititle">Travel</h3>
+        <div className="ms-su-medium">
           <Field
             label="Travel excusal cutoff"
             htmlFor="term-travel-cutoff"
@@ -208,7 +208,7 @@ export function TermDetailsForm({
                 {travel.isCustom && !resetCutoff && (
                   <>
                     {" "}
-                    <button type="button" onClick={resetToDefault} className="ad-linkbtn">
+                    <button type="button" onClick={resetToDefault} className="ms-linkbtn">
                       Reset to default
                     </button>
                   </>
@@ -218,7 +218,7 @@ export function TermDetailsForm({
           >
             <input
               id="term-travel-cutoff"
-              className="ad-su-narrow"
+              className="ms-su-narrow"
               type="date"
               value={cutoff}
               onChange={(e) => {
@@ -229,7 +229,7 @@ export function TermDetailsForm({
             />
           </Field>
         </div>
-        <div className="ad-stack ad-stack--tight ad-su-below">
+        <div className="ms-stack ms-stack--tight ms-su-below">
           <CheckRow
             label="Accept late travel"
             help="Students can keep adding travel after the cutoff. Those entries are marked late and are not excused."
@@ -264,9 +264,9 @@ export function TermDetailsForm({
         </div>
       </section>
 
-      <section className="ad-su-group">
-        <h3 className="ad-minititle">Messages</h3>
-        <div className="ad-stack">
+      <section className="ms-su-group">
+        <h3 className="ms-minititle">Messages</h3>
+        <div className="ms-stack">
           <Field
             label="Schedule note"
             htmlFor="term-schedule-note"
@@ -274,7 +274,7 @@ export function TermDetailsForm({
           >
             <textarea
               id="term-schedule-note"
-              className="ad-input--block"
+              className="ms-input--block"
               value={draft.scheduleNote}
               maxLength={SCHEDULE_NOTE_MAX}
               rows={2}
@@ -288,14 +288,14 @@ export function TermDetailsForm({
           >
             <textarea
               id="term-system-message"
-              className="ad-input--block"
+              className="ms-input--block"
               value={draft.systemMessage}
               maxLength={SYSTEM_MESSAGE_MAX}
               rows={3}
               onChange={(e) => set("systemMessage", e.target.value)}
             />
           </Field>
-          <div className="ad-su-narrow">
+          <div className="ms-su-narrow">
             <Field label="Message color" htmlFor="term-message-tone">
               <select
                 id="term-message-tone"
@@ -311,10 +311,10 @@ export function TermDetailsForm({
             </Field>
           </div>
           {draft.systemMessage.trim() && (
-            <div className="ad-field">
-              <span className="ad-label">Preview</span>
+            <div className="ms-field">
+              <span className="ms-label">Preview</span>
               {/* The student design's own notice, as /me renders it. */}
-              <div className="sf-scope ad-su-preview">
+              <div className="sf-scope ms-su-preview">
                 <StudentNotice tone={draft.systemMessageTone} role="note">
                   <p className="sf-prewrap">{draft.systemMessage.trim()}</p>
                 </StudentNotice>
@@ -324,7 +324,7 @@ export function TermDetailsForm({
         </div>
       </section>
 
-      <div className="ad-actions">
+      <div className="ms-actions">
         <Button
           variant="primary"
           size="md"

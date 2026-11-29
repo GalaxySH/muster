@@ -40,10 +40,10 @@ export default async function AdminW2wPage() {
         </>
       }
     >
-      <div className="ad-stack">
+      <div className="ms-stack">
         {dangers.length > 0 && (
           <Notice tone="danger" title="Problems">
-            <ul className="ad-bullets">
+            <ul className="ms-bullets">
               {dangers.map((issue, i) => (
                 <li key={i}>{issue.message}</li>
               ))}
@@ -52,7 +52,7 @@ export default async function AdminW2wPage() {
         )}
         {warnings.length > 0 && (
           <Notice tone="warning" title="Worth a look">
-            <ul className="ad-bullets">
+            <ul className="ms-bullets">
               {warnings.map((issue, i) => (
                 <li key={i}>{issue.message}</li>
               ))}
@@ -74,18 +74,18 @@ export default async function AdminW2wPage() {
 
         <Panel title="Current plan">
           {model.plan ? (
-            <div className="ad-stack ad-stack--tight">
+            <div className="ms-stack ms-stack--tight">
               <p>
                 <strong>{model.plan.sourceFilename}</strong> · {model.plan.rowCount} shifts ·
                 imported {model.plan.importedAt.toLocaleString()}
               </p>
-              <div className="ad-row ad-row--between">
+              <div className="ms-row ms-row--between">
                 <PlanRotationPanel planId={model.plan.id} rotationWeek={model.plan.rotationWeek} />
                 <Link href="/admin/schedule/plan">Open the W2W shift plan</Link>
               </div>
             </div>
           ) : (
-            <p className="ad-muted">
+            <p className="ms-muted">
               No plan is imported yet. Import one on the{" "}
               <Link href="/admin/schedule/plan">W2W plan</Link> page to check this mapping against
               real shifts.
@@ -94,24 +94,24 @@ export default async function AdminW2wPage() {
         </Panel>
 
         <Panel title="W2W names">
-          <div className="ad-stack ad-stack--tight">
-            <p className="ad-muted">
+          <div className="ms-stack ms-stack--tight">
+            <p className="ms-muted">
               {coverage.matched} of {coverage.matched + coverage.missing.length} students on the
               roster have a name from W2W on file. The rest export under a name guessed from the
               roster, which W2W leaves unassigned if it does not match.
             </p>
             {coverage.missing.length > 0 && (
               <Disclosure panel={false} title={`Show the ${coverage.missing.length} without one`}>
-                <ul className="ad-bullets ad-bullets--scroll">
+                <ul className="ms-bullets ms-bullets--scroll">
                   {coverage.missing.map((s) => (
                     <li key={s.email}>
-                      {s.displayName} <span className="ad-faint">{s.email}</span>
+                      {s.displayName} <span className="ms-faint">{s.email}</span>
                     </li>
                   ))}
                 </ul>
               </Disclosure>
             )}
-            <p className="ad-help">
+            <p className="ms-help">
               Upload the Employee Details export on the{" "}
               <Link href="/admin/schedule/plan">W2W plan</Link> page to refresh these.
             </p>

@@ -10,14 +10,14 @@ import { describe, expect, it } from "vitest";
 
 const css = readFileSync(fileURLToPath(new URL("./admin.css", import.meta.url)), "utf8");
 
-/** The `--ad-*` declarations of the first rule whose selector starts with `selector`. */
+/** The `--ms-*` declarations of the first rule whose selector starts with `selector`. */
 function tokens(selector: string): Record<string, string> {
   const start = css.indexOf(`${selector}`);
   if (start < 0) throw new Error(`no rule ${selector}`);
   const open = css.indexOf("{", start);
   const body = css.slice(open + 1, css.indexOf("}", open));
   const out: Record<string, string> = {};
-  for (const m of body.matchAll(/(--ad-[a-z0-9-]+):\s*([^;]+);/g)) out[m[1]!] = m[2]!.trim();
+  for (const m of body.matchAll(/(--ms-[a-z0-9-]+):\s*([^;]+);/g)) out[m[1]!] = m[2]!.trim();
   return out;
 }
 
@@ -25,9 +25,9 @@ const HEX = /^#[0-9a-f]{6}$/i;
 const colours = (set: Record<string, string>) =>
   Object.fromEntries(Object.entries(set).filter(([, v]) => HEX.test(v)));
 
-const light = colours(tokens("\n.ad {"));
-const chosenDark = tokens('\n.ad[data-theme="dark"],');
-const deviceDark = tokens('  .ad:not([data-theme="light"]),');
+const light = colours(tokens("\n.ms {"));
+const chosenDark = tokens('\n.ms[data-theme="dark"],');
+const deviceDark = tokens('  .ms:not([data-theme="light"]),');
 const dark = colours(chosenDark);
 
 function luminance(hex: string): number {
@@ -46,7 +46,7 @@ const SURFACES = ["page", "surface", "sunken", "zebra"];
 const TEXT = 4.5;
 const MARK = 3;
 
-/** [foreground, background, minimum], token names without the `--ad-` prefix. */
+/** [foreground, background, minimum], token names without the `--ms-` prefix. */
 const PAIRS: [string, string, number][] = [
   ...["ink", "text-2", "text-3", "link"].flatMap((fg) =>
     SURFACES.map((bg): [string, string, number] => [fg, bg, TEXT]),
@@ -98,10 +98,10 @@ describe("admin colour tokens", () => {
     ["dark", dark],
   ] as const) {
     it.each(PAIRS)(`${name}: %s on %s is at least %d:1`, (fg, bg, min) => {
-      const a = set[`--ad-${fg}`];
-      const b = set[`--ad-${bg}`];
-      expect(a, `--ad-${fg}`).toMatch(HEX);
-      expect(b, `--ad-${bg}`).toMatch(HEX);
+      const a = set[`--ms-${fg}`];
+      const b = set[`--ms-${bg}`];
+      expect(a, `--ms-${fg}`).toMatch(HEX);
+      expect(b, `--ms-${bg}`).toMatch(HEX);
       expect(contrast(a!, b!)).toBeGreaterThanOrEqual(min);
     });
   }

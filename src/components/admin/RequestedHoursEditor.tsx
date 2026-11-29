@@ -80,7 +80,7 @@ export function RequestedHoursEditor({
 
   if (editing) {
     return (
-      <span className="ad-st-hours">
+      <span className="ms-st-hours">
         <input
           type="number"
           min={minHours}
@@ -103,7 +103,7 @@ export function RequestedHoursEditor({
               cancel();
             }
           }}
-          className="ad-st-hours-input"
+          className="ms-st-hours-input"
         />
         {error && <ActionMessage ok={false}>{error}</ActionMessage>}
       </span>
@@ -111,7 +111,7 @@ export function RequestedHoursEditor({
   }
 
   return (
-    <button type="button" title="Click to edit" onClick={open} className="ad-st-figure">
+    <button type="button" title="Click to edit" onClick={open} className="ms-st-figure">
       {value ? `${value}h` : "D"}
     </button>
   );

@@ -90,14 +90,14 @@ describe("CoverageGrid", () => {
 
   it("sets the two tables side by side, each scrolling on its own", () => {
     render(<CoverageGrid rows={rows()} assignedCells={null} />);
-    expect(layoutOf()).toHaveClass("ad-gr-cov-layout");
+    expect(layoutOf()).toHaveClass("ms-gr-cov-layout");
     expect(weekendTable().parentElement!.parentElement).toBe(layoutOf());
     const headings = within(layoutOf())
       .getAllByRole("heading")
       .map((h) => h.textContent);
     expect(headings).toEqual(["Weekdays", "Weekends"]);
     for (const table of [weekdayTable(), weekendTable()]) {
-      expect(table.parentElement).toHaveClass("ad-gr-cov-block");
+      expect(table.parentElement).toHaveClass("ms-gr-cov-block");
     }
   });
 

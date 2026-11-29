@@ -22,7 +22,7 @@ export function CopyEmailsButton({ emails, label }: { emails: string[]; label?: 
   }
 
   return (
-    <Button onClick={copy} className={copied ? "ad-ls-copied" : undefined}>
+    <Button onClick={copy} className={copied ? "ms-ls-copied" : undefined}>
       {copied
         ? "✓ Copied"
         : (label ?? `Copy ${emails.length} email${emails.length === 1 ? "" : "s"}`)}

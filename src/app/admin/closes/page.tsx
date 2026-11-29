@@ -52,7 +52,7 @@ export default async function AdminClosesPage() {
       title="Weekend closes"
       description="Shift Leads pick weekend closes as part of the availability form."
     >
-      <div className="ad-stack">
+      <div className="ms-stack">
         {hasSlots && view.leads.length > 0 && !view.feasibility.feasible && (
           <Notice tone="danger" title="Not enough spots">
             <p>
@@ -78,9 +78,9 @@ export default async function AdminClosesPage() {
             <Link href="/admin/terms">Change on the Semester page</Link>
           </SettingRow>
 
-          <h2 className="ad-subhead--ruled">Inventory</h2>
+          <h2 className="ms-subhead--ruled">Inventory</h2>
           {!hasSlots && (
-            <p className="ad-muted">
+            <p className="ms-muted">
               No close shifts exist yet. Students see the picking step only after you generate them.
             </p>
           )}
@@ -93,7 +93,7 @@ export default async function AdminClosesPage() {
 
           {hasSlots && (
             <>
-              <h2 className="ad-subhead--ruled">Google Sheet</h2>
+              <h2 className="ms-subhead--ruled">Google Sheet</h2>
               <SheetControls
                 sheetUrl={sheetUrl}
                 lastSyncedAtMs={lastSync ? lastSync.getTime() : null}
@@ -106,7 +106,7 @@ export default async function AdminClosesPage() {
         {hasSlots &&
           (view.leads.length === 0 ? (
             <Panel title="Shift Lead progress">
-              <p className="ad-muted">No active Shift Leads on the roster.</p>
+              <p className="ms-muted">No active Shift Leads on the roster.</p>
             </Panel>
           ) : (
             <CloseLeadProgress leads={view.leads} defaultRequirement={view.defaultRequirement} />
@@ -114,14 +114,14 @@ export default async function AdminClosesPage() {
 
         {hasSlots && (
           <section>
-            <div className="ad-subhead">
+            <div className="ms-subhead">
               <h2>Closes</h2>
-              <span className="ad-muted">
+              <span className="ms-muted">
                 {view.slots.length} {closesWord}, {view.feasibility.available} spots, {filled}{" "}
                 filled. Leads need {view.feasibility.required} in total.
               </span>
             </div>
-            <p className="ad-help">Changes made here are visible to employees right away.</p>
+            <p className="ms-help">Changes made here are visible to employees right away.</p>
             <CloseWeekendBoard slots={view.slots} leads={view.leads} />
           </section>
         )}

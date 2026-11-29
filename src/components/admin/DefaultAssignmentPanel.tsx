@@ -60,7 +60,7 @@ export function DefaultAssignmentPanel({ initialEnabled }: { initialEnabled: boo
         </>
       }
     >
-      <div className="ad-su-setting-control">
+      <div className="ms-su-setting-control">
         <CheckRow label="Auto-assign ungrouped students to the default group">
           <input
             type="checkbox"

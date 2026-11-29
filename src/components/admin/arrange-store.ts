@@ -42,4 +42,4 @@ export function setArranging(arranging: boolean) {
 }
 
 /** The rail's button, so focus can go back to it when arranging ends. */
-export const ARRANGE_BUTTON_ID = "ad-rail-arrange";
+export const ARRANGE_BUTTON_ID = "ms-rail-arrange";

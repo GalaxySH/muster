@@ -15,7 +15,7 @@ export function DriveControls({ connected }: { connected: boolean }) {
   if (!connected) {
     // A plain anchor: this is an API route that redirects to Google.
     return (
-      <a href="/api/drive/connect" className="ad-btn ad-btn--primary ad-btn--md">
+      <a href="/api/drive/connect" className="ms-btn ms-btn--primary ms-btn--md">
         Connect Google Drive
       </a>
     );
@@ -37,17 +37,17 @@ export function DriveControls({ connected }: { connected: boolean }) {
   }
 
   return (
-    <div className="ad-stack ad-stack--tight">
-      <div className="ad-row">
-        <button type="button" className="ad-btn" onClick={runTest} disabled={pending}>
+    <div className="ms-stack ms-stack--tight">
+      <div className="ms-row">
+        <button type="button" className="ms-btn" onClick={runTest} disabled={pending}>
           Test connection
         </button>
-        <a href="/api/drive/connect" className="ad-btn">
+        <a href="/api/drive/connect" className="ms-btn">
           Reconnect
         </a>
         <button
           type="button"
-          className="ad-btn ad-btn--danger"
+          className="ms-btn ms-btn--danger"
           onClick={disconnect}
           disabled={pending}
         >
@@ -56,7 +56,7 @@ export function DriveControls({ connected }: { connected: boolean }) {
       </div>
       {result && (
         <p role={result.ok ? "status" : "alert"}>
-          <span className={`ad-status ad-status--${result.ok ? "ok" : "danger"}`}>
+          <span className={`ms-status ms-status--${result.ok ? "ok" : "danger"}`}>
             <FontAwesomeIcon icon={result.ok ? faCircleCheck : faCircleExclamation} aria-hidden />
             <span>{result.text}</span>
           </span>

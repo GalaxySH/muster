@@ -23,7 +23,7 @@ export function RestoreRunButton({ runId }: { runId: string }) {
   };
 
   return (
-    <span className="ad-sc-inline">
+    <span className="ms-sc-inline">
       {!confirming ? (
         <Button onClick={() => setConfirming(true)} pending={pending} pendingLabel="Restoring…">
           Restore

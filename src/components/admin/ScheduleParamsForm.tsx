@@ -93,7 +93,7 @@ export function ScheduleParamsForm({
 
   return (
     <div>
-      <div className="ad-fields">
+      <div className="ms-fields">
         <NumberField
           label="Max hours per day"
           help="The most hours one student works in a single day."
@@ -182,8 +182,8 @@ export function ScheduleParamsForm({
           min={ANNEAL_SEED_MIN}
           max={ANNEAL_SEED_MAX}
         />
-        <fieldset className="ad-fieldset ad-field">
-          <legend className="ad-label">Cross-coverage positions</legend>
+        <fieldset className="ms-fieldset ms-field">
+          <legend className="ms-label">Cross-coverage positions</legend>
           {positions.map((p) => (
             <CheckRow key={p.id} label={p.name}>
               <input
@@ -193,13 +193,13 @@ export function ScheduleParamsForm({
               />
             </CheckRow>
           ))}
-          <p className="ad-help">
+          <p className="ms-help">
             Positions that cover for each other. Schedule health counts them as one. Does not change
             generation.
           </p>
         </fieldset>
       </div>
-      <div className="ad-actions">
+      <div className="ms-actions">
         <Button
           variant="primary"
           size="md"
@@ -210,7 +210,7 @@ export function ScheduleParamsForm({
           Save settings
         </Button>
         {msg && (
-          <span role="status" className="ad-muted">
+          <span role="status" className="ms-muted">
             {msg}
           </span>
         )}
@@ -239,7 +239,7 @@ function NumberField({
     <Field label={label} help={help}>
       <input
         type="number"
-        className="ad-sc-num"
+        className="ms-sc-num"
         value={value}
         min={min}
         max={max}

@@ -83,21 +83,21 @@ export function ChangeRequestEntryActions({
 
   return (
     <>
-      <button type="button" onClick={() => setOpen("edit")} className="ad-linkbtn ad-dg-inline">
+      <button type="button" onClick={() => setOpen("edit")} className="ms-linkbtn ms-dg-inline">
         Edit
       </button>
       <button
         type="button"
         onClick={() => setOpen("delete")}
-        className="ad-linkbtn ad-linkbtn--danger ad-dg-inline"
+        className="ms-linkbtn ms-linkbtn--danger ms-dg-inline"
       >
         Delete
       </button>
 
       {open === "edit" && (
         <Modal label="Edit change request" onClose={close} maxWidth="460px">
-          <form onSubmit={save} className="ad-stack ad-dg-body">
-            <div className="ad-fields">
+          <form onSubmit={save} className="ms-stack ms-dg-body">
+            <div className="ms-fields">
               <Field label="Day">
                 <select name="day" defaultValue={day}>
                   {CHANGE_REQUEST_DAY_OPTIONS.map((o) => (
@@ -121,7 +121,7 @@ export function ChangeRequestEntryActions({
                 required
                 rows={4}
                 onKeyDown={submitOnCtrlEnter}
-                className="ad-input--block"
+                className="ms-input--block"
               />
             </Field>
             {error && (
@@ -129,7 +129,7 @@ export function ChangeRequestEntryActions({
                 {error}
               </ActionMessage>
             )}
-            <div className="ad-actions">
+            <div className="ms-actions">
               <Button type="submit" variant="primary" pending={pending} pendingLabel="Saving…">
                 Save
               </Button>
@@ -143,7 +143,7 @@ export function ChangeRequestEntryActions({
 
       {open === "delete" && (
         <Modal label="Delete change request" onClose={close} maxWidth="420px">
-          <div className="ad-stack ad-dg-body">
+          <div className="ms-stack ms-dg-body">
             <p>
               Delete this request for good?
               {fileCount > 0 &&
@@ -154,7 +154,7 @@ export function ChangeRequestEntryActions({
                 {error}
               </ActionMessage>
             )}
-            <div className="ad-actions">
+            <div className="ms-actions">
               <Button
                 variant="danger-fill"
                 onClick={remove}

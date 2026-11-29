@@ -68,7 +68,7 @@ export function StudentScheduleModalLink({
           setOpen(true);
           state.load();
         }}
-        className="ad-ls-trigger"
+        className="ms-ls-trigger"
       >
         {children}
       </button>
@@ -78,7 +78,7 @@ export function StudentScheduleModalLink({
           onClose={() => setOpen(false)}
           maxWidth="440px"
         >
-          <div className="ad-ls-popup-body">
+          <div className="ms-ls-popup-body">
             <PopupBody {...state} />
           </div>
         </Modal>
@@ -88,7 +88,7 @@ export function StudentScheduleModalLink({
 }
 
 /** The card is kept clear of the viewport edge by this margin. Its width bound
- *  (360px) and this margin are also in `.ad-ls-hovercard` (admin-lists.css). */
+ *  (360px) and this margin are also in `.ms-ls-hovercard` (admin-lists.css). */
 const HOVER_MARGIN = 8;
 
 /**
@@ -180,7 +180,7 @@ export function StudentScheduleHover({
   return (
     <span
       ref={wrap}
-      className="ad-ls-hoverwrap"
+      className="ms-ls-hoverwrap"
       onMouseEnter={enter}
       onMouseLeave={hide}
       onFocus={enter}
@@ -191,7 +191,7 @@ export function StudentScheduleHover({
         <span
           ref={card}
           role="tooltip"
-          className="ad-ls-hovercard"
+          className="ms-ls-hovercard"
           style={{
             left: place?.left ?? anchor.left,
             top: place?.top ?? anchor.bottom,
@@ -207,10 +207,10 @@ export function StudentScheduleHover({
 
 function PopupBody({ view, error }: { view: StudentScheduleView | null; error: string | null }) {
   if (error) {
-    return <span className="ad-ls-card-line ad-danger-text">{error}</span>;
+    return <span className="ms-ls-card-line ms-danger-text">{error}</span>;
   }
   if (!view) {
-    return <span className="ad-ls-card-line ad-muted">Loading…</span>;
+    return <span className="ms-ls-card-line ms-muted">Loading…</span>;
   }
   return <StudentScheduleCard view={view} />;
 }
@@ -218,33 +218,33 @@ function PopupBody({ view, error }: { view: StudentScheduleView | null; error: s
 /** The card both triggers show: header line, the grids, a one-line legend. */
 export function StudentScheduleCard({ view }: { view: StudentScheduleView }) {
   return (
-    <div className="ad-ls-card">
-      <div className="ad-ls-card-head">
+    <div className="ms-ls-card">
+      <div className="ms-ls-card-head">
         <Link
           href={`/admin/students/${encodeURIComponent(view.email)}`}
-          className="ad-ls-card-name"
+          className="ms-ls-card-name"
         >
           {view.displayName}
         </Link>
-        {view.positionName && <span className="ad-small ad-muted">{view.positionName}</span>}
+        {view.positionName && <span className="ms-small ms-muted">{view.positionName}</span>}
         {view.grid.assignedCount > 0 && (
           <span
-            className="ad-ls-card-hours"
+            className="ms-ls-card-hours"
             title="Hours a week, averaged over the weekend rotation"
           >
             {hoursLabel(view.weeklyMinutes)}h
           </span>
         )}
-        {view.scheduled && <span className="ad-small ad-success-text">✓ scheduled</span>}
+        {view.scheduled && <span className="ms-small ms-success-text">✓ scheduled</span>}
       </div>
       {view.grid.assignedCount === 0 && (
-        <span className="ad-ls-card-line ad-muted">No shifts in the current run.</span>
+        <span className="ms-ls-card-line ms-muted">No shifts in the current run.</span>
       )}
       <SubGridTable sub={view.grid.weekday} />
       {view.grid.weekend && <SubGridTable sub={view.grid.weekend} />}
-      <div className="ad-ls-legend">
-        <span className="ad-ls-swatch ad-ls-cell--engine" /> scheduled&nbsp;&nbsp;
-        <span className="ad-ls-swatch ad-ls-cell--manual" /> by hand (dotted)&nbsp;&nbsp;A/B/E:
+      <div className="ms-ls-legend">
+        <span className="ms-ls-swatch ms-ls-cell--engine" /> scheduled&nbsp;&nbsp;
+        <span className="ms-ls-swatch ms-ls-cell--manual" /> by hand (dotted)&nbsp;&nbsp;A/B/E:
         weekend rotation
       </div>
     </div>
@@ -255,7 +255,7 @@ function SubGridTable({ sub }: { sub: StudentGridSub }) {
   if (sub.rows.length === 0) return null;
   const weekend = sub.dayType === "weekend";
   return (
-    <table className={`ad-ls-grid${weekend ? " ad-ls-grid--weekend" : ""}`}>
+    <table className={`ms-ls-grid${weekend ? " ms-ls-grid--weekend" : ""}`}>
       <thead>
         <tr>
           <td />
@@ -269,17 +269,17 @@ function SubGridTable({ sub }: { sub: StudentGridSub }) {
       <tbody>
         {sub.rows.map((row) => (
           <tr key={row.blockId}>
-            <th scope="row" className="ad-ls-grid-rowlabel">
+            <th scope="row" className="ms-ls-grid-rowlabel">
               {row.label}
-              {row.retired && <span className="ad-ls-grid-retired">retired</span>}
+              {row.retired && <span className="ms-ls-grid-retired">retired</span>}
             </th>
             {row.cells.map((cell) => (
               <td key={cell.day}>
                 <span
                   className={
                     cell.source
-                      ? `ad-ls-cell ad-ls-cell--on ad-ls-cell--${cell.source}`
-                      : "ad-ls-cell"
+                      ? `ms-ls-cell ms-ls-cell--on ms-ls-cell--${cell.source}`
+                      : "ms-ls-cell"
                   }
                   title={
                     cell.source ? cellTitle(row, cell.day, cell.rotation, cell.source) : undefined

@@ -50,8 +50,8 @@ export function CloseInventoryPanel({
   }
 
   return (
-    <div className="ad-stack ad-stack--tight">
-      <div className="ad-row ad-row--end">
+    <div className="ms-stack ms-stack--tight">
+      <div className="ms-row ms-row--end">
         <Field label="From">
           <input type="date" value={start} onChange={(e) => setStart(e.target.value)} />
         </Field>
@@ -65,14 +65,14 @@ export function CloseInventoryPanel({
             max={20}
             value={capacity}
             onChange={(e) => setCapacity(e.target.value)}
-            className="ad-pl-spots-input"
+            className="ms-pl-spots-input"
           />
         </Field>
         <Button variant="primary" pending={pending} pendingLabel="Saving…" onClick={run}>
           {hasSlots ? "Update inventory" : "Generate inventory"}
         </Button>
       </div>
-      <p className="ad-help">
+      <p className="ms-help">
         Creates a Fri/Sat close shift for every weekend in range. Assignments will remain even if
         the range is changed.
       </p>

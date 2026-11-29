@@ -53,7 +53,7 @@ export default async function EmailSettingsPage() {
       width="form"
       description="The app sends email through Resend. Use the switch below to turn all outbound email on or off."
     >
-      <div className="ad-stack">
+      <div className="ms-stack">
         <EmailSettingsPanel enabled={enabled} resendConfigured={Boolean(env.RESEND_API_KEY)} />
         <DigestSettingsPanel
           enabled={digestEnabled}

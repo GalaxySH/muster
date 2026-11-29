@@ -116,11 +116,11 @@ export function SendScheduleEmailDialog({
   if (sent) {
     return (
       <Modal label="Schedule email" onClose={onClose} maxWidth="480px">
-        <div className="ad-stack ad-dg-body">
+        <div className="ms-stack ms-dg-body">
           <Notice tone="success" role="status">
             {sent}
           </Notice>
-          <div className="ad-actions">
+          <div className="ms-actions">
             <Button variant="primary" onClick={onClose}>
               Done
             </Button>
@@ -134,14 +134,14 @@ export function SendScheduleEmailDialog({
 
   return (
     <Modal label="Send schedule email" onClose={onClose} maxWidth="680px">
-      <div className="ad-stack ad-dg-body">
+      <div className="ms-stack ms-dg-body">
         {!p.emailEnabled && (
           <Notice tone="danger">
             Email sending is turned off. Turn it on in Email settings to send this.
           </Notice>
         )}
 
-        <div className="ad-fields">
+        <div className="ms-fields">
           <Field label="Start date">
             <input
               type="date"
@@ -151,7 +151,7 @@ export function SendScheduleEmailDialog({
           </Field>
 
           <Field label="First shift time (only if it's tomorrow)" htmlFor={firstShiftId}>
-            <div className="ad-dg-inputrow">
+            <div className="ms-dg-inputrow">
               <input
                 id={firstShiftId}
                 aria-label="First shift time"
@@ -163,7 +163,7 @@ export function SendScheduleEmailDialog({
                 <button
                   type="button"
                   onClick={() => set("firstShiftTime", suggestion)}
-                  className="ad-linkbtn"
+                  className="ms-linkbtn"
                 >
                   Use {suggestion} from the current schedule
                 </button>
@@ -173,7 +173,7 @@ export function SendScheduleEmailDialog({
         </div>
 
         <div>
-          <div role="tablist" aria-label="Email" className="ad-seg">
+          <div role="tablist" aria-label="Email" className="ms-seg">
             <TabButton id="preview" tab={tab} onSelect={setTab}>
               Preview
             </TabButton>
@@ -183,37 +183,37 @@ export function SendScheduleEmailDialog({
           </div>
 
           {tab === "preview" ? (
-            <div role="tabpanel" aria-label="Preview" className="ad-dg-tabpanel">
-              <div className="ad-dg-meta">
+            <div role="tabpanel" aria-label="Preview" className="ms-dg-tabpanel">
+              <div className="ms-dg-meta">
                 <div>From: {p.from}</div>
                 <div>To: {p.studentEmail}</div>
                 {includeCc && p.cc && <div>Cc: {p.cc}</div>}
                 {p.cc && <div>Replies go to: {p.cc}</div>}
               </div>
               {!preview ? (
-                <p className="ad-dg-previewnote ad-muted">Pick a start date to see the email.</p>
+                <p className="ms-dg-previewnote ms-muted">Pick a start date to see the email.</p>
               ) : preview.ok ? (
                 <>
-                  <div className="ad-dg-subject">{preview.email.subject}</div>
+                  <div className="ms-dg-subject">{preview.email.subject}</div>
                   {/* Sanitized by renderScheduleEmail; the schedule table is app-built. */}
                   <div
-                    className="ad-dg-emailbody"
+                    className="ms-dg-emailbody"
                     dangerouslySetInnerHTML={{ __html: preview.email.html }}
                   />
                 </>
               ) : (
-                <p className="ad-dg-previewnote ad-danger-text">
+                <p className="ms-dg-previewnote ms-danger-text">
                   The template has a problem: {preview.error}
                 </p>
               )}
             </div>
           ) : (
-            <div role="tabpanel" aria-label="Edit" className="ad-dg-tabpanel ad-stack">
+            <div role="tabpanel" aria-label="Edit" className="ms-dg-tabpanel ms-stack">
               <Field label="Subject">
                 <input
                   value={draft.subject}
                   onChange={(e) => setDraft((d) => ({ ...d, subject: e.target.value }))}
-                  className="ad-input--block"
+                  className="ms-input--block"
                 />
               </Field>
               <Field label="Email text">
@@ -221,13 +221,13 @@ export function SendScheduleEmailDialog({
                   value={draft.body}
                   onChange={(e) => setDraft((d) => ({ ...d, body: e.target.value }))}
                   rows={14}
-                  className="ad-input--block ad-input--mono"
+                  className="ms-input--block ms-input--mono"
                 />
               </Field>
-              <div className="ad-row ad-row--between ad-muted">
+              <div className="ms-row ms-row--between ms-muted">
                 <span>Changes here only apply to this email.</span>
                 {edited && (
-                  <button type="button" onClick={() => setDraft(p.template)} className="ad-linkbtn">
+                  <button type="button" onClick={() => setDraft(p.template)} className="ms-linkbtn">
                     Undo my changes
                   </button>
                 )}
@@ -245,7 +245,7 @@ export function SendScheduleEmailDialog({
             />
           </CheckRow>
         )}
-        {p.marksScheduled && <p className="ad-muted">Sending also marks them scheduled.</p>}
+        {p.marksScheduled && <p className="ms-muted">Sending also marks them scheduled.</p>}
 
         {shownError && (
           <ActionMessage ok={false} as="p">
@@ -253,7 +253,7 @@ export function SendScheduleEmailDialog({
           </ActionMessage>
         )}
 
-        <div className="ad-actions">
+        <div className="ms-actions">
           <Button
             variant="primary"
             onClick={send}

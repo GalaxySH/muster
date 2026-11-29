@@ -82,7 +82,7 @@ export default async function AdminTestUsersPage({
         </>
       }
     >
-      <div className="ad-stack">
+      <div className="ms-stack">
         <Notice tone="warning" title="Sign in as replaces your admin session.">
           To return, sign out and sign back in with Google. To stay signed in here, use{" "}
           <strong>Get link</strong> and open the link in a private or incognito window instead.
@@ -96,7 +96,7 @@ export default async function AdminTestUsersPage({
 
         {magicLinkUrl && (
           <Panel title={<>Sign-in link for {linkFor}</>}>
-            <p className="ad-muted">
+            <p className="ms-muted">
               Open this link in a private or incognito window to use the test account while staying
               signed in here as admin. It works once and expires in 1 day.
             </p>
@@ -105,7 +105,7 @@ export default async function AdminTestUsersPage({
         )}
 
         <Panel title="Create a test account">
-          <form action={createTestAccount} className="ad-se-create">
+          <form action={createTestAccount} className="ms-se-create">
             <Field label="Display name">
               <input type="text" name="name" placeholder="e.g. Training Barista" required />
             </Field>
@@ -132,13 +132,13 @@ export default async function AdminTestUsersPage({
 
         {accounts.length > 0 && (
           <Panel flush title="Accounts" aside={accounts.length}>
-            <table className="ad-table ad-table--stack ad-table--middle">
+            <table className="ms-table ms-table--stack ms-table--middle">
               <thead>
                 <tr>
                   <th scope="col">Account</th>
                   <th scope="col">Position</th>
                   <th scope="col">Status</th>
-                  <th scope="col" className="ad-num">
+                  <th scope="col" className="ms-num">
                     Actions
                   </th>
                 </tr>
@@ -147,8 +147,8 @@ export default async function AdminTestUsersPage({
                 {accounts.map((a) => (
                   <tr key={a.email}>
                     <td data-label="Account">
-                      <div className="ad-strong">{a.displayName}</div>
-                      <div className="ad-email">{a.email}</div>
+                      <div className="ms-strong">{a.displayName}</div>
+                      <div className="ms-email">{a.email}</div>
                     </td>
                     <td data-label="Position">{a.positionName ?? <EmptyMark />}</td>
                     <td data-label="Status">
@@ -161,7 +161,7 @@ export default async function AdminTestUsersPage({
                       )}
                     </td>
                     <td>
-                      <div className="ad-row ad-se-row-actions">
+                      <div className="ms-row ms-se-row-actions">
                         <Link
                           href={`/admin/students/${encodeURIComponent(a.email)}`}
                           aria-label={`View response for ${a.displayName}`}

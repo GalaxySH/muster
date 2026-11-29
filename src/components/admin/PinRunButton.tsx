@@ -30,7 +30,7 @@ export function PinRunButton({
   };
 
   return (
-    <span className="ad-sc-inline">
+    <span className="ms-sc-inline">
       <Button
         onClick={toggle}
         pending={pending}

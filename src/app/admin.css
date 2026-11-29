@@ -4,10 +4,12 @@
    dense desktop tool. The laptop (1280) leads; under 960px the rail becomes a
    drawer and tables stack.
 
-   Scope. Only AdminPage renders the `.ad` root. One convention in every admin
-   stylesheet: a component rule is a single `ad-` prefixed class (`.ad-panel`),
-   and a rule on a bare element is `:where(.ad) :where(el)`, which scopes it
+   Scope. Only AdminPage renders the `.ms` root. One convention in every admin
+   stylesheet: a component rule is a single `ms-` prefixed class (`.ms-panel`),
+   and a rule on a bare element is `:where(.ms) :where(el)`, which scopes it
    without raising its specificity, so any class and any inline style still wins.
+   Never `ad-`: ad blockers hide names like ad-main and ad-panel on every
+   site, which blanked the console in 1.67 (no-ad-classes.test.ts guards it).
 
    Colour is used in tested pairs (WCAG 2.2 AA). Text is 4.5:1 or better on every
    surface it is used on; control borders and state marks are 3:1 or better:
@@ -40,73 +42,73 @@
      accent  #e8504f on surface 4.5, sunken 4.1
      success, warning, danger, info, manual, auto each 6.2 or better on
      their tint and on every surface */
-.ad {
+.ms {
   color-scheme: light;
-  --ad-page: #f7f5f2;
-  --ad-surface: #ffffff;
-  --ad-sunken: #efebe5;
-  --ad-zebra: #faf8f5;
-  --ad-ink: #1c1917;
-  --ad-ink-hover: #44403c;
-  --ad-on-ink: #ffffff;
-  --ad-text-2: #57534e;
-  --ad-text-3: #6b655f;
-  --ad-link: #1d4e89;
-  --ad-border: #ddd6cc;
-  --ad-border-soft: #e9e4dc;
-  --ad-border-strong: #8a8279;
-  --ad-disabled: #e7e2da;
-  --ad-accent: #c5050c;
-  --ad-success: #166534;
-  --ad-success-tint: #eaf6ee;
-  --ad-warning: #7a4a00;
-  --ad-warning-tint: #fff4d6;
-  --ad-warning-edge: #e0c060;
-  --ad-warn-mark: #b45309;
-  --ad-danger: #b42318;
-  --ad-danger-tint: #fdecea;
-  --ad-danger-hover: #8f1c13;
-  --ad-draft: #d9a520;
-  --ad-info: #1d4e89;
-  --ad-info-tint: #eaf1fa;
-  --ad-manual: #5b3fa8;
-  --ad-manual-tint: #efeafb;
-  --ad-auto: #9d2463;
-  --ad-auto-tint: #fbeaf2;
-  --ad-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --ad-radius-sm: 4px;
-  --ad-radius: 6px;
-  --ad-radius-lg: 8px;
-  --ad-shadow-float: 0 4px 16px rgb(28 25 23 / 0.12);
-  --ad-shadow-modal: 0 12px 40px rgb(28 25 23 / 0.25);
-  --ad-backdrop: rgb(28 25 23 / 0.5);
-  --ad-rail-w: 13.5rem;
-  --ad-topbar-h: 2.75rem;
-  --ad-gutter: 1.5rem;
+  --ms-page: #f7f5f2;
+  --ms-surface: #ffffff;
+  --ms-sunken: #efebe5;
+  --ms-zebra: #faf8f5;
+  --ms-ink: #1c1917;
+  --ms-ink-hover: #44403c;
+  --ms-on-ink: #ffffff;
+  --ms-text-2: #57534e;
+  --ms-text-3: #6b655f;
+  --ms-link: #1d4e89;
+  --ms-border: #ddd6cc;
+  --ms-border-soft: #e9e4dc;
+  --ms-border-strong: #8a8279;
+  --ms-disabled: #e7e2da;
+  --ms-accent: #c5050c;
+  --ms-success: #166534;
+  --ms-success-tint: #eaf6ee;
+  --ms-warning: #7a4a00;
+  --ms-warning-tint: #fff4d6;
+  --ms-warning-edge: #e0c060;
+  --ms-warn-mark: #b45309;
+  --ms-danger: #b42318;
+  --ms-danger-tint: #fdecea;
+  --ms-danger-hover: #8f1c13;
+  --ms-draft: #d9a520;
+  --ms-info: #1d4e89;
+  --ms-info-tint: #eaf1fa;
+  --ms-manual: #5b3fa8;
+  --ms-manual-tint: #efeafb;
+  --ms-auto: #9d2463;
+  --ms-auto-tint: #fbeaf2;
+  --ms-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ms-radius-sm: 4px;
+  --ms-radius: 6px;
+  --ms-radius-lg: 8px;
+  --ms-shadow-float: 0 4px 16px rgb(28 25 23 / 0.12);
+  --ms-shadow-modal: 0 12px 40px rgb(28 25 23 / 0.25);
+  --ms-backdrop: rgb(28 25 23 / 0.5);
+  --ms-rail-w: 13.5rem;
+  --ms-topbar-h: 2.75rem;
+  --ms-gutter: 1.5rem;
 
   /* The globals.css token names, read by what the console shares with the
      student pages (the top bar tools, the modal, evidence thumbnails). Inside
      the console they take the values above, so those join the family. */
-  --color-text-primary: var(--ad-ink);
-  --color-text-secondary: var(--ad-text-2);
-  --color-text-tertiary: var(--ad-text-3);
-  --color-text-info: var(--ad-link);
-  --color-text-warning: var(--ad-warning);
-  --color-background-primary: var(--ad-surface);
-  --color-background-secondary: var(--ad-sunken);
-  --color-background-info: var(--ad-info-tint);
-  --color-background-warning: var(--ad-warning-tint);
-  --color-border-secondary: var(--ad-border);
-  --color-border-tertiary: var(--ad-border-soft);
-  --color-border-control: var(--ad-border-strong);
-  --color-border-warning: var(--ad-warning-edge);
-  --border-radius-md: var(--ad-radius);
-  --border-radius-lg: var(--ad-radius-lg);
+  --color-text-primary: var(--ms-ink);
+  --color-text-secondary: var(--ms-text-2);
+  --color-text-tertiary: var(--ms-text-3);
+  --color-text-info: var(--ms-link);
+  --color-text-warning: var(--ms-warning);
+  --color-background-primary: var(--ms-surface);
+  --color-background-secondary: var(--ms-sunken);
+  --color-background-info: var(--ms-info-tint);
+  --color-background-warning: var(--ms-warning-tint);
+  --color-border-secondary: var(--ms-border);
+  --color-border-tertiary: var(--ms-border-soft);
+  --color-border-control: var(--ms-border-strong);
+  --color-border-warning: var(--ms-warning-edge);
+  --border-radius-md: var(--ms-radius);
+  --border-radius-lg: var(--ms-radius-lg);
 
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--ad-page);
-  color: var(--ad-ink);
+  background: var(--ms-page);
+  color: var(--ms-ink);
   font-size: 0.875rem;
   line-height: 1.45;
   -webkit-text-size-adjust: 100%;
@@ -116,91 +118,91 @@
    device's when they have not chosen (no attribute). The two blocks below must
    stay identical; admin-theme.test.ts fails if they drift. The document takes
    the tokens too, so what shows past the end of the page is dark as well. */
-.ad[data-theme="dark"],
-html:has(.ad[data-theme="dark"]) {
+.ms[data-theme="dark"],
+html:has(.ms[data-theme="dark"]) {
   color-scheme: dark;
-  --ad-page: #171412;
-  --ad-surface: #211d1a;
-  --ad-sunken: #2b2622;
-  --ad-zebra: #262220;
-  --ad-ink: #f2eee9;
-  --ad-ink-hover: #d6cfc6;
-  --ad-on-ink: #1c1917;
-  --ad-text-2: #c9c1b7;
-  --ad-text-3: #a69d93;
-  --ad-link: #8cb8f2;
-  --ad-border: #3d3732;
-  --ad-border-soft: #322d29;
-  --ad-border-strong: #8a8279;
-  --ad-disabled: #3a3430;
-  --ad-accent: #e8504f;
-  --ad-success: #74d197;
-  --ad-success-tint: #16301f;
-  --ad-warning: #f2c46b;
-  --ad-warning-tint: #332710;
-  --ad-warning-edge: #6b5520;
-  --ad-warn-mark: #eda33c;
-  --ad-danger: #f4877c;
-  --ad-danger-tint: #3b1d1a;
-  --ad-danger-hover: #f8aaa2;
-  --ad-draft: #d9a520;
-  --ad-info: #8cb8f2;
-  --ad-info-tint: #182638;
-  --ad-manual: #bba6f2;
-  --ad-manual-tint: #29223f;
-  --ad-auto: #f08fc0;
-  --ad-auto-tint: #3a1b2b;
-  --ad-shadow-float: 0 4px 16px rgb(0 0 0 / 0.45);
-  --ad-shadow-modal: 0 12px 40px rgb(0 0 0 / 0.6);
-  --ad-backdrop: rgb(0 0 0 / 0.6);
+  --ms-page: #171412;
+  --ms-surface: #211d1a;
+  --ms-sunken: #2b2622;
+  --ms-zebra: #262220;
+  --ms-ink: #f2eee9;
+  --ms-ink-hover: #d6cfc6;
+  --ms-on-ink: #1c1917;
+  --ms-text-2: #c9c1b7;
+  --ms-text-3: #a69d93;
+  --ms-link: #8cb8f2;
+  --ms-border: #3d3732;
+  --ms-border-soft: #322d29;
+  --ms-border-strong: #8a8279;
+  --ms-disabled: #3a3430;
+  --ms-accent: #e8504f;
+  --ms-success: #74d197;
+  --ms-success-tint: #16301f;
+  --ms-warning: #f2c46b;
+  --ms-warning-tint: #332710;
+  --ms-warning-edge: #6b5520;
+  --ms-warn-mark: #eda33c;
+  --ms-danger: #f4877c;
+  --ms-danger-tint: #3b1d1a;
+  --ms-danger-hover: #f8aaa2;
+  --ms-draft: #d9a520;
+  --ms-info: #8cb8f2;
+  --ms-info-tint: #182638;
+  --ms-manual: #bba6f2;
+  --ms-manual-tint: #29223f;
+  --ms-auto: #f08fc0;
+  --ms-auto-tint: #3a1b2b;
+  --ms-shadow-float: 0 4px 16px rgb(0 0 0 / 0.45);
+  --ms-shadow-modal: 0 12px 40px rgb(0 0 0 / 0.6);
+  --ms-backdrop: rgb(0 0 0 / 0.6);
 }
 @media (prefers-color-scheme: dark) {
-  .ad:not([data-theme="light"]),
-  html:has(.ad:not([data-theme="light"])) {
+  .ms:not([data-theme="light"]),
+  html:has(.ms:not([data-theme="light"])) {
     color-scheme: dark;
-    --ad-page: #171412;
-    --ad-surface: #211d1a;
-    --ad-sunken: #2b2622;
-    --ad-zebra: #262220;
-    --ad-ink: #f2eee9;
-    --ad-ink-hover: #d6cfc6;
-    --ad-on-ink: #1c1917;
-    --ad-text-2: #c9c1b7;
-    --ad-text-3: #a69d93;
-    --ad-link: #8cb8f2;
-    --ad-border: #3d3732;
-    --ad-border-soft: #322d29;
-    --ad-border-strong: #8a8279;
-    --ad-disabled: #3a3430;
-    --ad-accent: #e8504f;
-    --ad-success: #74d197;
-    --ad-success-tint: #16301f;
-    --ad-warning: #f2c46b;
-    --ad-warning-tint: #332710;
-    --ad-warning-edge: #6b5520;
-    --ad-warn-mark: #eda33c;
-    --ad-danger: #f4877c;
-    --ad-danger-tint: #3b1d1a;
-    --ad-danger-hover: #f8aaa2;
-    --ad-draft: #d9a520;
-    --ad-info: #8cb8f2;
-    --ad-info-tint: #182638;
-    --ad-manual: #bba6f2;
-    --ad-manual-tint: #29223f;
-    --ad-auto: #f08fc0;
-    --ad-auto-tint: #3a1b2b;
-    --ad-shadow-float: 0 4px 16px rgb(0 0 0 / 0.45);
-    --ad-shadow-modal: 0 12px 40px rgb(0 0 0 / 0.6);
-    --ad-backdrop: rgb(0 0 0 / 0.6);
+    --ms-page: #171412;
+    --ms-surface: #211d1a;
+    --ms-sunken: #2b2622;
+    --ms-zebra: #262220;
+    --ms-ink: #f2eee9;
+    --ms-ink-hover: #d6cfc6;
+    --ms-on-ink: #1c1917;
+    --ms-text-2: #c9c1b7;
+    --ms-text-3: #a69d93;
+    --ms-link: #8cb8f2;
+    --ms-border: #3d3732;
+    --ms-border-soft: #322d29;
+    --ms-border-strong: #8a8279;
+    --ms-disabled: #3a3430;
+    --ms-accent: #e8504f;
+    --ms-success: #74d197;
+    --ms-success-tint: #16301f;
+    --ms-warning: #f2c46b;
+    --ms-warning-tint: #332710;
+    --ms-warning-edge: #6b5520;
+    --ms-warn-mark: #eda33c;
+    --ms-danger: #f4877c;
+    --ms-danger-tint: #3b1d1a;
+    --ms-danger-hover: #f8aaa2;
+    --ms-draft: #d9a520;
+    --ms-info: #8cb8f2;
+    --ms-info-tint: #182638;
+    --ms-manual: #bba6f2;
+    --ms-manual-tint: #29223f;
+    --ms-auto: #f08fc0;
+    --ms-auto-tint: #3a1b2b;
+    --ms-shadow-float: 0 4px 16px rgb(0 0 0 / 0.45);
+    --ms-shadow-modal: 0 12px 40px rgb(0 0 0 / 0.6);
+    --ms-backdrop: rgb(0 0 0 / 0.6);
   }
 }
 
 /* A focused control scrolls into view clear of the sticky top bar. Scroll
    padding only works on the scroller, which is the document. In dark the
    document is the page colour (it has no tokens in light, so stays as it was). */
-html:has(.ad) {
+html:has(.ms) {
   scroll-padding-top: 4rem;
-  background: var(--ad-page, transparent);
+  background: var(--ms-page, transparent);
 }
 
 /* ---- Base elements ------------------------------------------------------ */
@@ -208,48 +210,48 @@ html:has(.ad) {
    by a 2px gap. The gap shows the surface behind (page, panel, tint or
    toolbar: ink is 12.3:1 or better on each, in either theme), so the ring also reads
    around a filled ink or red button. It is an outline only: a box-shadow here
-   would replace the state bars drawn with one (ad-entry, table rows). */
-:where(.ad) :focus-visible {
-  outline: 2px solid var(--ad-ink);
+   would replace the state bars drawn with one (ms-entry, table rows). */
+:where(.ms) :focus-visible {
+  outline: 2px solid var(--ms-ink);
   outline-offset: 2px;
 }
-:where(.ad) :where(a) {
-  color: var(--ad-link);
+:where(.ms) :where(a) {
+  color: var(--ms-link);
   text-underline-offset: 2px;
 }
-:where(.ad) :where(h1, h2, h3, h4) {
+:where(.ms) :where(h1, h2, h3, h4) {
   margin: 0 0 0.5rem;
   line-height: 1.25;
   font-weight: 600;
 }
-:where(.ad) :where(h2) {
+:where(.ms) :where(h2) {
   font-size: 0.9375rem;
 }
-:where(.ad) :where(h3, h4) {
+:where(.ms) :where(h3, h4) {
   font-size: 0.875rem;
 }
-:where(.ad) :where(p) {
+:where(.ms) :where(p) {
   margin: 0 0 0.5rem;
 }
-:where(.ad) :where(code, kbd) {
+:where(.ms) :where(code, kbd) {
   font-size: 0.8125rem;
 }
-:where(.ad) :where(summary) {
+:where(.ms) :where(summary) {
   cursor: pointer;
 }
 /* A bare button is the secondary button, so no control is left with the
    browser's own look. A class or an inline style overrides any of it. */
-:where(.ad) :where(button, .ad-btn) {
+:where(.ms) :where(button, .ms-btn) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.375rem;
   min-height: 1.75rem;
   padding: 0.1875rem 0.625rem;
-  border: 1px solid var(--ad-border-strong);
-  border-radius: var(--ad-radius);
-  background: var(--ad-surface);
-  color: var(--ad-ink);
+  border: 1px solid var(--ms-border-strong);
+  border-radius: var(--ms-radius);
+  background: var(--ms-surface);
+  color: var(--ms-ink);
   font-family: inherit;
   font-size: 0.8125rem;
   font-weight: 500;
@@ -257,17 +259,17 @@ html:has(.ad) {
   text-decoration: none;
   cursor: pointer;
 }
-:where(.ad) :where(button, .ad-btn):where(:hover) {
-  background: var(--ad-sunken);
+:where(.ms) :where(button, .ms-btn):where(:hover) {
+  background: var(--ms-sunken);
 }
-:where(.ad) :where(button):disabled,
-:where(.ad) :where(.ad-btn)[aria-disabled="true"] {
-  border-color: var(--ad-disabled);
-  background: var(--ad-disabled);
-  color: var(--ad-text-2);
+:where(.ms) :where(button):disabled,
+:where(.ms) :where(.ms-btn)[aria-disabled="true"] {
+  border-color: var(--ms-disabled);
+  background: var(--ms-disabled);
+  color: var(--ms-text-2);
   cursor: default;
 }
-:where(.ad)
+:where(.ms)
   :where(
     input:not([type="checkbox"], [type="radio"], [type="file"], [type="range"]),
     select,
@@ -275,97 +277,97 @@ html:has(.ad) {
   ) {
   min-height: 1.875rem;
   padding: 0.1875rem 0.5rem;
-  border: 1px solid var(--ad-border-strong);
-  border-radius: var(--ad-radius-sm);
-  background: var(--ad-surface);
-  color: var(--ad-ink);
+  border: 1px solid var(--ms-border-strong);
+  border-radius: var(--ms-radius-sm);
+  background: var(--ms-surface);
+  color: var(--ms-ink);
   font-family: inherit;
   font-size: 0.8125rem;
   line-height: 1.3;
   max-width: 100%;
 }
-:where(.ad) :where(textarea) {
+:where(.ms) :where(textarea) {
   line-height: 1.45;
   resize: vertical;
 }
-:where(.ad) :where(input, select, textarea):disabled {
-  background: var(--ad-disabled);
-  color: var(--ad-text-2);
+:where(.ms) :where(input, select, textarea):disabled {
+  background: var(--ms-disabled);
+  color: var(--ms-text-2);
 }
-:where(.ad) :where(input[type="checkbox"], input[type="radio"]) {
+:where(.ms) :where(input[type="checkbox"], input[type="radio"]) {
   width: 1rem;
   height: 1rem;
   margin: 0;
-  accent-color: var(--ad-ink);
+  accent-color: var(--ms-ink);
 }
-:where(.ad) :where(input[type="file"]) {
+:where(.ms) :where(input[type="file"]) {
   font-family: inherit;
   font-size: 0.8125rem;
 }
-:where(.ad) ::placeholder {
-  color: var(--ad-text-3);
+:where(.ms) ::placeholder {
+  color: var(--ms-text-3);
   opacity: 1;
 }
 /* Touch screens: 16px inputs so iOS does not zoom on focus, and taller targets. */
 @media (pointer: coarse) {
-  :where(.ad) :where(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  :where(.ms) :where(input:not([type="checkbox"], [type="radio"]), select, textarea) {
     font-size: 1rem;
   }
-  :where(.ad) :where(button, .ad-btn) {
+  :where(.ms) :where(button, .ms-btn) {
     min-height: 2.25rem;
   }
 }
 
 /* ---- Shell -------------------------------------------------------------- */
-.ad-skip {
+.ms-skip {
   position: absolute;
   left: 0.5rem;
   top: -4rem;
   z-index: 100;
   padding: 0.5rem 0.875rem;
-  border-radius: var(--ad-radius);
-  background: var(--ad-ink);
-  color: var(--ad-on-ink);
+  border-radius: var(--ms-radius);
+  background: var(--ms-ink);
+  color: var(--ms-on-ink);
   font-weight: 600;
 }
-.ad-skip:focus {
+.ms-skip:focus {
   top: 0.5rem;
 }
-.ad-body {
+.ms-body {
   min-width: 0;
 }
-.ad-rail {
+.ms-rail {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
   padding: 0.625rem 0.5rem 1rem;
-  background: var(--ad-page);
-  border-right: 1px solid var(--ad-border);
+  background: var(--ms-page);
+  border-right: 1px solid var(--ms-border);
   overflow-y: auto;
 }
-.ad-brand {
+.ms-brand {
   display: flex;
   align-items: baseline;
   gap: 0.4rem;
   min-height: 1.75rem;
   padding: 0 0.5rem;
-  color: var(--ad-text-2);
+  color: var(--ms-text-2);
   font-size: 0.8125rem;
   font-weight: 600;
   text-decoration: none;
 }
 /* The folded rail's mark (see the icons rules below); hidden otherwise. */
-.ad-brand-mark {
+.ms-brand-mark {
   display: none;
-  border-bottom: 3px solid var(--ad-accent);
-  color: var(--ad-ink);
+  border-bottom: 3px solid var(--ms-accent);
+  color: var(--ms-ink);
   font-size: 1.0625rem;
   font-weight: 700;
   line-height: 1.2;
 }
-.ad-brand-name {
-  border-bottom: 3px solid var(--ad-accent);
-  color: var(--ad-ink);
+.ms-brand-name {
+  border-bottom: 3px solid var(--ms-accent);
+  color: var(--ms-ink);
   font-size: 1.0625rem;
   font-weight: 700;
   letter-spacing: -0.01em;
@@ -373,84 +375,84 @@ html:has(.ad) {
 }
 /* A small uppercase title over a group: the sections of the rail, a group of
    fields, a month of weekends. */
-.ad-minititle {
+.ms-minititle {
   margin: 0 0 0.5rem;
-  color: var(--ad-text-2);
+  color: var(--ms-text-2);
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
 }
-.ad-rail-title {
+.ms-rail-title {
   padding: 0 0.5rem;
   margin-bottom: 0.125rem;
   font-size: 0.6875rem;
 }
-.ad-rail-list {
+.ms-rail-list {
   margin: 0;
   padding: 0;
   list-style: none;
 }
-.ad-rail-link {
+.ms-rail-link {
   display: flex;
   align-items: center;
   gap: 0.5rem;
   min-height: 1.75rem;
   padding: 0 0.5rem;
   border-left: 3px solid transparent;
-  border-radius: var(--ad-radius-sm);
-  color: var(--ad-ink);
+  border-radius: var(--ms-radius-sm);
+  color: var(--ms-ink);
   font-size: 0.8125rem;
   text-decoration: none;
 }
-.ad-rail-link:hover {
-  background: var(--ad-sunken);
+.ms-rail-link:hover {
+  background: var(--ms-sunken);
 }
-.ad-rail-link[aria-current="page"] {
-  border-left-color: var(--ad-accent);
-  background: var(--ad-sunken);
+.ms-rail-link[aria-current="page"] {
+  border-left-color: var(--ms-accent);
+  background: var(--ms-sunken);
   font-weight: 600;
 }
-.ad-rail-icon {
+.ms-rail-icon {
   flex: none;
   width: 0.9375rem;
-  color: var(--ad-text-2);
+  color: var(--ms-text-2);
 }
-.ad-rail-label {
+.ms-rail-label {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.ad-rail-count {
+.ms-rail-count {
   padding: 0 0.375rem;
   border-radius: 999px;
-  background: var(--ad-sunken);
-  color: var(--ad-text-2);
+  background: var(--ms-sunken);
+  color: var(--ms-text-2);
   font-size: 0.6875rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1rem;
 }
-.ad-rail-link[aria-current="page"] .ad-rail-count {
-  background: var(--ad-surface);
+.ms-rail-link[aria-current="page"] .ms-rail-count {
+  background: var(--ms-surface);
 }
-.ad-rail-count--warning {
-  background: var(--ad-warning-tint);
-  color: var(--ad-warning);
+.ms-rail-count--warning {
+  background: var(--ms-warning-tint);
+  color: var(--ms-warning);
 }
-.ad-rail-count--danger {
-  background: var(--ad-danger-tint);
-  color: var(--ad-danger);
+.ms-rail-count--danger {
+  background: var(--ms-danger-tint);
+  color: var(--ms-danger);
 }
-.ad-rail-foot {
+.ms-rail-foot {
   margin-top: auto;
   padding-top: 0.5rem;
-  border-top: 1px solid var(--ad-border);
+  border-top: 1px solid var(--ms-border);
 }
 /* The button that folds the rail to its icons. Only on a wide screen. */
-.ad-rail-fold {
+.ms-rail-fold {
   display: none;
   width: 100%;
   border-top: 0;
@@ -460,60 +462,60 @@ html:has(.ad) {
   font-weight: 400;
   text-align: left;
 }
-.ad-nav-toggle,
-.ad-rail-backdrop {
+.ms-nav-toggle,
+.ms-rail-backdrop {
   display: none;
 }
-.ad-topbar {
+.ms-topbar {
   position: sticky;
   top: 0;
   z-index: 40;
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  min-height: var(--ad-topbar-h);
-  padding: 0.375rem var(--ad-gutter);
-  background: var(--ad-surface);
-  border-bottom: 1px solid var(--ad-border);
+  min-height: var(--ms-topbar-h);
+  padding: 0.375rem var(--ms-gutter);
+  background: var(--ms-surface);
+  border-bottom: 1px solid var(--ms-border);
 }
-.ad-topbar .admin-tools {
+.ms-topbar .admin-tools {
   flex: 1;
 }
-.ad-main {
+.ms-main {
   min-width: 0;
-  padding: 1rem var(--ad-gutter) 3rem;
+  padding: 1rem var(--ms-gutter) 3rem;
 }
-.ad-main:focus {
+.ms-main:focus {
   outline: none;
 }
-.ad-main--form {
+.ms-main--form {
   max-width: 58rem;
 }
 @media (min-width: 960px) {
-  .ad {
+  .ms {
     display: grid;
-    grid-template-columns: var(--ad-rail-w) minmax(0, 1fr);
+    grid-template-columns: var(--ms-rail-w) minmax(0, 1fr);
   }
-  .ad-rail {
+  .ms-rail {
     position: sticky;
     top: 0;
     height: 100vh;
     height: 100dvh;
   }
-  .ad-rail-fold {
+  .ms-rail-fold {
     display: flex;
   }
   /* The rail folded to its icons. The labels are hidden from sight only, so
      every link keeps its name; the group titles become a rule. */
-  .ad:has(.ad-rail--icons) {
-    --ad-rail-w: 3rem;
+  .ms:has(.ms-rail--icons) {
+    --ms-rail-w: 3rem;
   }
-  .ad-rail--icons {
+  .ms-rail--icons {
     overflow-x: hidden;
   }
-  .ad-rail--icons .ad-rail-label,
-  .ad-rail--icons .ad-rail-count,
-  .ad-rail--icons .ad-brand-role {
+  .ms-rail--icons .ms-rail-label,
+  .ms-rail--icons .ms-rail-count,
+  .ms-rail--icons .ms-brand-role {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -521,26 +523,26 @@ html:has(.ad) {
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
-  .ad-rail--icons .ad-rail-link {
+  .ms-rail--icons .ms-rail-link {
     justify-content: center;
     padding: 0;
     position: relative;
   }
-  .ad-rail--icons .ad-rail-title {
+  .ms-rail--icons .ms-rail-title {
     height: 1px;
     margin: 0 0.25rem 0.25rem;
     padding: 0;
     overflow: hidden;
-    background: var(--ad-border);
+    background: var(--ms-border);
     color: transparent;
   }
-  .ad-rail--icons .ad-brand {
+  .ms-rail--icons .ms-brand {
     justify-content: center;
     padding: 0;
   }
   /* Folded, the wordmark gives way to its mark: the M on its own, underlined
      like the full name. The name stays for the link's accessible name. */
-  .ad-rail--icons .ad-brand-name {
+  .ms-rail--icons .ms-brand-name {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -548,25 +550,25 @@ html:has(.ad) {
     clip: rect(0 0 0 0);
     white-space: nowrap;
   }
-  .ad-rail--icons .ad-brand-mark {
+  .ms-rail--icons .ms-brand-mark {
     display: inline-block;
   }
 }
 @media (max-width: 959.98px) {
-  .ad {
-    --ad-gutter: 1rem;
+  .ms {
+    --ms-gutter: 1rem;
   }
-  .ad-nav-toggle {
+  .ms-nav-toggle {
     display: inline-flex;
     position: fixed;
     top: 0.4375rem;
     left: 0.75rem;
     z-index: 45;
   }
-  .ad-topbar {
+  .ms-topbar {
     padding-left: 6rem;
   }
-  .ad-rail {
+  .ms-rail {
     position: fixed;
     top: 0;
     bottom: 0;
@@ -579,37 +581,37 @@ html:has(.ad) {
       transform 0.2s ease,
       visibility 0.2s;
   }
-  .ad-rail--open {
+  .ms-rail--open {
     transform: translateX(0);
     visibility: visible;
-    box-shadow: var(--ad-shadow-modal);
+    box-shadow: var(--ms-shadow-modal);
   }
-  .ad-rail-link {
+  .ms-rail-link {
     min-height: 2.5rem;
     font-size: 0.9375rem;
   }
-  .ad-rail-backdrop {
+  .ms-rail-backdrop {
     display: block;
     position: fixed;
     inset: 0;
     z-index: 55;
-    background: var(--ad-backdrop);
+    background: var(--ms-backdrop);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ad-rail {
+  .ms-rail {
     transition: none;
   }
 }
 /* A student page's Arrange cards switch, above Student home. Arranging needs
    the three columns side by side, so only from 1200px. */
-.ad-rail-arrange[aria-pressed="true"] {
-  border-left-color: var(--ad-accent);
-  background: var(--ad-sunken);
+.ms-rail-arrange[aria-pressed="true"] {
+  border-left-color: var(--ms-accent);
+  background: var(--ms-sunken);
   font-weight: 600;
 }
 @media (max-width: 1199.98px) {
-  .ad-rail-arrange {
+  .ms-rail-arrange {
     display: none;
   }
 }
@@ -617,24 +619,24 @@ html:has(.ad) {
    edge, one key at a time. It starts under the item's rounded right edge, in
    the item's hover fill, so the item and its label read as one piece. AdminNav
    sets its top, left and height from the item. */
-.ad-rail-tip {
+.ms-rail-tip {
   position: fixed;
   z-index: 70;
   display: flex;
   align-items: center;
-  margin-left: calc(-1 * var(--ad-radius-sm));
-  padding: 0 0.75rem 0 calc(0.5rem + var(--ad-radius-sm));
-  border-radius: 0 var(--ad-radius-sm) var(--ad-radius-sm) 0;
-  background: var(--ad-sunken);
-  box-shadow: var(--ad-shadow-float);
-  color: var(--ad-ink);
+  margin-left: calc(-1 * var(--ms-radius-sm));
+  padding: 0 0.75rem 0 calc(0.5rem + var(--ms-radius-sm));
+  border-radius: 0 var(--ms-radius-sm) var(--ms-radius-sm) 0;
+  background: var(--ms-sunken);
+  box-shadow: var(--ms-shadow-float);
+  color: var(--ms-ink);
   font-size: 0.8125rem;
   font-weight: 600;
   white-space: nowrap;
   pointer-events: none;
-  animation: ad-rail-tip-in 110ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: ms-rail-tip-in 110ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
-@keyframes ad-rail-tip-in {
+@keyframes ms-rail-tip-in {
   from {
     clip-path: inset(0 100% 0 0);
   }
@@ -643,13 +645,13 @@ html:has(.ad) {
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .ad-rail-tip {
+  .ms-rail-tip {
     animation: none;
   }
 }
 
 /* ---- Page header -------------------------------------------------------- */
-.ad-back {
+.ms-back {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
@@ -657,10 +659,10 @@ html:has(.ad) {
   font-size: 0.8125rem;
   text-decoration: none;
 }
-.ad-back:hover {
+.ms-back:hover {
   text-decoration: underline;
 }
-.ad-pagehead {
+.ms-pagehead {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
@@ -668,21 +670,21 @@ html:has(.ad) {
   gap: 0.5rem 1rem;
   margin-bottom: 0.875rem;
 }
-.ad-pagehead-text {
+.ms-pagehead-text {
   min-width: 0;
 }
-.ad-title {
+.ms-title {
   margin: 0;
   font-size: 1.25rem;
   font-weight: 600;
   letter-spacing: -0.01em;
 }
-.ad-description {
+.ms-description {
   max-width: 46rem;
   margin: 0.125rem 0 0;
-  color: var(--ad-text-2);
+  color: var(--ms-text-2);
 }
-.ad-pagehead-actions {
+.ms-pagehead-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -690,61 +692,61 @@ html:has(.ad) {
 }
 
 /* ---- Buttons ------------------------------------------------------------ */
-.ad-btn--md {
+.ms-btn--md {
   min-height: 2rem;
   padding: 0.25rem 0.875rem;
 }
-.ad-btn--primary {
-  border-color: var(--ad-ink);
-  background: var(--ad-ink);
-  color: var(--ad-on-ink);
+.ms-btn--primary {
+  border-color: var(--ms-ink);
+  background: var(--ms-ink);
+  color: var(--ms-on-ink);
 }
-.ad-btn--primary:hover {
-  border-color: var(--ad-ink-hover);
-  background: var(--ad-ink-hover);
+.ms-btn--primary:hover {
+  border-color: var(--ms-ink-hover);
+  background: var(--ms-ink-hover);
 }
-.ad-btn--quiet {
+.ms-btn--quiet {
   border-color: transparent;
   background: transparent;
 }
-.ad-btn--danger {
-  border-color: var(--ad-danger);
-  color: var(--ad-danger);
+.ms-btn--danger {
+  border-color: var(--ms-danger);
+  color: var(--ms-danger);
 }
-.ad-btn--danger:hover {
-  background: var(--ad-danger-tint);
+.ms-btn--danger:hover {
+  background: var(--ms-danger-tint);
 }
 /* Destructive but routine: the red action that repeats on every row. */
-.ad-btn--quiet-danger {
+.ms-btn--quiet-danger {
   border-color: transparent;
   background: transparent;
-  color: var(--ad-danger);
+  color: var(--ms-danger);
 }
-.ad-btn--quiet-danger:hover {
-  background: var(--ad-danger-tint);
+.ms-btn--quiet-danger:hover {
+  background: var(--ms-danger-tint);
 }
-.ad-btn--quiet-danger:disabled {
+.ms-btn--quiet-danger:disabled {
   border-color: transparent;
   background: transparent;
-  color: var(--ad-text-3);
+  color: var(--ms-text-3);
 }
 /* The one filled red button: the confirm step of something destructive. */
-.ad-btn--danger-fill {
-  border-color: var(--ad-danger);
-  background: var(--ad-danger);
-  color: var(--ad-on-ink);
+.ms-btn--danger-fill {
+  border-color: var(--ms-danger);
+  background: var(--ms-danger);
+  color: var(--ms-on-ink);
 }
-.ad-btn--danger-fill:hover {
-  background: var(--ad-danger-hover);
+.ms-btn--danger-fill:hover {
+  background: var(--ms-danger-hover);
 }
 /* An icon alone. Give it an aria-label. */
-.ad-btn--icon {
+.ms-btn--icon {
   width: 1.75rem;
   padding: 0;
 }
 /* A button that reads as a link in a line of text. Its box is 24px tall so
    it is a fair target; the text keeps the size of the line it sits in. */
-.ad-linkbtn {
+.ms-linkbtn {
   display: inline-flex;
   align-items: center;
   min-height: 1.5rem;
@@ -753,30 +755,30 @@ html:has(.ad) {
   border: 0;
   border-radius: 2px;
   background: none;
-  color: var(--ad-link);
+  color: var(--ms-link);
   font: inherit;
   text-decoration: underline;
   text-underline-offset: 2px;
   cursor: pointer;
 }
-.ad-linkbtn:hover {
+.ms-linkbtn:hover {
   background: none;
 }
-.ad-linkbtn--danger {
-  color: var(--ad-danger);
+.ms-linkbtn--danger {
+  color: var(--ms-danger);
 }
-.ad-linkbtn:disabled {
+.ms-linkbtn:disabled {
   border: 0;
   background: none;
-  color: var(--ad-text-2);
+  color: var(--ms-text-2);
   text-decoration: none;
 }
 
 /* ---- Panels and sections ------------------------------------------------ */
-.ad-panel {
-  background: var(--ad-surface);
-  border: 1px solid var(--ad-border);
-  border-radius: var(--ad-radius-lg);
+.ms-panel {
+  background: var(--ms-surface);
+  border: 1px solid var(--ms-border);
+  border-radius: var(--ms-radius-lg);
   padding: 0.75rem 1rem;
   break-inside: avoid;
 }
@@ -784,20 +786,20 @@ html:has(.ad) {
    inside itself. It is positioned so that it is the containing block of the
    visually hidden text in its cells: otherwise that text is laid out against
    the page, past the right edge, and the page scrolls sideways with it. */
-.ad-panel--flush {
+.ms-panel--flush {
   position: relative;
   padding: 0;
   overflow-x: auto;
 }
 /* Any other box whose content may be wider than it (a table in a padded
    panel, a grid). Positioned for the same reason. */
-.ad-scroll-x {
+.ms-scroll-x {
   position: relative;
   min-width: 0;
   max-width: 100%;
   overflow-x: auto;
 }
-.ad-panel-head {
+.ms-panel-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -805,27 +807,27 @@ html:has(.ad) {
   gap: 0.25rem 0.75rem;
   margin-bottom: 0.5rem;
 }
-.ad-panel--flush > .ad-panel-head {
+.ms-panel--flush > .ms-panel-head {
   margin: 0;
   padding: 0.5rem 1rem;
-  border-bottom: 1px solid var(--ad-border);
+  border-bottom: 1px solid var(--ms-border);
 }
-.ad-panel-title {
+.ms-panel-title {
   margin: 0;
   font-size: 0.9375rem;
   font-weight: 600;
 }
-.ad-panel-aside {
+.ms-panel-aside {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem 0.75rem;
-  color: var(--ad-text-3);
+  color: var(--ms-text-3);
   font-size: 0.75rem;
 }
 /* A panel that is one line: its heading, a line of text, and a control on the
    right. What a card with nothing in it collapses to. */
-.ad-panel--line {
+.ms-panel--line {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -833,13 +835,13 @@ html:has(.ad) {
   padding-top: 0.5rem;
   padding-bottom: 0.5rem;
 }
-.ad-panel-line-text {
+.ms-panel-line-text {
   flex: 1 1 auto;
   min-width: 0;
   margin: 0;
-  color: var(--ad-text-2);
+  color: var(--ms-text-2);
 }
-.ad-panel-line-end {
+.ms-panel-line-end {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
@@ -848,79 +850,79 @@ html:has(.ad) {
 }
 /* A padded row inside a flush panel, which has no padding of its own: a note
    above the table (`--bottom` rules it off), the actions under it (`--top`). */
-.ad-panel-pad {
+.ms-panel-pad {
   margin: 0;
   padding: 0.5rem 1rem;
 }
-.ad-panel-pad--top {
-  border-top: 1px solid var(--ad-border);
+.ms-panel-pad--top {
+  border-top: 1px solid var(--ms-border);
 }
-.ad-panel-pad--bottom {
-  border-bottom: 1px solid var(--ad-border);
+.ms-panel-pad--bottom {
+  border-bottom: 1px solid var(--ms-border);
 }
-/* A heading with a quiet line beside it. Add `ad-row--between` to push the
+/* A heading with a quiet line beside it. Add `ms-row--between` to push the
    line to the right. */
-.ad-subhead {
+.ms-subhead {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.125rem 0.75rem;
   margin-bottom: 0.375rem;
 }
-.ad-subhead > :where(h2, h3, h4) {
+.ms-subhead > :where(h2, h3, h4) {
   margin: 0;
 }
 /* A sub-heading that starts a new part of a panel: air and a rule above it.
    Also on a bare heading or block. */
-.ad-subhead--ruled {
+.ms-subhead--ruled {
   margin-top: 0.75rem;
   padding-top: 0.625rem;
-  border-top: 1px solid var(--ad-border-soft);
+  border-top: 1px solid var(--ms-border-soft);
 }
 /* Vertical rhythm between the blocks of a page. */
-.ad-stack {
+.ms-stack {
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
 }
-.ad-stack > * {
+.ms-stack > * {
   min-width: 0;
   margin-top: 0;
   margin-bottom: 0;
 }
-.ad-stack--tight {
+.ms-stack--tight {
   gap: 0.375rem;
 }
-.ad-row {
+.ms-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
 }
-.ad-row--between {
+.ms-row--between {
   justify-content: space-between;
 }
 /* Fields with the button that acts on them, on one baseline. */
-.ad-row--end {
+.ms-row--end {
   align-items: flex-end;
 }
-.ad-cols {
+.ms-cols {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr));
   gap: 0.75rem;
   align-items: start;
 }
 /* Balanced columns for a run of panels of uneven height. */
-.ad-masonry {
+.ms-masonry {
   column-width: 22rem;
   column-gap: 0.75rem;
 }
-.ad-masonry > * {
+.ms-masonry > * {
   margin-bottom: 0.75rem;
 }
 
-/* A section that starts closed. `ad-disclosure--panel` gives it the panel look. */
-.ad-disclosure > summary {
+/* A section that starts closed. `ms-disclosure--panel` gives it the panel look. */
+.ms-disclosure > summary {
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -928,230 +930,230 @@ html:has(.ad) {
   font-weight: 600;
   list-style: none;
 }
-.ad-disclosure > summary::-webkit-details-marker {
+.ms-disclosure > summary::-webkit-details-marker {
   display: none;
 }
-.ad-disclosure > summary::before {
+.ms-disclosure > summary::before {
   content: "";
   flex: none;
   width: 0.4rem;
   height: 0.4rem;
-  border-right: 2px solid var(--ad-text-2);
-  border-bottom: 2px solid var(--ad-text-2);
+  border-right: 2px solid var(--ms-text-2);
+  border-bottom: 2px solid var(--ms-text-2);
   transform: rotate(-45deg);
   transition: transform 0.12s ease;
 }
-.ad-disclosure[open] > summary::before {
+.ms-disclosure[open] > summary::before {
   transform: rotate(45deg);
 }
-.ad-disclosure-summary {
+.ms-disclosure-summary {
   margin-left: auto;
-  color: var(--ad-text-3);
+  color: var(--ms-text-3);
   font-size: 0.75rem;
   font-weight: 400;
   text-align: right;
 }
-.ad-disclosure--panel {
-  background: var(--ad-surface);
-  border: 1px solid var(--ad-border);
-  border-radius: var(--ad-radius-lg);
+.ms-disclosure--panel {
+  background: var(--ms-surface);
+  border: 1px solid var(--ms-border);
+  border-radius: var(--ms-radius-lg);
 }
-.ad-disclosure--panel > summary {
+.ms-disclosure--panel > summary {
   padding: 0.375rem 1rem;
 }
-.ad-disclosure--panel > .ad-disclosure-body {
+.ms-disclosure--panel > .ms-disclosure-body {
   padding: 0.75rem 1rem;
-  border-top: 1px solid var(--ad-border);
+  border-top: 1px solid var(--ms-border);
 }
-.ad-disclosure-body {
+.ms-disclosure-body {
   padding-top: 0.5rem;
 }
 @media (prefers-reduced-motion: reduce) {
-  .ad-disclosure > summary::before {
+  .ms-disclosure > summary::before {
     transition: none;
   }
 }
 
 /* ---- Notices, pills, status --------------------------------------------- */
-.ad-notice {
+.ms-notice {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 0.375rem 0.625rem;
   padding: 0.5rem 0.75rem;
-  border-left: 3px solid var(--ad-info);
-  border-radius: var(--ad-radius-sm);
-  background: var(--ad-info-tint);
-  color: var(--ad-ink);
+  border-left: 3px solid var(--ms-info);
+  border-radius: var(--ms-radius-sm);
+  background: var(--ms-info-tint);
+  color: var(--ms-ink);
 }
-.ad-notice-icon {
+.ms-notice-icon {
   flex: none;
   margin-top: 0.1875rem;
-  color: var(--ad-info);
+  color: var(--ms-info);
 }
 /* The text keeps a readable measure: when the notice is too narrow for the
    text and the action side by side, the action wraps under the text. */
-.ad-notice-body {
+.ms-notice-body {
   flex: 1 1 14rem;
   min-width: 0;
 }
-.ad-notice-body > :last-child {
+.ms-notice-body > :last-child {
   margin-bottom: 0;
 }
-.ad-notice-title {
+.ms-notice-title {
   font-weight: 600;
 }
-.ad-notice--success {
-  border-left-color: var(--ad-success);
-  background: var(--ad-success-tint);
+.ms-notice--success {
+  border-left-color: var(--ms-success);
+  background: var(--ms-success-tint);
 }
-.ad-notice--success .ad-notice-icon {
-  color: var(--ad-success);
+.ms-notice--success .ms-notice-icon {
+  color: var(--ms-success);
 }
-.ad-notice--warning {
-  border-left-color: var(--ad-warn-mark);
-  background: var(--ad-warning-tint);
+.ms-notice--warning {
+  border-left-color: var(--ms-warn-mark);
+  background: var(--ms-warning-tint);
 }
-.ad-notice--warning .ad-notice-icon {
-  color: var(--ad-warning);
+.ms-notice--warning .ms-notice-icon {
+  color: var(--ms-warning);
 }
-.ad-notice--danger {
-  border-left-color: var(--ad-danger);
-  background: var(--ad-danger-tint);
+.ms-notice--danger {
+  border-left-color: var(--ms-danger);
+  background: var(--ms-danger-tint);
 }
-.ad-notice--danger .ad-notice-icon {
-  color: var(--ad-danger);
+.ms-notice--danger .ms-notice-icon {
+  color: var(--ms-danger);
 }
 
-.ad-pill {
+.ms-pill {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
   padding: 0.0625rem 0.5rem;
   border-radius: 999px;
-  background: var(--ad-sunken);
-  color: var(--ad-text-2);
+  background: var(--ms-sunken);
+  color: var(--ms-text-2);
   font-size: 0.75rem;
   font-weight: 500;
   line-height: 1.35;
   white-space: nowrap;
 }
-.ad-pill--success {
-  background: var(--ad-success-tint);
-  color: var(--ad-success);
+.ms-pill--success {
+  background: var(--ms-success-tint);
+  color: var(--ms-success);
 }
-.ad-pill--warning {
-  background: var(--ad-warning-tint);
-  color: var(--ad-warning);
+.ms-pill--warning {
+  background: var(--ms-warning-tint);
+  color: var(--ms-warning);
 }
-.ad-pill--danger {
-  background: var(--ad-danger-tint);
-  color: var(--ad-danger);
+.ms-pill--danger {
+  background: var(--ms-danger-tint);
+  color: var(--ms-danger);
 }
-.ad-pill--info {
-  background: var(--ad-info-tint);
-  color: var(--ad-info);
+.ms-pill--info {
+  background: var(--ms-info-tint);
+  color: var(--ms-info);
 }
-.ad-pill--manual {
-  background: var(--ad-manual-tint);
-  color: var(--ad-manual);
+.ms-pill--manual {
+  background: var(--ms-manual-tint);
+  color: var(--ms-manual);
 }
-.ad-pill--auto {
-  background: var(--ad-auto-tint);
-  color: var(--ad-auto);
+.ms-pill--auto {
+  background: var(--ms-auto-tint);
+  color: var(--ms-auto);
 }
 
 /* An icon and one line: whether a thing is fine. Never colour alone. */
-.ad-status {
+.ms-status {
   display: inline-flex;
   align-items: baseline;
   gap: 0.375rem;
 }
-.ad-status--ok > svg {
-  color: var(--ad-success);
+.ms-status--ok > svg {
+  color: var(--ms-success);
 }
-.ad-status--warning > svg {
-  color: var(--ad-warn-mark);
+.ms-status--warning > svg {
+  color: var(--ms-warn-mark);
 }
-.ad-status--danger > svg {
-  color: var(--ad-danger);
+.ms-status--danger > svg {
+  color: var(--ms-danger);
 }
 
 /* An entry in a list outside a table: a bar on its leading edge, and a tint
    once it has a state worth noticing. A pill or status in it says the state. */
-.ad-entry {
-  border-radius: var(--ad-radius-sm);
-  box-shadow: inset 3px 0 0 var(--ad-border);
+.ms-entry {
+  border-radius: var(--ms-radius-sm);
+  box-shadow: inset 3px 0 0 var(--ms-border);
 }
-.ad-entry--danger {
-  background: var(--ad-danger-tint);
-  box-shadow: inset 3px 0 0 var(--ad-danger);
+.ms-entry--danger {
+  background: var(--ms-danger-tint);
+  box-shadow: inset 3px 0 0 var(--ms-danger);
 }
-.ad-entry--warning {
-  background: var(--ad-warning-tint);
-  box-shadow: inset 3px 0 0 var(--ad-warn-mark);
+.ms-entry--warning {
+  background: var(--ms-warning-tint);
+  box-shadow: inset 3px 0 0 var(--ms-warn-mark);
 }
-.ad-entry--success {
-  background: var(--ad-success-tint);
-  box-shadow: inset 3px 0 0 var(--ad-success);
+.ms-entry--success {
+  background: var(--ms-success-tint);
+  box-shadow: inset 3px 0 0 var(--ms-success);
 }
 
-.ad-empty {
+.ms-empty {
   padding: 1rem;
-  color: var(--ad-text-2);
+  color: var(--ms-text-2);
   text-align: center;
 }
 
 /* ---- Tables ------------------------------------------------------------- */
 /* The one data table. Under 720px each row stacks into a labelled block, the
    column name coming from the cell's data-label. */
-.ad-table {
+.ms-table {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.8125rem;
   line-height: 1.35;
 }
-.ad-table :where(th) {
+.ms-table :where(th) {
   padding: 0.375rem 0.625rem;
-  background: var(--ad-sunken);
-  color: var(--ad-text-2);
+  background: var(--ms-sunken);
+  color: var(--ms-text-2);
   font-size: 0.75rem;
   font-weight: 600;
   text-align: left;
   white-space: nowrap;
 }
-.ad-table :where(td) {
+.ms-table :where(td) {
   padding: 0.375rem 0.625rem;
-  border-top: 1px solid var(--ad-border-soft);
+  border-top: 1px solid var(--ms-border-soft);
   vertical-align: top;
 }
-.ad-table--middle :where(td) {
+.ms-table--middle :where(td) {
   vertical-align: middle;
 }
 /* A table inside a padded panel: no header band, cells flush with the text. */
-.ad-table--plain :where(th) {
+.ms-table--plain :where(th) {
   background: none;
 }
-.ad-table--plain :where(th, td) {
+.ms-table--plain :where(th, td) {
   padding-left: 0;
 }
-.ad-table--zebra :where(tbody tr:nth-child(even)) {
-  background: var(--ad-zebra);
+.ms-table--zebra :where(tbody tr:nth-child(even)) {
+  background: var(--ms-zebra);
 }
 /* The table rules here are each one class, in this order: a later one wins,
    and so does any single class in a page stylesheet. */
-:where(.ad-table) .ad-num {
+:where(.ms-table) .ms-num {
   text-align: right;
 }
-:where(.ad-table) .ad-center {
+:where(.ms-table) .ms-center {
   text-align: center;
 }
 /* The column of row checkboxes. */
-.ad-check-col {
+.ms-check-col {
   width: 2rem;
 }
 /* A lone checkbox in a cell, in a 24px target. */
-.ad-check-hit {
+.ms-check-hit {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1161,30 +1163,30 @@ html:has(.ad) {
 }
 /* A row that needs attention: a tint and a bar on its leading edge. A row
    that is both late and resolved is the resolved tint with the late bar. */
-.ad-tr--danger {
-  background: var(--ad-danger-tint);
-  box-shadow: inset 3px 0 0 var(--ad-danger);
+.ms-tr--danger {
+  background: var(--ms-danger-tint);
+  box-shadow: inset 3px 0 0 var(--ms-danger);
 }
-.ad-tr--success {
-  background: var(--ad-success-tint);
-  box-shadow: inset 3px 0 0 var(--ad-success);
+.ms-tr--success {
+  background: var(--ms-success-tint);
+  box-shadow: inset 3px 0 0 var(--ms-success);
 }
-.ad-tr--danger.ad-tr--success {
-  box-shadow: inset 3px 0 0 var(--ad-danger);
+.ms-tr--danger.ms-tr--success {
+  box-shadow: inset 3px 0 0 var(--ms-danger);
 }
-.ad-table--hover :where(tbody tr:hover) {
-  background: var(--ad-sunken);
+.ms-table--hover :where(tbody tr:hover) {
+  background: var(--ms-sunken);
 }
 /* A heading row that splits a table into sections. */
-.ad-tr-group :where(th) {
-  background: var(--ad-surface);
-  border-top: 1px solid var(--ad-border);
-  color: var(--ad-ink);
+.ms-tr-group :where(th) {
+  background: var(--ms-surface);
+  border-top: 1px solid var(--ms-border);
+  color: var(--ms-ink);
   font-size: 0.8125rem;
 }
 /* A column heading that sorts: a button that reads as the heading's own text.
    `aria-sort` goes on the th. */
-.ad-sortbtn {
+.ms-sortbtn {
   min-height: 1.5rem;
   padding: 0;
   border: 0;
@@ -1194,230 +1196,230 @@ html:has(.ad) {
   font: inherit;
   white-space: nowrap;
 }
-.ad-sortbtn:hover {
+.ms-sortbtn:hover {
   background: none;
-  color: var(--ad-ink);
+  color: var(--ms-ink);
 }
 @media (max-width: 719.98px) {
-  .ad-table--stack thead {
+  .ms-table--stack thead {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip: rect(0 0 0 0);
   }
-  .ad-table--stack,
-  .ad-table--stack tbody,
-  .ad-table--stack tr,
-  .ad-table--stack td {
+  .ms-table--stack,
+  .ms-table--stack tbody,
+  .ms-table--stack tr,
+  .ms-table--stack td {
     display: block;
   }
-  .ad-table--stack tbody tr {
+  .ms-table--stack tbody tr {
     padding: 0.5rem 0.75rem;
-    border-top: 1px solid var(--ad-border);
+    border-top: 1px solid var(--ms-border);
   }
-  .ad-table--stack td {
+  .ms-table--stack td {
     padding: 0.125rem 0;
     border: 0;
   }
-  .ad-table--stack .ad-num,
-  .ad-table--stack .ad-center {
+  .ms-table--stack .ms-num,
+  .ms-table--stack .ms-center {
     text-align: left;
   }
-  .ad-table--stack td[data-label]::before {
+  .ms-table--stack td[data-label]::before {
     content: attr(data-label);
     display: inline-block;
     min-width: 6.5rem;
     padding-right: 0.5rem;
-    color: var(--ad-text-2);
+    color: var(--ms-text-2);
     font-size: 0.75rem;
   }
 }
 
 /* The filter and action row above a table: filters left, counts and bulk
-   actions pushed right with `ad-toolbar-end`. */
-.ad-toolbar {
+   actions pushed right with `ms-toolbar-end`. */
+.ms-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 0.75rem;
   padding: 0.5rem 0.75rem;
-  background: var(--ad-sunken);
-  border-bottom: 1px solid var(--ad-border);
+  background: var(--ms-sunken);
+  border-bottom: 1px solid var(--ms-border);
   font-size: 0.8125rem;
 }
-.ad-toolbar-end {
+.ms-toolbar-end {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 0.75rem;
   margin-left: auto;
 }
-.ad-toolbar :where(label) {
+.ms-toolbar :where(label) {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  color: var(--ad-text-2);
+  color: var(--ms-text-2);
 }
 
 /* ---- Figures ------------------------------------------------------------ */
 /* A row of linked numbers. One border around the strip, hairlines between. */
-.ad-stats {
+.ms-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   gap: 1px;
   overflow: hidden;
-  border: 1px solid var(--ad-border);
-  border-radius: var(--ad-radius-lg);
-  background: var(--ad-border);
+  border: 1px solid var(--ms-border);
+  border-radius: var(--ms-radius-lg);
+  background: var(--ms-border);
 }
-.ad-stat {
+.ms-stat {
   display: block;
   padding: 0.5rem 0.875rem;
-  background: var(--ad-surface);
+  background: var(--ms-surface);
   color: inherit;
   text-decoration: none;
 }
-a.ad-stat:hover {
-  background: var(--ad-zebra);
+a.ms-stat:hover {
+  background: var(--ms-zebra);
 }
-a.ad-stat:focus-visible {
+a.ms-stat:focus-visible {
   outline-offset: -2px;
 }
-.ad-stat-label {
-  color: var(--ad-text-2);
+.ms-stat-label {
+  color: var(--ms-text-2);
   font-size: 0.75rem;
   font-weight: 600;
 }
-.ad-stat-value {
+.ms-stat-value {
   font-size: 1.25rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   line-height: 1.3;
 }
-.ad-stat-of {
-  color: var(--ad-text-3);
+.ms-stat-of {
+  color: var(--ms-text-3);
   font-size: 0.8125rem;
   font-weight: 400;
 }
-.ad-stat-sub {
-  color: var(--ad-text-3);
+.ms-stat-sub {
+  color: var(--ms-text-3);
   font-size: 0.75rem;
 }
-.ad-stat-sub--warning {
-  color: var(--ad-warning);
+.ms-stat-sub--warning {
+  color: var(--ms-warning);
 }
-.ad-stat-sub--danger {
-  color: var(--ad-danger);
+.ms-stat-sub--danger {
+  color: var(--ms-danger);
 }
 
 /* A bar: the track, and one or more fills laid along it. */
-.ad-bar {
+.ms-bar {
   display: flex;
   height: 0.5rem;
   overflow: hidden;
   border-radius: 999px;
-  background: var(--ad-sunken);
+  background: var(--ms-sunken);
 }
-.ad-bar--thin {
+.ms-bar--thin {
   height: 0.25rem;
 }
-.ad-bar-fill {
-  background: var(--ad-info);
+.ms-bar-fill {
+  background: var(--ms-info);
 }
-.ad-bar-fill--draft {
-  background: var(--ad-draft);
+.ms-bar-fill--draft {
+  background: var(--ms-draft);
 }
-.ad-bar-fill--rest {
-  background: var(--ad-border);
+.ms-bar-fill--rest {
+  background: var(--ms-border);
 }
-.ad-bar-fill--danger {
-  background: var(--ad-danger);
+.ms-bar-fill--danger {
+  background: var(--ms-danger);
 }
-.ad-bar-fill--warning {
-  background: var(--ad-warn-mark);
+.ms-bar-fill--warning {
+  background: var(--ms-warn-mark);
 }
 
 /* A run of days as small bars (the Spark component); the last one, today, is
    marked. */
-.ad-spark {
+.ms-spark {
   display: flex;
   align-items: flex-end;
   gap: 3px;
   height: 1.75rem;
 }
-.ad-spark > * {
+.ms-spark > * {
   flex: 1;
   border-radius: 2px;
-  background: var(--ad-border);
+  background: var(--ms-border);
 }
-.ad-spark > .ad-spark-today {
-  background: var(--ad-info);
+.ms-spark > .ms-spark-today {
+  background: var(--ms-info);
 }
 
 /* ---- Forms -------------------------------------------------------------- */
-.ad-field {
+.ms-field {
   display: flex;
   flex-direction: column;
   gap: 0.1875rem;
   min-width: 0;
 }
-.ad-label {
-  color: var(--ad-ink);
+.ms-label {
+  color: var(--ms-ink);
   font-size: 0.75rem;
   font-weight: 600;
 }
-.ad-help {
+.ms-help {
   margin: 0;
-  color: var(--ad-text-3);
+  color: var(--ms-text-3);
   font-size: 0.75rem;
 }
-.ad-error {
+.ms-error {
   margin: 0;
-  color: var(--ad-danger);
+  color: var(--ms-danger);
   font-size: 0.8125rem;
 }
-.ad-input--block {
+.ms-input--block {
   width: 100%;
 }
 /* A group of controls under one legend, without the frame a browser draws. */
-.ad-fieldset {
+.ms-fieldset {
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
-.ad-fieldset > legend {
+.ms-fieldset > legend {
   padding: 0;
 }
-.ad-input--mono {
-  font-family: var(--ad-mono);
+.ms-input--mono {
+  font-family: var(--ms-mono);
 }
 /* Fields side by side where there is room. */
-.ad-fields {
+.ms-fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
   gap: 0.75rem;
   align-items: start;
 }
 /* A checkbox or radio with its label and an optional line under it. */
-.ad-check {
+.ms-check {
   display: grid;
   grid-template-columns: 1rem minmax(0, 1fr);
   gap: 0 0.5rem;
   align-items: start;
 }
-.ad-check > input {
+.ms-check > input {
   margin-top: 0.1875rem;
 }
-.ad-check-help {
+.ms-check-help {
   grid-column: 2;
-  color: var(--ad-text-3);
+  color: var(--ms-text-3);
   font-size: 0.75rem;
 }
 /* One setting: what it is on the left, its control on the right. Rows in a
    run are ruled apart. */
-.ad-setting {
+.ms-setting {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1425,17 +1427,17 @@ a.ad-stat:focus-visible {
   gap: 0.375rem 1rem;
   padding: 0.5rem 0;
 }
-.ad-setting + .ad-setting {
-  border-top: 1px solid var(--ad-border-soft);
+.ms-setting + .ms-setting {
+  border-top: 1px solid var(--ms-border-soft);
 }
-.ad-setting-text {
+.ms-setting-text {
   flex: 1 1 16rem;
   min-width: 0;
 }
-.ad-setting-name {
+.ms-setting-name {
   font-weight: 600;
 }
-.ad-setting-control {
+.ms-setting-control {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1443,65 +1445,65 @@ a.ad-stat:focus-visible {
 }
 /* A choice between a few views. Buttons with aria-pressed, links with
    aria-current, or tabs with aria-selected. */
-.ad-seg {
+.ms-seg {
   display: inline-flex;
   padding: 2px;
-  border-radius: var(--ad-radius);
-  background: var(--ad-sunken);
+  border-radius: var(--ms-radius);
+  background: var(--ms-sunken);
 }
-.ad-seg > :where(button, a) {
+.ms-seg > :where(button, a) {
   min-height: 1.5rem;
   padding: 0.0625rem 0.625rem;
   border: 0;
-  border-radius: var(--ad-radius-sm);
+  border-radius: var(--ms-radius-sm);
   background: transparent;
-  color: var(--ad-text-2);
+  color: var(--ms-text-2);
   font-size: 0.8125rem;
   font-weight: 500;
   text-decoration: none;
 }
-.ad-seg > :where([aria-pressed="true"], [aria-current], [aria-selected="true"]) {
-  background: var(--ad-surface);
-  color: var(--ad-ink);
-  box-shadow: 0 0 0 1px var(--ad-border);
+.ms-seg > :where([aria-pressed="true"], [aria-current], [aria-selected="true"]) {
+  background: var(--ms-surface);
+  color: var(--ms-ink);
+  box-shadow: 0 0 0 1px var(--ms-border);
 }
 
 /* A term with its value: label above, value under, in as many columns as fit. */
-.ad-dl {
+.ms-dl {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
   gap: 0.5rem 1rem;
   margin: 0;
 }
-.ad-dl dt {
-  color: var(--ad-text-3);
+.ms-dl dt {
+  color: var(--ms-text-3);
   font-size: 0.75rem;
 }
-.ad-dl dd {
+.ms-dl dd {
   margin: 0;
 }
 
 /* ---- Floating things ---------------------------------------------------- */
 /* A menu or popover under the control that opened it. Its parent positions it. */
-.ad-menu {
+.ms-menu {
   z-index: 30;
   min-width: 11rem;
   padding: 0.25rem;
-  border: 1px solid var(--ad-border);
-  border-radius: var(--ad-radius);
-  background: var(--ad-surface);
-  box-shadow: var(--ad-shadow-float);
+  border: 1px solid var(--ms-border);
+  border-radius: var(--ms-radius);
+  background: var(--ms-surface);
+  box-shadow: var(--ms-shadow-float);
 }
-.ad-menu-item {
+.ms-menu-item {
   display: flex;
   justify-content: flex-start;
   width: 100%;
   min-height: 1.75rem;
   padding: 0.1875rem 0.5rem;
   border: 0;
-  border-radius: var(--ad-radius-sm);
+  border-radius: var(--ms-radius-sm);
   background: transparent;
-  color: var(--ad-ink);
+  color: var(--ms-ink);
   font-size: 0.8125rem;
   font-weight: 400;
   text-align: left;
@@ -1509,139 +1511,139 @@ a.ad-stat:focus-visible {
 }
 /* Placed under the control that opened it, from its right edge (`--start`:
    from its left). The parent is `position: relative`. */
-.ad-menu--below {
+.ms-menu--below {
   position: absolute;
   top: calc(100% + 0.25rem);
   right: 0;
 }
-.ad-menu--start {
+.ms-menu--start {
   right: auto;
   left: 0;
 }
-.ad-menu-item:hover,
-.ad-menu-item[aria-current],
-.ad-menu-item[aria-selected="true"] {
-  background: var(--ad-sunken);
+.ms-menu-item:hover,
+.ms-menu-item[aria-current],
+.ms-menu-item[aria-selected="true"] {
+  background: var(--ms-sunken);
 }
-.ad-menu-item--danger {
-  color: var(--ad-danger);
+.ms-menu-item--danger {
+  color: var(--ms-danger);
 }
 /* A pill that is a button: a filter that can be switched, a tag that can be removed. */
-.ad-chip {
+.ms-chip {
   min-height: 1.5rem;
   padding: 0.0625rem 0.625rem;
-  border: 1px solid var(--ad-border-strong);
+  border: 1px solid var(--ms-border-strong);
   border-radius: 999px;
-  background: var(--ad-surface);
-  color: var(--ad-ink);
+  background: var(--ms-surface);
+  color: var(--ms-ink);
   font-size: 0.75rem;
   font-weight: 500;
 }
-.ad-chip[aria-pressed="true"] {
-  border-color: var(--ad-ink);
-  background: var(--ad-ink);
-  color: var(--ad-on-ink);
+.ms-chip[aria-pressed="true"] {
+  border-color: var(--ms-ink);
+  background: var(--ms-ink);
+  color: var(--ms-on-ink);
 }
 /* The buttons that end a form or a dialog: the primary first, then the rest. */
-.ad-actions {
+.ms-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem;
   margin-top: 0.75rem;
 }
-.ad-actions--end {
+.ms-actions--end {
   justify-content: flex-end;
 }
 /* Text to copy or read exactly: a link, a token, a pasted block. */
-.ad-code {
+.ms-code {
   display: block;
   padding: 0.375rem 0.5rem;
-  border-radius: var(--ad-radius-sm);
-  background: var(--ad-sunken);
-  font-family: var(--ad-mono);
+  border-radius: var(--ms-radius-sm);
+  background: var(--ms-sunken);
+  font-family: var(--ms-mono);
   font-size: 0.8125rem;
   overflow-wrap: anywhere;
 }
 
 /* ---- Utilities ---------------------------------------------------------- */
-.ad-muted {
-  color: var(--ad-text-2);
+.ms-muted {
+  color: var(--ms-text-2);
 }
-.ad-faint {
-  color: var(--ad-text-3);
+.ms-faint {
+  color: var(--ms-text-3);
 }
-.ad-small {
+.ms-small {
   font-size: 0.75rem;
 }
-.ad-strong {
+.ms-strong {
   font-weight: 600;
 }
-.ad-num {
+.ms-num {
   font-variant-numeric: tabular-nums;
 }
-.ad-nowrap {
+.ms-nowrap {
   white-space: nowrap;
 }
-.ad-prewrap {
+.ms-prewrap {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.ad-struck {
-  color: var(--ad-text-3);
+.ms-struck {
+  color: var(--ms-text-3);
   text-decoration: line-through;
 }
 /* The address under a name. */
-.ad-email {
-  color: var(--ad-text-3);
+.ms-email {
+  color: var(--ms-text-3);
   font-size: 0.75rem;
   overflow-wrap: anywhere;
 }
-.ad-danger-text {
-  color: var(--ad-danger);
+.ms-danger-text {
+  color: var(--ms-danger);
 }
-.ad-warning-text {
-  color: var(--ad-warning);
+.ms-warning-text {
+  color: var(--ms-warning);
 }
-.ad-success-text {
-  color: var(--ad-success);
+.ms-success-text {
+  color: var(--ms-success);
 }
-.ad-list-reset {
+.ms-list-reset {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 /* A plain bulleted list inside a panel or a notice. */
-.ad-bullets {
+.ms-bullets {
   margin: 0;
   padding-left: 1.25rem;
 }
 /* The same list when it can run long: it scrolls inside its own box. */
-.ad-bullets--scroll {
+.ms-bullets--scroll {
   max-height: 12.5rem;
   overflow-y: auto;
 }
 /* Rows of a short list inside a panel, ruled apart. */
-.ad-list > * {
+.ms-list > * {
   display: flex;
   align-items: baseline;
   gap: 0.5rem;
   padding: 0.3125rem 0;
-  border-top: 1px solid var(--ad-border-soft);
+  border-top: 1px solid var(--ms-border-soft);
 }
-.ad-list > :first-child {
+.ms-list > :first-child {
   border-top: 0;
 }
-.ad-list-end {
+.ms-list-end {
   margin-left: auto;
   text-align: right;
 }
 /* A target of an in-page link: the scroll padding on the document clears the
    top bar; this adds a little air. */
-.ad-anchor {
+.ms-anchor {
   scroll-margin-top: 0.75rem;
 }
-.ad-visually-hidden {
+.ms-visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;

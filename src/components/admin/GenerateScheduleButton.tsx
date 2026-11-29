@@ -55,9 +55,9 @@ export function GenerateScheduleButton({
   };
 
   return (
-    <div className="ad-sc-gen">
-      <div className="ad-sc-gen-row">
-        <div className="ad-sc-inline">
+    <div className="ms-sc-gen">
+      <div className="ms-sc-gen-row">
+        <div className="ms-sc-inline">
           {!confirming ? (
             <Button
               variant="primary"
@@ -98,7 +98,7 @@ export function GenerateScheduleButton({
             </>
           )}
         </div>
-        <div className="ad-sc-gen-option">
+        <div className="ms-sc-gen-option">
           <CheckRow
             label="Also schedule people who did not respond"
             help="Fills leftover shifts with roster members who never submitted, as if they are available anytime."
@@ -111,12 +111,12 @@ export function GenerateScheduleButton({
             />
           </CheckRow>
         </div>
-        <div className="ad-sc-gen-option">
+        <div className="ms-sc-gen-option">
           <Disclosure
             panel={false}
             title={<>Positions to update: {scoped ? listNames(scopeNames) : "all"}</>}
           >
-            <div className="ad-sc-checks">
+            <div className="ms-sc-checks">
               {positions.map((p) => (
                 <CheckRow key={p.id} label={p.name}>
                   <input
@@ -133,7 +133,7 @@ export function GenerateScheduleButton({
                 </Button>
               )}
             </div>
-            <p className="ad-help">
+            <p className="ms-help">
               {scoped
                 ? "Everyone in the other positions keeps the shifts they already have. Mark them scheduled to keep those shifts through a full update too."
                 : "Pick one or more positions to update just those. Leave all unchecked to update everyone."}
@@ -142,13 +142,13 @@ export function GenerateScheduleButton({
         </div>
       </div>
       {msg && !confirming && (
-        <p role="status" className="ad-sc-summary">
+        <p role="status" className="ms-sc-summary">
           {msg}
         </p>
       )}
       {hasPlan && (
         <Disclosure panel={false} title="What normal and repair updates do">
-          <div className="ad-sc-prose ad-muted">
+          <div className="ms-sc-prose ms-muted">
             <p>
               <strong>Normal update</strong> rebuilds the recommendation from scratch for everyone
               not marked scheduled, using the current responses and staffing targets. Any placement

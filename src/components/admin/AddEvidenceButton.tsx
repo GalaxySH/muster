@@ -100,23 +100,23 @@ export function AddEvidenceButton({
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="ad-linkbtn" aria-label={title}>
+      <button type="button" onClick={() => setOpen(true)} className="ms-linkbtn" aria-label={title}>
         {replaces ? "Replace" : kind === "extracurricular" ? "Edit" : "Add"}
       </button>
 
       {open && (
         <Modal label={title} onClose={close} maxWidth="420px">
-          <form onSubmit={submit} className="ad-stack ad-dg-body">
+          <form onSubmit={submit} className="ms-stack ms-dg-body">
             <input type="hidden" name="student" value={studentEmail} />
             <input type="hidden" name="termId" value={termId} />
 
             {kind === "course" ? (
-              replaces && <p className="ad-muted">This replaces the schedule already on file.</p>
+              replaces && <p className="ms-muted">This replaces the schedule already on file.</p>
             ) : kind === "travel" ? (
               <>
                 <TravelDateRange />
                 <Field label="Note (optional)">
-                  <input type="text" name="note" className="ad-input--block" />
+                  <input type="text" name="note" className="ms-input--block" />
                 </Field>
               </>
             ) : (
@@ -127,7 +127,7 @@ export function AddEvidenceButton({
                   placeholder="The activity, including dates and times"
                   rows={5}
                   onKeyDown={submitOnCtrlEnter}
-                  className="ad-input--block"
+                  className="ms-input--block"
                 />
               </Field>
             )}
@@ -151,7 +151,7 @@ export function AddEvidenceButton({
               </ActionMessage>
             )}
 
-            <div className="ad-actions">
+            <div className="ms-actions">
               <Button
                 type="submit"
                 variant="primary"

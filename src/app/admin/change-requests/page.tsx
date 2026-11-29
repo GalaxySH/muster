@@ -49,16 +49,16 @@ export default async function AdminChangeRequestsPage({
       }
       actions={<ButtonLink href="/change-requests">Request form</ButtonLink>}
     >
-      <div className="ad-stack">
+      <div className="ms-stack">
         <PageSettings summary={formEnabled ? "Request form on" : "Request form off"}>
           <ChangeRequestsEnabledToggle enabled={formEnabled} />
         </PageSettings>
 
         <Panel flush as="div">
-          <div className="ad-toolbar">
+          <div className="ms-toolbar">
             <ShowResolvedToggle showResolved={showResolved} />
-            <div className="ad-toolbar-end">
-              <span className="ad-ls-count">
+            <div className="ms-toolbar-end">
+              <span className="ms-ls-count">
                 {requests.length} {showResolved ? "shown" : "unresolved"}
               </span>
             </div>
@@ -69,7 +69,7 @@ export default async function AdminChangeRequestsPage({
               {showResolved ? "No requests yet." : "No unresolved requests. 😁😁😁"}
             </EmptyState>
           ) : (
-            <table className="ad-table ad-table--stack">
+            <table className="ms-table ms-table--stack">
               <thead>
                 <tr>
                   <th scope="col">Student</th>
@@ -81,28 +81,28 @@ export default async function AdminChangeRequestsPage({
               </thead>
               <tbody>
                 {requests.map((r) => (
-                  <tr key={r.id} className={r.status === "resolved" ? "ad-tr--success" : undefined}>
+                  <tr key={r.id} className={r.status === "resolved" ? "ms-tr--success" : undefined}>
                     <td data-label="Student">
                       <Link
                         href={changeRequestAdminPath(r.studentEmail, r.id)}
-                        className="ad-ls-name"
+                        className="ms-ls-name"
                       >
                         {r.studentName}
                       </Link>
-                      <div className="ad-email">{r.studentEmail}</div>
+                      <div className="ms-email">{r.studentEmail}</div>
                     </td>
                     <td data-label="Shift">
                       {changeRequestDayLabel(r.day)} · {r.shiftText} ·{" "}
                       {r.permanent ? "permanent" : "one time"}
                     </td>
                     <td data-label="Comment">
-                      <div className="ad-prewrap ad-ls-comment">{r.comment}</div>
+                      <div className="ms-prewrap ms-ls-comment">{r.comment}</div>
                     </td>
-                    <td data-label="Requested" className="ad-nowrap ad-faint">
+                    <td data-label="Requested" className="ms-nowrap ms-faint">
                       {fmtDay(r.createdAt)}
                     </td>
                     <td data-label="Resolved">
-                      <span className="ad-ls-marks">
+                      <span className="ms-ls-marks">
                         <ChangeRequestResolvedCheckbox id={r.id} status={r.status} />
                         {r.status === "resolved" && <ChangeStatusBadge status={r.status} />}
                       </span>

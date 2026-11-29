@@ -3,7 +3,7 @@
 /**
  * The console's dark mode switch, in AdminPage's top bar. It flips the theme
  * the admin is looking at (their saved one, or the device's when they have not
- * chosen), shows it at once by setting `data-theme` on the `.ad` root, then
+ * chosen), shows it at once by setting `data-theme` on the `.ms` root, then
  * saves it. If the save fails the page goes back to how it was.
  */
 import { useEffect, useRef, useState } from "react";
@@ -36,7 +36,7 @@ export function ThemeToggle({ theme }: { theme: AdminTheme | null }) {
 
   async function flip() {
     const next: AdminTheme = dark ? "light" : "dark";
-    const root = ref.current?.closest<HTMLElement>(".ad") ?? null;
+    const root = ref.current?.closest<HTMLElement>(".ms") ?? null;
     const before = { chosen, attr: root?.getAttribute("data-theme") ?? null };
     const id = ++latest.current;
 
@@ -57,7 +57,7 @@ export function ThemeToggle({ theme }: { theme: AdminTheme | null }) {
       <button
         ref={ref}
         type="button"
-        className="ad-btn ad-btn--quiet ad-btn--icon"
+        className="ms-btn ms-btn--quiet ms-btn--icon"
         aria-label="Dark mode"
         aria-pressed={dark}
         title={failed ? "Could not save. Try again." : "Dark mode"}
@@ -65,7 +65,7 @@ export function ThemeToggle({ theme }: { theme: AdminTheme | null }) {
       >
         <FontAwesomeIcon icon={dark ? faSun : faMoon} aria-hidden />
       </button>
-      <span role="status" className="ad-visually-hidden">
+      <span role="status" className="ms-visually-hidden">
         {failed ? "Could not save the theme." : ""}
       </span>
     </>

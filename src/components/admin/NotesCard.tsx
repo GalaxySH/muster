@@ -93,7 +93,7 @@ export function NotesCard({
     <button
       type="button"
       onClick={edit}
-      className="ad-linkbtn"
+      className="ms-linkbtn"
       aria-label={`Edit ${title.toLowerCase()}`}
     >
       Edit
@@ -102,7 +102,7 @@ export function NotesCard({
 
   const editor = open && (
     <Modal label={`Edit ${title.toLowerCase()}`} onClose={close} maxWidth="480px">
-      <form onSubmit={submit} className="ad-stack ad-dg-body">
+      <form onSubmit={submit} className="ms-stack ms-dg-body">
         <Field label={title}>
           <textarea
             name="notes"
@@ -111,7 +111,7 @@ export function NotesCard({
             rows={6}
             autoFocus
             onKeyDown={submitOnCtrlEnter}
-            className="ad-input--block"
+            className="ms-input--block"
           />
         </Field>
         {error && (
@@ -119,7 +119,7 @@ export function NotesCard({
             {error}
           </ActionMessage>
         )}
-        <div className="ad-actions">
+        <div className="ms-actions">
           <Button type="submit" variant="primary" pending={pending} pendingLabel="Saving…">
             Save
           </Button>
@@ -143,7 +143,7 @@ export function NotesCard({
   return (
     <Panel title={title} aside={editLink}>
       {/* The whole note, line breaks kept. */}
-      <p onDoubleClick={edit} className="ad-prewrap ad-dg-notes-body">
+      <p onDoubleClick={edit} className="ms-prewrap ms-dg-notes-body">
         {notes}
       </p>
       {editor}

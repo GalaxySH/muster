@@ -32,7 +32,7 @@ export function AddPositionForm() {
   }
 
   return (
-    <div className="ad-row">
+    <div className="ms-row">
       <input
         value={name}
         onChange={(e) => setName(e.target.value)}

@@ -34,7 +34,7 @@ export default async function AnalyticsPage() {
         </>
       }
     >
-      <div className="ad-stack">
+      <div className="ms-stack">
         <StatStrip>
           <Stat
             label="Signed in"
@@ -52,14 +52,14 @@ export default async function AnalyticsPage() {
           <Stat label="Active today" value={recency.today} sub="signed in within 24 hours" />
         </StatStrip>
 
-        <div className="ad-cols">
+        <div className="ms-cols">
           {/* Where the roster sits on the way to a finished response. */}
           <Panel flush title="Progress to submitted">
-            <table className="ad-table ad-table--middle">
+            <table className="ms-table ms-table--middle">
               <thead>
                 <tr>
                   <th scope="col">Stage</th>
-                  <th scope="col" className="ad-num">
+                  <th scope="col" className="ms-num">
                     Students
                   </th>
                   <th scope="col">Share</th>
@@ -70,13 +70,13 @@ export default async function AnalyticsPage() {
                   label="Never signed in"
                   count={funnel.neverSignedIn}
                   total={view.total}
-                  fill="ad-bar-fill--rest"
+                  fill="ms-bar-fill--rest"
                 />
                 <ShareRow
                   label="Signed in, no submission"
                   count={funnel.signedInNotSubmitted}
                   total={view.total}
-                  fill="ad-bar-fill--draft"
+                  fill="ms-bar-fill--draft"
                 />
                 <ShareRow label="Submitted" count={funnel.submitted} total={view.total} />
               </tbody>
@@ -85,11 +85,11 @@ export default async function AnalyticsPage() {
 
           {/* How fresh the sign-ins are: a live roster vs. one that logged in once. */}
           <Panel flush title="Last active" aside={<>of the {view.everSignedIn} signed in</>}>
-            <table className="ad-table ad-table--middle">
+            <table className="ms-table ms-table--middle">
               <thead>
                 <tr>
                   <th scope="col">When</th>
-                  <th scope="col" className="ad-num">
+                  <th scope="col" className="ms-num">
                     Students
                   </th>
                   <th scope="col">Share</th>
@@ -111,7 +111,7 @@ export default async function AnalyticsPage() {
 
         <Panel title="Recent activity">
           {view.perDay.every((d) => d.count === 0) ? (
-            <p className="ad-help">No sign-in activity yet.</p>
+            <p className="ms-help">No sign-in activity yet.</p>
           ) : (
             <Spark days={view.perDay} caption="last active per day" />
           )}
@@ -137,13 +137,13 @@ function ShareRow({
   return (
     <tr>
       <td>{label}</td>
-      <td className="ad-num">{count}</td>
+      <td className="ms-num">{count}</td>
       <td>
-        <div className="ad-ls-share">
-          <span className="ad-ls-share-figure">{pct}%</span>
-          <div className="ad-bar">
+        <div className="ms-ls-share">
+          <span className="ms-ls-share-figure">{pct}%</span>
+          <div className="ms-bar">
             <div
-              className={fill ? `ad-bar-fill ${fill}` : "ad-bar-fill"}
+              className={fill ? `ms-bar-fill ${fill}` : "ms-bar-fill"}
               style={{ width: `${pct}%` }}
             />
           </div>

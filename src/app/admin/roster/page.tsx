@@ -23,14 +23,14 @@ export default async function AdminRosterPage() {
 
   return (
     <AdminPage title="Roster import" width="form">
-      <div className="ad-stack">
+      <div className="ms-stack">
         {status.ghostTitles.length > 0 && (
           <Notice tone="danger" title="Students without a position">
             <p>
               These roster titles have no matching position, so the students cannot fill out the
               availability form:
             </p>
-            <ul className="ad-bullets">
+            <ul className="ms-bullets">
               {status.ghostTitles.map((g) => (
                 <li key={g.title ?? ""}>
                   {g.title ?? "No title recorded"}: {g.count} student{g.count === 1 ? "" : "s"}
@@ -53,7 +53,7 @@ export default async function AdminRosterPage() {
           }`}
         >
           <h2>Roster settings</h2>
-          <p className="ad-muted">How this semester&apos;s tracker is read.</p>
+          <p className="ms-muted">How this semester&apos;s tracker is read.</p>
           <RosterReadingPanel
             reading={{
               sheetCandidates: config.sheetCandidates.join("\n"),
@@ -63,8 +63,8 @@ export default async function AdminRosterPage() {
             }}
           />
 
-          <h2 className="ad-subhead--ruled">Excluded titles</h2>
-          <p className="ad-muted">
+          <h2 className="ms-subhead--ruled">Excluded titles</h2>
+          <p className="ms-muted">
             Rows with these position titles are skipped by the import. They are not added as
             students or admins.
           </p>
@@ -72,13 +72,13 @@ export default async function AdminRosterPage() {
         </PageSettings>
 
         <Panel title="Current roster">
-          <div className="ad-stack ad-stack--tight">
+          <div className="ms-stack ms-stack--tight">
             <StatStrip>
               <Stat label="Active students" value={status.onRoster} />
               <Stat label="Off-roster" value={status.offRoster} />
               <Stat label="Imported admins" value={status.admins} />
             </StatStrip>
-            <p className="ad-muted">
+            <p className="ms-muted">
               {status.lastImport ? (
                 <>
                   Last import: {status.lastImport.importedAt.toLocaleString()} by{" "}

@@ -324,14 +324,14 @@ export default async function StudentDetailPage({
     // No back link: the rail's Responses link is the way back, and the
     // vertical space goes to the cards.
     <AdminPage rail="icons">
-      <div className="ad-stack">
+      <div className="ms-stack">
         {/* The header: who this is, the walk through the list, where the response
             stands, then the actions. Barred red until the student has actually
             submitted, beside the pill that says so. */}
-        <Panel as="div" className={status === "submitted" ? undefined : "ad-st-head--unsubmitted"}>
-          <div className="ad-st-head-top">
-            <div className="ad-st-identity">
-              <div className="ad-st-namerow">
+        <Panel as="div" className={status === "submitted" ? undefined : "ms-st-head--unsubmitted"}>
+          <div className="ms-st-head-top">
+            <div className="ms-st-identity">
+              <div className="ms-st-namerow">
                 <JumpMenu
                   displayName={detail.displayName}
                   index={nav.index}
@@ -339,12 +339,12 @@ export default async function StudentDetailPage({
                   people={nav.people.map((p) => ({ ...p, href: studentHref(p.email) }))}
                   currentEmail={detail.email}
                 />
-                <span className="ad-st-walk">
+                <span className="ms-st-walk">
                   <NavArrow href={nav.prevEmail ? studentHref(nav.prevEmail) : null} dir="prev" />
                   <NavArrow href={nav.nextEmail ? studentHref(nav.nextEmail) : null} dir="next" />
                 </span>
               </div>
-              <div className="ad-st-sub">
+              <div className="ms-st-sub">
                 <SelectableEmail email={detail.email} />
                 {position && <Pill>{position.name}</Pill>}
                 {status !== "submitted" && (
@@ -361,7 +361,7 @@ export default async function StudentDetailPage({
                 )}
               </div>
             </div>
-            <div className="ad-st-actions">
+            <div className="ms-st-actions">
               <ButtonLink href={`/change-requests?student=${encodeURIComponent(detail.email)}`}>
                 New change request
               </ButtonLink>
@@ -413,7 +413,7 @@ export default async function StudentDetailPage({
               />
               {/* The one destructive action, last and ruled off from the routine ones. */}
               {submission && (
-                <span className="ad-st-danger-zone">
+                <span className="ms-st-danger-zone">
                   <DeleteResponseButton
                     studentEmail={detail.email}
                     displayName={detail.displayName}
@@ -426,28 +426,28 @@ export default async function StudentDetailPage({
 
           {/* The facts the grid is read against, on one line. */}
           {validation && (
-            <dl className="ad-dl ad-st-facts">
+            <dl className="ms-dl ms-st-facts">
               <div>
                 <dt>Position</dt>
                 <dd>
-                  <span className="ad-strong">{position!.name}</span>{" "}
-                  <span className="ad-faint ad-small">Group: {detail.group ?? "none"}</span>
+                  <span className="ms-strong">{position!.name}</span>{" "}
+                  <span className="ms-faint ms-small">Group: {detail.group ?? "none"}</span>
                 </dd>
               </div>
               <div>
                 <dt>Bounds</dt>
                 <dd>
-                  <span className="ad-strong">
+                  <span className="ms-strong">
                     floor {position!.minHours} · cap {cap}
                   </span>{" "}
-                  <span className="ad-faint ad-small">
+                  <span className="ms-faint ms-small">
                     {detail.international ? "international" : "domestic"}
                   </span>
                 </dd>
               </div>
               <div>
                 <dt>Requested</dt>
-                <dd className="ad-strong">
+                <dd className="ms-strong">
                   {/* Keyed on the stored value so a change from anywhere resets it. */}
                   <RequestedHoursEditor
                     key={submission?.desiredHours ?? "unset"}
@@ -461,8 +461,8 @@ export default async function StudentDetailPage({
               <div>
                 <dt>Unique days</dt>
                 <dd>
-                  <span className="ad-strong ad-num">{validation.daysCovered}/7</span>{" "}
-                  <span className="ad-faint ad-small">
+                  <span className="ms-strong ms-num">{validation.daysCovered}/7</span>{" "}
+                  <span className="ms-faint ms-small">
                     {submission?.everyWeekendOptIn ? "every weekend" : "alternating weekends"}
                   </span>
                 </dd>
@@ -511,7 +511,7 @@ export default async function StudentDetailPage({
                 title: "Availability and schedule",
                 node: (
                   <Panel>
-                    <div className="ad-stack">
+                    <div className="ms-stack">
                       {internal && (
                         <Notice action={<RevertInternalButton studentEmail={detail.email} />}>
                           {/* Short: who and which day, then what changed. The full
@@ -558,11 +558,11 @@ export default async function StudentDetailPage({
                   <Panel
                     title={
                       <>
-                        Flags <span className="ad-st-titlenote">(automatic)</span>
+                        Flags <span className="ms-st-titlenote">(automatic)</span>
                       </>
                     }
                   >
-                    <div className="ad-stack ad-stack--tight">
+                    <div className="ms-stack ms-stack--tight">
                       <StoredFlagAlerts
                         alerts={storedAlerts}
                         submissionId={submission.id}
@@ -614,7 +614,7 @@ export default async function StudentDetailPage({
                 title: "Flags",
                 node: (
                   <Panel title="Flags">
-                    <div className="ad-stack ad-stack--tight">
+                    <div className="ms-stack ms-stack--tight">
                       <StoredFlagAlerts
                         alerts={storedAlerts}
                         submissionId={submission.id}
@@ -639,8 +639,8 @@ export default async function StudentDetailPage({
                     open={!folded.has("coverage")}
                     title={`${position.name} coverage`}
                   >
-                    <div className="ad-stack">
-                      <div className="ad-row ad-row--between">
+                    <div className="ms-stack">
+                      <div className="ms-row ms-row--between">
                         <span>
                           <CoverageLegend />
                         </span>
@@ -720,17 +720,17 @@ export default async function StudentDetailPage({
                   }
                 >
                   {evidence.extracurricularNotes ? (
-                    <p className="ad-prewrap">
-                      <span className="ad-muted">details: </span>
+                    <p className="ms-prewrap">
+                      <span className="ms-muted">details: </span>
                       &ldquo;{evidence.extracurricularNotes}&rdquo;
                     </p>
                   ) : (
-                    <p className="ad-muted">No details provided.</p>
+                    <p className="ms-muted">No details provided.</p>
                   )}
                   {evidence.extracurricularFiles.length > 0 ? (
-                    <div className="ad-st-proofs">
+                    <div className="ms-st-proofs">
                       {evidence.extracurricularFiles.map((f, i) => (
-                        <div key={f.id} className="ad-st-proof">
+                        <div key={f.id} className="ms-st-proof">
                           <EvidenceThumb
                             fileId={f.fileId}
                             label="Extracurricular proof"
@@ -745,7 +745,7 @@ export default async function StudentDetailPage({
                       ))}
                     </div>
                   ) : (
-                    <p className="ad-muted ad-st-last">No proof attached.</p>
+                    <p className="ms-muted ms-st-last">No proof attached.</p>
                   )}
                 </Panel>
               ),
@@ -760,16 +760,16 @@ export default async function StudentDetailPage({
                     title="Travel"
                     aside={<AddEvidenceButton kind="travel" studentEmail={detail.email} />}
                   >
-                    <ul className="ad-list-reset ad-stack ad-stack--tight">
+                    <ul className="ms-list-reset ms-stack ms-stack--tight">
                       {evidence.travel.map((t) => (
                         <li
                           key={t.id}
-                          className={`ad-entry ad-st-entry${t.excused ? "" : " ad-entry--danger"}${
-                            t.resolved ? " ad-entry--success" : ""
+                          className={`ms-entry ms-st-entry${t.excused ? "" : " ms-entry--danger"}${
+                            t.resolved ? " ms-entry--success" : ""
                           }`}
                         >
                           {t.proofFileId ? (
-                            <div className="ad-st-entry-thumb">
+                            <div className="ms-st-entry-thumb">
                               <EvidenceThumb
                                 fileId={t.proofFileId}
                                 label="Travel proof"
@@ -777,17 +777,17 @@ export default async function StudentDetailPage({
                               />
                             </div>
                           ) : (
-                            <span className="ad-st-noproof">No proof</span>
+                            <span className="ms-st-noproof">No proof</span>
                           )}
-                          <div className="ad-st-entry-body">
+                          <div className="ms-st-entry-body">
                             <div>
                               {t.startDate} → {t.endDate}{" "}
                               <Pill tone={t.excused ? "success" : "danger"}>
                                 {TRAVEL_STANDING_LABEL[travelStanding(t)]}
                               </Pill>
                             </div>
-                            {t.note && <div className="ad-muted">{t.note}</div>}
-                            <div className="ad-st-entry-controls">
+                            {t.note && <div className="ms-muted">{t.note}</div>}
+                            <div className="ms-st-entry-controls">
                               <TravelResolvedCheckbox id={t.id} resolved={t.resolved} />
                               <TravelEntryActions
                                 id={t.id}
@@ -830,7 +830,7 @@ export default async function StudentDetailPage({
               node: (
                 <Panel title="Schedule change requests">
                   {otherTermRequest && (
-                    <p id={changeRequestAnchor(sp.request!)} className="ad-anchor ad-row">
+                    <p id={changeRequestAnchor(sp.request!)} className="ms-anchor ms-row">
                       <span>This request is from {otherTermRequest.name}.</span>
                       <SelectTermButton
                         termId={otherTermRequest.id}
@@ -838,7 +838,7 @@ export default async function StudentDetailPage({
                       />
                     </p>
                   )}
-                  <div className="ad-st-reqs">
+                  <div className="ms-st-reqs">
                     {changeRequests.map((r) => {
                       const files = changeFiles.get(r.id) ?? [];
                       return (
@@ -847,20 +847,20 @@ export default async function StudentDetailPage({
                           id={changeRequestAnchor(r.id)}
                           className={
                             r.status === "resolved"
-                              ? "ad-anchor ad-st-req ad-entry--success"
-                              : "ad-anchor ad-st-req"
+                              ? "ms-anchor ms-st-req ms-entry--success"
+                              : "ms-anchor ms-st-req"
                           }
                         >
-                          <div className="ad-st-req-head">
-                            <span className="ad-st-req-title">
+                          <div className="ms-st-req-head">
+                            <span className="ms-st-req-title">
                               {changeRequestDayLabel(r.day)} · {r.shiftText}
                             </span>
-                            <span className="ad-st-req-status">
+                            <span className="ms-st-req-status">
                               <ChangeStatusBadge status={r.status} />
                               <ChangeRequestResolvedCheckbox id={r.id} status={r.status} />
                             </span>
                           </div>
-                          <div className="ad-muted ad-small">
+                          <div className="ms-muted ms-small">
                             {r.permanent ? "permanent" : "one time"} · {fmtStamp(r.createdAt)}
                             <ChangeRequestEntryActions
                               id={r.id}
@@ -871,10 +871,10 @@ export default async function StudentDetailPage({
                               fileCount={files.length}
                             />
                           </div>
-                          <p className="ad-prewrap ad-st-req-comment">{r.comment}</p>
+                          <p className="ms-prewrap ms-st-req-comment">{r.comment}</p>
                           {files.length > 0 &&
                             (previewIds.has(r.id) ? (
-                              <div className="ad-row ad-st-req-files">
+                              <div className="ms-row ms-st-req-files">
                                 {files.map((fileId) => (
                                   <EvidenceThumb
                                     key={fileId}
@@ -885,7 +885,7 @@ export default async function StudentDetailPage({
                                 ))}
                               </div>
                             ) : (
-                              <div className="ad-row ad-st-req-files">
+                              <div className="ms-row ms-st-req-files">
                                 {files.map((fileId, i) => (
                                   <a
                                     key={fileId}
@@ -955,14 +955,14 @@ export default async function StudentDetailPage({
                       : "Never logged in"
                   }
                 >
-                  <div className="ad-stack">
-                    <dl className="ad-dl">
+                  <div className="ms-stack">
+                    <dl className="ms-dl">
                       <div>
                         <dt>Last seen</dt>
                         {detail.lastSeenAt ? (
                           <dd>{fmtStamp(detail.lastSeenAt)}</dd>
                         ) : (
-                          <dd className="ad-danger-text">Never logged in</dd>
+                          <dd className="ms-danger-text">Never logged in</dd>
                         )}
                       </div>
                       <div>
@@ -970,7 +970,7 @@ export default async function StudentDetailPage({
                         {detail.hiredOn ? (
                           <dd>{fmtHireDay(detail.hiredOn)}</dd>
                         ) : (
-                          <dd className="ad-muted">Unknown</dd>
+                          <dd className="ms-muted">Unknown</dd>
                         )}
                       </div>
                       {submission?.scheduleEmailSentAt && (
@@ -984,12 +984,12 @@ export default async function StudentDetailPage({
                     moves, so a student who never changed position sees nothing. */}
                     {detail.positionHistory.length > 0 && (
                       <div>
-                        <div className="ad-faint ad-small">Position history</div>
-                        <ul className="ad-list-reset">
+                        <div className="ms-faint ms-small">Position history</div>
+                        <ul className="ms-list-reset">
                           {detail.positionHistory.map((h, i) => (
                             <li key={i}>
                               {h.from ? `${h.from} to ${h.to ?? "no position"}` : `Set to ${h.to}`}
-                              <span className="ad-faint"> · {fmtDay(h.changedAt)}</span>
+                              <span className="ms-faint"> · {fmtDay(h.changedAt)}</span>
                             </li>
                           ))}
                         </ul>
@@ -1010,7 +1010,7 @@ export default async function StudentDetailPage({
                     cell by cell isn't worth it. Only shown when there's
                     something there to clear. */}
                     {schedule && schedule.cells.length > 0 && (
-                      <div className="ad-subhead--ruled">
+                      <div className="ms-subhead--ruled">
                         <ClearStudentScheduleButton
                           studentEmail={detail.email}
                           count={schedule.cells.length}
@@ -1064,10 +1064,10 @@ function EmptyCard({
  */
 function ResponseStamps({ submittedAt, updatedAt }: { submittedAt: Date | null; updatedAt: Date }) {
   return (
-    <dl className="ad-st-stamps">
+    <dl className="ms-st-stamps">
       <div>
         <dt>Submitted</dt>
-        {submittedAt ? <dd>{fmtStamp(submittedAt)}</dd> : <dd className="ad-faint">not yet</dd>}
+        {submittedAt ? <dd>{fmtStamp(submittedAt)}</dd> : <dd className="ms-faint">not yet</dd>}
       </div>
       <div>
         <dt>Last updated</dt>
@@ -1109,7 +1109,7 @@ function CloseClaimsCard({ closes }: { closes: StudentCloseClaims }) {
   }
   return (
     <Panel title="Weekend closes" aside={progress}>
-      <ul className="ad-list-reset ad-st-closes">
+      <ul className="ms-list-reset ms-st-closes">
         {closes.claims.map((c) => (
           <li key={c.id}>{formatCloseSlot(c)}</li>
         ))}
@@ -1140,9 +1140,9 @@ function StoredFlagAlerts({
       {alerts.map((f, i) => {
         const line = shortFlagDetail(f.type, f.detail, { hasInternalCopy });
         return (
-          <div key={`${f.type}-${i}`} className="ad-st-flag">
+          <div key={`${f.type}-${i}`} className="ms-st-flag">
             <Pill tone="danger">{FLAG_LABELS[f.type]}</Pill>
-            {line && <span className="ad-st-flag-detail">{line}</span>}
+            {line && <span className="ms-st-flag-detail">{line}</span>}
             {f.type === "position_change" && (
               <DismissFlagButton submissionId={submissionId} type="position_change" label="Clear" />
             )}
@@ -1165,8 +1165,8 @@ function StoredFlagAlerts({
 function CheckLine({ ok, text }: { ok: boolean | null; text: string }) {
   if (ok === null) {
     return (
-      <span className="ad-status">
-        <span aria-hidden className="ad-st-neutral-mark">
+      <span className="ms-status">
+        <span aria-hidden className="ms-st-neutral-mark">
           –
         </span>
         <span>{text}</span>
@@ -1182,7 +1182,7 @@ function NavArrow({ href, dir }: { href: string | null; dir: "prev" | "next" }) 
   );
   if (!href) {
     return (
-      <span aria-disabled="true" className="ad-btn ad-btn--icon">
+      <span aria-disabled="true" className="ms-btn ms-btn--icon">
         {icon}
       </span>
     );
@@ -1191,7 +1191,7 @@ function NavArrow({ href, dir }: { href: string | null; dir: "prev" | "next" }) 
     <Link
       href={href}
       aria-label={dir === "prev" ? "Previous student" : "Next student"}
-      className="ad-btn ad-btn--icon"
+      className="ms-btn ms-btn--icon"
     >
       {icon}
     </Link>

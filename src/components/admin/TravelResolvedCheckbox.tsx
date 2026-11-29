@@ -23,7 +23,7 @@ export function TravelResolvedCheckbox({ id, resolved }: { id: string; resolved:
   }
 
   return (
-    <label className="ad-ls-check">
+    <label className="ms-ls-check">
       <input
         type="checkbox"
         checked={resolved}

@@ -241,14 +241,14 @@ export function PositionCard({
     <Disclosure
       open={keepOpen}
       title={
-        <span className="ad-su-pos-title">
+        <span className="ms-su-pos-title">
           {position.name}
           {!position.active && <Pill>inactive</Pill>}
           {isAlias && <Pill>alias of {position.mergedIntoName}</Pill>}
         </span>
       }
       summary={
-        <span className="ad-su-pos-summary">
+        <span className="ms-su-pos-summary">
           {warningCount > 0 && (
             <Pill tone={checks && checks.warnings.length > 0 ? "danger" : "warning"}>
               {plural(warningCount, "warning")}
@@ -262,9 +262,9 @@ export function PositionCard({
         </span>
       }
     >
-      <section className="ad-su-group">
-        <h2 className="ad-minititle">Details</h2>
-        <div className="ad-fields">
+      <section className="ms-su-group">
+        <h2 className="ms-minititle">Details</h2>
+        <div className="ms-fields">
           <Field label="Name">
             <input value={name} onChange={(e) => setName(e.target.value)} />
           </Field>
@@ -293,7 +293,7 @@ export function PositionCard({
             <input type="date" value={returnDate} onChange={(e) => setReturnDate(e.target.value)} />
           </Field>
         </div>
-        <div className="ad-su-below">
+        <div className="ms-su-below">
           <CheckRow label="Weekend exempt">
             <input
               type="checkbox"
@@ -305,8 +305,8 @@ export function PositionCard({
       </section>
 
       {isAlias ? (
-        <section className="ad-su-group">
-          <h2 className="ad-minititle">Alias</h2>
+        <section className="ms-su-group">
+          <h2 className="ms-minititle">Alias</h2>
           <p>
             Alias of <strong>{position.mergedIntoName}</strong>. Roster titles that map here count
             as {position.mergedIntoName}.
@@ -325,8 +325,8 @@ export function PositionCard({
           </Button>
         </section>
       ) : (
-        <section className="ad-su-group">
-          <h2 className="ad-minititle">Shifts</h2>
+        <section className="ms-su-group">
+          <h2 className="ms-minititle">Shifts</h2>
           <BlockEditor
             position={{
               id: position.id,
@@ -345,18 +345,18 @@ export function PositionCard({
         </section>
       )}
 
-      <div className="ad-su-group">
+      <div className="ms-su-group">
         <Button variant="primary" disabled={pending || !dirty} onClick={save}>
           Save changes
         </Button>
       </div>
 
       {!isAlias && (
-        <section className="ad-su-group">
-          <h2 className="ad-minititle">Roster titles</h2>
-          <div className="ad-su-medium">
+        <section className="ms-su-group">
+          <h2 className="ms-minititle">Roster titles</h2>
+          <div className="ms-su-medium">
             <textarea
-              className="ad-input--block"
+              className="ms-input--block"
               aria-label="Roster titles"
               value={titles}
               onChange={(e) => setTitles(e.target.value)}
@@ -364,12 +364,12 @@ export function PositionCard({
               rows={Math.max(2, position.rosterTitles.length + 1)}
               placeholder="No roster title maps here yet"
             />
-            <p className="ad-help">
+            <p className="ms-help">
               One per line. Students the tracker lists under these titles get this position, now and
               on every import after.
             </p>
           </div>
-          <div className="ad-actions">
+          <div className="ms-actions">
             <Button variant="primary" disabled={pending || !titlesDirty} onClick={saveTitles}>
               Save titles
             </Button>
@@ -377,8 +377,8 @@ export function PositionCard({
         </section>
       )}
 
-      <div className="ad-su-group">
-        <div className="ad-row">
+      <div className="ms-su-group">
+        <div className="ms-row">
           <Button
             variant={position.active ? "danger" : "secondary"}
             disabled={pending}
@@ -417,7 +417,7 @@ export function PositionCard({
             </Button>
           )}
           {isShiftLead ? (
-            <span className="ad-muted">
+            <span className="ms-muted">
               Shift Lead is built in. It can&apos;t be deleted or turned into an alias.
             </span>
           ) : (
@@ -444,7 +444,7 @@ export function PositionCard({
           )}
         </div>
         {msg && (
-          <ActionMessage ok={msg.ok} as="p" className="ad-su-below">
+          <ActionMessage ok={msg.ok} as="p" className="ms-su-below">
             {msg.text}
           </ActionMessage>
         )}

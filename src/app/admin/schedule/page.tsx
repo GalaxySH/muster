@@ -169,9 +169,9 @@ export default async function AdminSchedulePage({
       }
       actions={<ButtonLink href="/admin/schedule/plan">W2W shift plan</ButtonLink>}
     >
-      <div className="ad-stack">
+      <div className="ms-stack">
         <Disclosure panel={false} title="About this page">
-          <div className="ad-sc-prose ad-muted">
+          <div className="ms-sc-prose ms-muted">
             <p>
               {gridMode === "scheduled"
                 ? "Each cell shows how many students the current schedule puts on that shift, against the target staffing where one is set. Click a cell to see everyone who could work it. Weekend cells show both rotation weeks as A·B."
@@ -200,7 +200,7 @@ export default async function AdminSchedulePage({
         <PageSettings
           summary={`Max ${params.dayCapHours}h a day, ${params.minRestHours}h rest, up to ${params.maxDaysPerWeek} days a week`}
         >
-          <div className="ad-stack">
+          <div className="ms-stack">
             <h2>Generation settings</h2>
             {/* Shift Lead is not offered in the cross-coverage pool: the statistics
                 drop the lead id from it and measure new leads on their own floor,
@@ -210,7 +210,7 @@ export default async function AdminSchedulePage({
               positions={scopePositions.filter((p) => !leadPositionIds.includes(p.id))}
               leadPositionIds={leadPositionIds}
             />
-            <p className="ad-help">
+            <p className="ms-help">
               Target staffing is set per block on{" "}
               <Link href="/admin/positions">Positions and shifts</Link>.
             </p>
@@ -239,11 +239,11 @@ export default async function AdminSchedulePage({
           />
         </StatStrip>
 
-        <div className="ad-sc-gridbar">
+        <div className="ms-sc-gridbar">
           {/* Only worth offering once a run exists: before that there is one grid.
               The four status chips beside it apply to both modes and never move. */}
           {schedule && (
-            <span className="ad-seg" role="group" aria-label="Grid numbers">
+            <span className="ms-seg" role="group" aria-label="Grid numbers">
               <GridModeLink
                 mode="scheduled"
                 active={gridMode}
@@ -258,11 +258,11 @@ export default async function AdminSchedulePage({
               />
             </span>
           )}
-          <span className="ad-sc-legend">
+          <span className="ms-sc-legend">
             <CoverageLegend />
           </span>
           {coverage.length > 1 && (
-            <nav className="ad-sc-jump" aria-label="Positions">
+            <nav className="ms-sc-jump" aria-label="Positions">
               {coverage.map((p) => (
                 <a key={p.positionId} href={`#${positionAnchor(p.positionId)}`}>
                   {p.positionName}
@@ -272,7 +272,7 @@ export default async function AdminSchedulePage({
           )}
         </div>
 
-        <div className="ad-sc-grids">
+        <div className="ms-sc-grids">
           {coverage.map((p) => (
             <PositionSection
               key={p.positionId}
@@ -383,14 +383,14 @@ function SchedulePanel({
   if (!schedule) {
     return (
       <Panel title="Recommended schedule">
-        <div className="ad-stack">
-          <p className="ad-sc-summary">
+        <div className="ms-stack">
+          <p className="ms-sc-summary">
             No schedule has been generated yet. Responses are placed in the order they came in,
             later shifts first.
           </p>
-          <div className="ad-sc-runbar">
+          <div className="ms-sc-runbar">
             <GenerateScheduleButton hasRun={false} hasPlan={hasPlan} positions={positions} />
-            {keepActions && <div className="ad-row">{keepActions}</div>}
+            {keepActions && <div className="ms-row">{keepActions}</div>}
           </div>
         </div>
       </Panel>
@@ -432,16 +432,16 @@ function SchedulePanel({
 
   return (
     <Panel title="Recommended schedule">
-      <div className="ad-stack">
-        <div className="ad-sc-runbar">
+      <div className="ms-stack">
+        <div className="ms-sc-runbar">
           <GenerateScheduleButton hasRun hasPlan={hasPlan} positions={positions} />
-          <div className="ad-row">
+          <div className="ms-row">
             <SheetControls
               sheetUrl={sheetUrl}
               lastSyncedAtMs={sheetSyncedAt ? sheetSyncedAt.getTime() : null}
               rebuild={rebuildScheduleSheet}
               leading={
-                <a href="/admin/schedule/export" className="ad-btn">
+                <a href="/admin/schedule/export" className="ms-btn">
                   Download CSV
                 </a>
               }
@@ -450,7 +450,7 @@ function SchedulePanel({
           </div>
         </div>
 
-        <p className="ad-sc-summary">
+        <p className="ms-sc-summary">
           Generated {schedule.generatedAt.toLocaleString("en-US")} by {schedule.generatedBy}.{" "}
           {schedule.totalAssignments} assignments across {placed} of {responders} responses.
           {withoutResponse > 0 && ` ${withoutResponse} more scheduled without a response.`}
@@ -482,7 +482,7 @@ function SchedulePanel({
 
         {hasProblems && (
           <div>
-            <ul className="ad-list-reset ad-sc-problems">
+            <ul className="ms-list-reset ms-sc-problems">
               {problems.map((group) => (
                 <ProblemWarning key={group.kind} group={group} />
               ))}
@@ -504,7 +504,7 @@ function SchedulePanel({
 
         {hasBuildNotes && (
           <Disclosure panel={false} title="How this run was built">
-            <p className="ad-sc-summary">
+            <p className="ms-sc-summary">
               {report.returners &&
                 `${report.returners.count} returners were placed before new students. `}
               {report.anneal &&
@@ -539,7 +539,7 @@ function ScheduleHealthSection({
 }) {
   if (!schedule) return null;
   if (!isReadableRunStats(schedule.report.stats)) {
-    return <p className="ad-muted">Update the schedule to see health statistics.</p>;
+    return <p className="ms-muted">Update the schedule to see health statistics.</p>;
   }
   return <ScheduleHealth stats={schedule.report.stats} positionNames={positionNames} />;
 }
@@ -559,7 +559,7 @@ function ScopeLedgerPanel({ ledger }: { ledger: PositionLedgerRow[] }) {
       title="Updated by position"
       summary={behind.length > 0 ? `${behind.length} changed since` : undefined}
     >
-      <table className="ad-table ad-table--stack">
+      <table className="ms-table ms-table--stack">
         <thead>
           <tr>
             <th scope="col">Position</th>
@@ -571,13 +571,13 @@ function ScopeLedgerPanel({ ledger }: { ledger: PositionLedgerRow[] }) {
           {ledger.map((row) => (
             <tr key={row.positionId}>
               <td data-label="Position">{row.positionName}</td>
-              <td data-label="Last updated" className="ad-muted">
+              <td data-label="Last updated" className="ms-muted">
                 {row.lastSolvedAt ? row.lastSolvedAt.toLocaleString("en-US") : "Never"}
               </td>
               <td
                 data-label="Changed since"
                 className={
-                  row.newSubmissions + row.edited > 0 ? "ad-warning-text ad-strong" : "ad-muted"
+                  row.newSubmissions + row.edited > 0 ? "ms-warning-text ms-strong" : "ms-muted"
                 }
               >
                 {changedLabel(row)}
@@ -616,8 +616,8 @@ function ProblemRow({
     <li
       className={
         tone === "danger"
-          ? "ad-entry ad-entry--danger ad-sc-problem"
-          : "ad-entry ad-entry--warning ad-sc-problem"
+          ? "ms-entry ms-entry--danger ms-sc-problem"
+          : "ms-entry ms-entry--warning ms-sc-problem"
       }
     >
       {children ? (
@@ -635,11 +635,11 @@ function ProblemRow({
 function ProblemWarning({ group }: { group: ProblemGroup }) {
   return (
     <ProblemRow tone="danger" label={`${group.label}.`}>
-      <ul className="ad-bullets ad-sc-people">
+      <ul className="ms-bullets ms-sc-people">
         {group.students.map((s) => (
           <li key={s.email}>
             <Link href={`/admin/students/${encodeURIComponent(s.email)}`}>{s.name}</Link>{" "}
-            <span className="ad-muted">{s.email}</span>
+            <span className="ms-muted">{s.email}</span>
           </li>
         ))}
       </ul>
@@ -666,7 +666,7 @@ function LateStartWarnings({
       label={`${n} ${n === 1 ? "student starts" : "students start"} after the schedule begins.`}
     >
       <p>Edit their shifts by hand in W2W.</p>
-      <ul className="ad-bullets ad-sc-people">
+      <ul className="ms-bullets ms-sc-people">
         {lateStarts.map((w) => (
           <li key={w.email}>
             <Link href={`/admin/students/${encodeURIComponent(w.email)}`}>{nameOf(w.email)}</Link>{" "}
@@ -695,7 +695,7 @@ function LaborFindings({ sections }: { sections: LaborFindingSection[] }) {
       tone={section.severity === "hard" ? "danger" : "warning"}
       label={`${laborSectionLabel(section)}.`}
     >
-      <ul className="ad-bullets ad-sc-people">
+      <ul className="ms-bullets ms-sc-people">
         {section.lines.map((line, i) => (
           <li key={`${line.email}|${i}`}>
             <Link href={`/admin/students/${encodeURIComponent(line.email)}`}>
@@ -729,7 +729,7 @@ function LaborFindingsNote({ sections }: { sections: LaborFindingSection[] }) {
   const anyManual = lines.some((l) => l.involvesManual);
   if (!anyFrozen && !anyManual) return null;
   return (
-    <p className="ad-help">
+    <p className="ms-help">
       {anyFrozen && anyManual
         ? "Kept and hand-edited shifts are included."
         : anyFrozen
@@ -766,27 +766,27 @@ function RunHistorySection({ runs }: { runs: ScheduleRunListItem[] }) {
       title="Run history"
       summary={`${runs.length} ${runs.length === 1 ? "run" : "runs"}`}
     >
-      <div className="ad-stack">
-        <p className="ad-help">
+      <div className="ms-stack">
+        <p className="ms-help">
           Every kept run, newest first. Restoring makes an earlier run the current schedule again;
           the replaced run stays here. Pinned runs are kept regardless of age.
         </p>
-        <div className="ad-scroll-x">
-          <table className="ad-table ad-table--stack ad-table--zebra ad-table--middle">
+        <div className="ms-scroll-x">
+          <table className="ms-table ms-table--stack ms-table--zebra ms-table--middle">
             <thead>
               <tr>
                 <th scope="col">Generated</th>
                 <th scope="col">By</th>
-                <th scope="col" className="ad-num">
+                <th scope="col" className="ms-num">
                   Assignments
                 </th>
-                <th scope="col" className="ad-num">
+                <th scope="col" className="ms-num">
                   Students
                 </th>
-                <th scope="col" className="ad-num">
+                <th scope="col" className="ms-num">
                   Short of hours
                 </th>
-                <th scope="col" className="ad-num">
+                <th scope="col" className="ms-num">
                   Below min
                 </th>
                 <th scope="col">Restored</th>
@@ -797,7 +797,7 @@ function RunHistorySection({ runs }: { runs: ScheduleRunListItem[] }) {
             <tbody>
               {runs.map((r) => (
                 <tr key={r.id}>
-                  <td data-label="Generated" className="ad-nowrap">
+                  <td data-label="Generated" className="ms-nowrap">
                     {fmtRunTime(r.generatedAt)}
                     {r.origin && (
                       <>
@@ -807,20 +807,20 @@ function RunHistorySection({ runs }: { runs: ScheduleRunListItem[] }) {
                     )}
                   </td>
                   <td data-label="By">{r.generatedBy}</td>
-                  <td data-label="Assignments" className="ad-num">
+                  <td data-label="Assignments" className="ms-num">
                     {r.assignments}
                   </td>
-                  <td data-label="Students" className="ad-num">
+                  <td data-label="Students" className="ms-num">
                     {r.students}
                   </td>
-                  <td data-label="Short of hours" className="ad-num">
+                  <td data-label="Short of hours" className="ms-num">
                     {r.shortOfTarget}
                   </td>
                   {/* Runs stored before the counter existed have nothing to show. */}
-                  <td data-label="Below min" className="ad-num">
+                  <td data-label="Below min" className="ms-num">
                     {r.belowMinHours ?? "-"}
                   </td>
-                  <td data-label="Restored" className="ad-nowrap">
+                  <td data-label="Restored" className="ms-nowrap">
                     {r.restoredAt ? `${fmtRunTime(r.restoredAt)} by ${r.restoredBy}` : "-"}
                   </td>
                   <td data-label="Pinned">
@@ -865,8 +865,8 @@ function DiffSection({
 
   return (
     <Disclosure id="diff" title="Compare runs" open={open}>
-      <div className="ad-stack">
-        <form method="get" action="/admin/schedule#diff" className="ad-row">
+      <div className="ms-stack">
+        <form method="get" action="/admin/schedule#diff" className="ms-row">
           <label>
             From{" "}
             <select name="before" defaultValue={beforeId}>
@@ -893,13 +893,13 @@ function DiffSection({
               this is the same preservation in the other direction. Only the
               non-default mode needs saying. */}
           {grid === "availability" && <input type="hidden" name="grid" value="availability" />}
-          <button type="submit" className="ad-btn">
+          <button type="submit" className="ms-btn">
             Compare
           </button>
         </form>
 
         {data === null ? (
-          <p className="ad-muted">Pick two different runs to compare.</p>
+          <p className="ms-muted">Pick two different runs to compare.</p>
         ) : (
           <DiffResult data={data} />
         )}
@@ -911,13 +911,13 @@ function DiffSection({
 function DiffResult({ data }: { data: RunDiffData }) {
   const { diff, names, spans } = data;
   return (
-    <div className="ad-stack ad-stack--tight">
+    <div className="ms-stack ms-stack--tight">
       <p>
         {diff.added} shifts added, {diff.removed} removed, {diff.moved} moved between rotation
         weeks. {diff.unchanged} students unchanged.
       </p>
       {diff.students.length === 0 ? (
-        <p className="ad-muted">The two runs hold the same schedule.</p>
+        <p className="ms-muted">The two runs hold the same schedule.</p>
       ) : (
         diff.students.map((s) => (
           <StudentDiffRow key={s.email} s={s} name={names.get(s.email) ?? s.email} spans={spans} />
@@ -948,7 +948,7 @@ function StudentDiffRow({
     <Disclosure
       panel={false}
       title={
-        <span className="ad-sc-inline">
+        <span className="ms-sc-inline">
           <strong>{name}</strong>
           {s.before === null && s.after !== null && " (new in this run)"}
           {s.after === null && s.before !== null && " (not in this run)"}
@@ -958,7 +958,7 @@ function StudentDiffRow({
         </span>
       }
     >
-      <ul className="ad-bullets ad-sc-people">
+      <ul className="ms-bullets ms-sc-people">
         {s.changes.map((c) => {
           const span = spans.get(c.blockId);
           const time = span ? formatSpan(span.start, span.end) : c.blockId;
@@ -973,7 +973,7 @@ function StudentDiffRow({
             </li>
           );
         })}
-        {s.changes.length === 0 && <li className="ad-muted">No shift changes.</li>}
+        {s.changes.length === 0 && <li className="ms-muted">No shift changes.</li>}
       </ul>
     </Disclosure>
   );
@@ -1008,7 +1008,7 @@ function MismatchList({ mismatches }: { mismatches: FrozenMismatchView[] }) {
         These students are marked scheduled, so their shifts were kept, but they have since changed
         their availability and no longer pick these cells.
       </p>
-      <ul className="ad-bullets ad-sc-people">
+      <ul className="ms-bullets ms-sc-people">
         {mismatches.map((m) => (
           <li key={m.email}>
             <Link href={`/admin/students/${encodeURIComponent(m.email)}`}>{m.displayName}</Link>
@@ -1035,7 +1035,7 @@ function PositionSection({
   return (
     <Panel
       id={positionAnchor(positionId)}
-      className="ad-scroll-x"
+      className="ms-scroll-x"
       title={positionName}
       aside={
         <>
@@ -1043,7 +1043,7 @@ function PositionSection({
             {responders} of {rosterCount} responded
           </span>
           {summary.missing > 0 && (
-            <span className="ad-danger-text ad-strong">
+            <span className="ms-danger-text ms-strong">
               <Status tone="danger">
                 {summary.missing} people short across {summary.shortCells} cell
                 {summary.shortCells === 1 ? "" : "s"}

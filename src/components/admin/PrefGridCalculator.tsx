@@ -632,13 +632,13 @@ export function PrefGridCalculator(props: PrefGridCalculatorProps) {
   const scheduleIsBig = mode === "schedule" && scheduledHours !== null;
 
   return (
-    <div className="ad-gr">
+    <div className="ms-gr">
       {/* Header: title + the mode toggle share the top line; the hours readout gets
           its own line so a wider or narrower number can't shuffle the layout as the
           admin clicks. The Reset/Clear controls sit with the legend. */}
-      <div className="ad-gr-head">
-        <h2 className="ad-panel-title">Availability and schedule</h2>
-        <div role="group" aria-label="Edit mode" className="ad-seg ad-gr-mode">
+      <div className="ms-gr-head">
+        <h2 className="ms-panel-title">Availability and schedule</h2>
+        <div role="group" aria-label="Edit mode" className="ms-seg ms-gr-mode">
           <button type="button" aria-pressed={mode === "prefs"} onClick={() => switchMode("prefs")}>
             Edit preferences
           </button>
@@ -653,17 +653,17 @@ export function PrefGridCalculator(props: PrefGridCalculatorProps) {
         </div>
       </div>
       {!props.hasCurrentRun && (
-        <p className="ad-help">Generate a schedule first on the schedule page.</p>
+        <p className="ms-help">Generate a schedule first on the schedule page.</p>
       )}
       {mode === "schedule" && (
-        <p className="ad-help">
+        <p className="ms-help">
           Updating the schedule can replace these shifts unless the student is marked scheduled.
         </p>
       )}
       {/* Preferred always first, scheduled always second, whichever mode is on.
           Switching modes only moves the emphasis between them: a figure that
           jumped sides as well would have to be re-found on every click. */}
-      <div className="ad-gr-readouts" aria-live="polite">
+      <div className="ms-gr-readouts" aria-live="polite">
         <Readout
           big={!scheduleIsBig}
           tone={tone}
@@ -672,7 +672,7 @@ export function PrefGridCalculator(props: PrefGridCalculatorProps) {
             <>
               {statusText}
               {mock.size > 0 && !belowFloor && (
-                <span className="ad-faint">
+                <span className="ms-faint">
                   {" "}
                   · {dayCount} day{dayCount === 1 ? "" : "s"}
                 </span>
@@ -685,7 +685,7 @@ export function PrefGridCalculator(props: PrefGridCalculatorProps) {
             <>
               {fmtNum(hours)}
               <span
-                className="ad-gr-auto-text"
+                className="ms-gr-auto-text"
                 title={`Includes the auto-assigned weekend shift: ${autoWeekend
                   .map((s) => describeCell(s, props.blocks))
                   .join(", ")}`}
@@ -713,8 +713,8 @@ export function PrefGridCalculator(props: PrefGridCalculatorProps) {
         )}
       </div>
 
-      <div className="ad-gr-grids">
-        <div className="ad-gr-sub">
+      <div className="ms-gr-grids">
+        <div className="ms-gr-sub">
           <SubHead>Weekday</SubHead>
           <CalcTable
             sub={props.grid.weekday}
@@ -734,7 +734,7 @@ export function PrefGridCalculator(props: PrefGridCalculatorProps) {
           />
         </div>
         {props.grid.weekend && (
-          <div className="ad-gr-sub">
+          <div className="ms-gr-sub">
             <SubHead>
               Weekend
               {/* Two rotations, one per mode, because they are two different
@@ -756,7 +756,7 @@ export function PrefGridCalculator(props: PrefGridCalculatorProps) {
                     {schedCohort === "every" ? "EVERY weekend" : "alternating (A/B)"}
                   </button>
                   {schedCohort !== "every" && (
-                    <span role="group" aria-label="Rotation week" className="ad-seg">
+                    <span role="group" aria-label="Rotation week" className="ms-seg">
                       {(["a", "b"] as const).map((week) => (
                         <button
                           key={week}
@@ -795,7 +795,7 @@ export function PrefGridCalculator(props: PrefGridCalculatorProps) {
                       role="note"
                       aria-label={SCHEDULED_WEEK[props.scheduleCohort].label}
                       title={SCHEDULED_WEEK[props.scheduleCohort].label}
-                      className="ad-gr-week-note"
+                      className="ms-gr-week-note"
                     >
                       Sched <b>{SCHEDULED_WEEK[props.scheduleCohort].letter}</b>
                     </span>
@@ -823,8 +823,8 @@ export function PrefGridCalculator(props: PrefGridCalculatorProps) {
         )}
       </div>
 
-      <div className="ad-gr-foot">
-        <div className="ad-gr-legend-wrap">
+      <div className="ms-gr-foot">
+        <div className="ms-gr-legend-wrap">
           <Disclosure title="Legend" panel={false}>
             <Legend
               split={split}
@@ -834,7 +834,7 @@ export function PrefGridCalculator(props: PrefGridCalculatorProps) {
           </Disclosure>
         </div>
         {mode === "prefs" ? (
-          <div className="ad-gr-controls">
+          <div className="ms-gr-controls">
             {dirty && (
               <Button onClick={reset} title="Reset to the saved picks">
                 Reset
@@ -846,7 +846,7 @@ export function PrefGridCalculator(props: PrefGridCalculatorProps) {
             {showSave && (
               <Button
                 variant={saving || saved ? "secondary" : "primary"}
-                className={saved ? "ad-gr-saved" : undefined}
+                className={saved ? "ms-gr-saved" : undefined}
                 onClick={save}
                 disabled={saving || saved}
                 title={
@@ -861,7 +861,7 @@ export function PrefGridCalculator(props: PrefGridCalculatorProps) {
           </div>
         ) : (
           /* No Clear here: wiping a whole schedule should not be one click. */
-          <div className="ad-gr-controls">
+          <div className="ms-gr-controls">
             {scheduleDirty && (
               <Button onClick={resetSchedule} title="Drop the pending changes">
                 Reset
@@ -870,7 +870,7 @@ export function PrefGridCalculator(props: PrefGridCalculatorProps) {
             {showSchedSave && (
               <Button
                 variant={schedSaving || schedSaved ? "secondary" : "primary"}
-                className={schedSaved ? "ad-gr-saved" : undefined}
+                className={schedSaved ? "ms-gr-saved" : undefined}
                 onClick={saveSchedule}
                 disabled={schedSaving || schedSaved || busyCell !== null}
                 title={
@@ -889,15 +889,15 @@ export function PrefGridCalculator(props: PrefGridCalculatorProps) {
       {/* The explicit "Save anyway" step: the trial fails hard checks, so the save
           waits until the admin has seen exactly which ones and accepts the flag. */}
       {overrideChecks && (
-        <div className="ad-gr-block">
+        <div className="ms-gr-block">
           <Notice tone="warning" role="status" title="This does not pass the availability checks:">
-            <ul className="ad-gr-list">
+            <ul className="ms-gr-list">
               {overrideChecks.map((c) => (
                 <li key={c}>{c}</li>
               ))}
             </ul>
             <p>Saving anyway keeps shifts that fail these checks.</p>
-            <div className="ad-row">
+            <div className="ms-row">
               <Button variant="danger-fill" onClick={() => doSave(true)}>
                 Save anyway
               </Button>
@@ -908,12 +908,12 @@ export function PrefGridCalculator(props: PrefGridCalculatorProps) {
       )}
 
       {saveError && (
-        <p role="status" className="ad-error ad-gr-msg">
+        <p role="status" className="ms-error ms-gr-msg">
           {saveError}
         </p>
       )}
       {assignError && (
-        <p role="status" className="ad-error ad-gr-msg">
+        <p role="status" className="ms-error ms-gr-msg">
           {assignError}
         </p>
       )}
@@ -921,9 +921,9 @@ export function PrefGridCalculator(props: PrefGridCalculatorProps) {
           placed, the admin decides. Deliberately quieter than the amber
           acknowledge panel, which blocks. */}
       {assignWarnings && (
-        <div className="ad-gr-block">
+        <div className="ms-gr-block">
           <Notice role="status" title="Saved, but worth checking:">
-            <ul className="ad-gr-list">
+            <ul className="ms-gr-list">
               {assignWarnings.map((w, i) => (
                 <li key={i}>{w}</li>
               ))}
@@ -932,7 +932,7 @@ export function PrefGridCalculator(props: PrefGridCalculatorProps) {
         </div>
       )}
       {orphanError && (
-        <p role="status" className="ad-error ad-gr-msg">
+        <p role="status" className="ms-error ms-gr-msg">
           {orphanError}
         </p>
       )}
@@ -963,14 +963,14 @@ function Readout({
   /** The figure itself, since the preferred one can be a two-tone range. */
   children: React.ReactNode;
 }) {
-  const toneClass = `ad-gr-tone--${tone}`;
+  const toneClass = `ms-gr-tone--${tone}`;
   if (!big) {
-    return <div className={cx("ad-gr-mini", judged && toneClass)}>{mini}</div>;
+    return <div className={cx("ms-gr-mini", judged && toneClass)}>{mini}</div>;
   }
   return (
-    <div className="ad-gr-readout">
-      <div className={cx("ad-gr-figure", toneClass)}>{children}</div>
-      <div className={cx("ad-gr-status", judged && toneClass)}>{status}</div>
+    <div className="ms-gr-readout">
+      <div className={cx("ms-gr-figure", toneClass)}>{children}</div>
+      <div className={cx("ms-gr-status", judged && toneClass)}>{status}</div>
     </div>
   );
 }
@@ -983,7 +983,7 @@ function Readout({
  */
 function weekSplitClass(sub: AdminSubGrid, day: Day): string | false {
   if (sub.dayType !== "weekend") return false;
-  return day === "sun" ? "ad-gr-sun" : "ad-gr-sat";
+  return day === "sun" ? "ms-gr-sun" : "ms-gr-sat";
 }
 
 function CalcTable({
@@ -1047,13 +1047,13 @@ function CalcTable({
   }, [orphans, sub.dayType]);
 
   return (
-    <div className="ad-scroll-x ad-gr-scroll">
-      <table className="ad-gr-table">
+    <div className="ms-scroll-x ms-gr-scroll">
+      <table className="ms-gr-table">
         <thead>
           <tr>
             <td />
             {sub.days.map((d) => (
-              <th key={d} scope="col" className={cx("ad-gr-day", weekSplitClass(sub, d))}>
+              <th key={d} scope="col" className={cx("ms-gr-day", weekSplitClass(sub, d))}>
                 {DAY_LABEL[d]}
               </th>
             ))}
@@ -1062,9 +1062,9 @@ function CalcTable({
         <tbody>
           {sub.rows.map((row) => (
             <tr key={row.block.id}>
-              <th scope="row" className="ad-gr-label">
-                {row.label} {row.isOpen && <span className="ad-gr-edge">open</span>}
-                {row.isClose && <span className="ad-gr-edge">close</span>}
+              <th scope="row" className="ms-gr-label">
+                {row.label} {row.isOpen && <span className="ms-gr-edge">open</span>}
+                {row.isClose && <span className="ms-gr-edge">close</span>}
               </th>
               {sub.days.map((day, i) => {
                 const key = selectionKey(row.block.id, day);
@@ -1088,7 +1088,7 @@ function CalcTable({
                 const isHot = row.highDemandDays[i] ?? false;
                 const pressed = schedMode ? inTrial : inMock;
                 return (
-                  <td key={day} className={cx("ad-gr-td", weekSplitClass(sub, day))}>
+                  <td key={day} className={cx("ms-gr-td", weekSplitClass(sub, day))}>
                     <button
                       type="button"
                       aria-pressed={pressed}
@@ -1119,12 +1119,12 @@ function CalcTable({
                         pendingAdd || pendingRemove,
                       )}
                     >
-                      {split && <span aria-hidden className="ad-gr-inner" />}
-                      {isHot && <span aria-hidden className="ad-gr-hot" />}
+                      {split && <span aria-hidden className="ms-gr-inner" />}
+                      {isHot && <span aria-hidden className="ms-gr-hot" />}
                       {inMock && (
                         <span
                           aria-hidden
-                          className={split ? "ad-gr-tick" : "ad-gr-tick ad-gr-tick--full"}
+                          className={split ? "ms-gr-tick" : "ms-gr-tick ms-gr-tick--full"}
                         >
                           ✓
                         </span>
@@ -1146,14 +1146,14 @@ function CalcTable({
               : "This shift is on the position they used to hold.";
             return (
               <tr key={row.blockId}>
-                <th scope="row" className="ad-gr-label ad-faint">
-                  <span className="ad-struck">{row.label}</span> <Pill tone="danger">{what}</Pill>
+                <th scope="row" className="ms-gr-label ms-faint">
+                  <span className="ms-struck">{row.label}</span> <Pill tone="danger">{what}</Pill>
                 </th>
                 {sub.days.map((day) => {
                   const picked = row.days.has(day);
                   const key = selectionKey(row.blockId, day);
                   return (
-                    <td key={day} className={cx("ad-gr-td", weekSplitClass(sub, day))}>
+                    <td key={day} className={cx("ms-gr-td", weekSplitClass(sub, day))}>
                       {/* A picked one keeps the check mark so it still reads as
                           the student's answer, hatched so it never looks like
                           something the scheduler can use; an unpicked one is
@@ -1167,13 +1167,13 @@ function CalcTable({
                         }
                         onClick={() => onRemoveOrphan(row.blockId, day)}
                         className={cx(
-                          "ad-gr-orphan",
-                          picked && "ad-gr-orphan--picked",
-                          busyCell === key && "ad-gr-busy",
+                          "ms-gr-orphan",
+                          picked && "ms-gr-orphan--picked",
+                          busyCell === key && "ms-gr-busy",
                         )}
                       >
                         {picked && (
-                          <span aria-hidden className="ad-gr-orphan-tick">
+                          <span aria-hidden className="ms-gr-orphan-tick">
                             ✓
                           </span>
                         )}
@@ -1245,7 +1245,7 @@ function cellTitle(
 }
 
 function SubHead({ children }: { children: React.ReactNode }) {
-  return <div className="ad-gr-subhead">{children}</div>;
+  return <div className="ms-gr-subhead">{children}</div>;
 }
 
 /**
@@ -1254,8 +1254,8 @@ function SubHead({ children }: { children: React.ReactNode }) {
  */
 function PrefSwatch({ pref, split }: { pref: "trial" | "picked" | "auto"; split: boolean }) {
   return (
-    <span className={cx("ad-gr-swatch", `ad-gr-pref--${pref}`, split && "ad-gr-split")}>
-      {split && <span className="ad-gr-inner" />}
+    <span className={cx("ms-gr-swatch", `ms-gr-pref--${pref}`, split && "ms-gr-split")}>
+      {split && <span className="ms-gr-inner" />}
     </span>
   );
 }
@@ -1271,11 +1271,11 @@ function Legend({
   showPending: boolean;
 }) {
   return (
-    <div className="ad-gr-legend">
+    <div className="ms-gr-legend">
       {/* The split only exists once there's a schedule run to compare against;
           without one the cells are whole preference squares. */}
       {split && <div>Inner square: their preference. Outer square: scheduled shift.</div>}
-      <div className="ad-gr-legend-row">
+      <div className="ms-gr-legend-row">
         <span>
           <PrefSwatch pref="trial" split={split} /> in trial schedule
         </span>
@@ -1288,24 +1288,24 @@ function Legend({
         {showDiff && (
           <>
             <span>
-              <span className="ad-gr-swatch ad-gr-ring--deviates" /> not picked by the student
+              <span className="ms-gr-swatch ms-gr-ring--deviates" /> not picked by the student
             </span>
             <span>
-              <span className="ad-gr-swatch ad-gr-ring--dropped" /> their pick, not in this copy
+              <span className="ms-gr-swatch ms-gr-ring--dropped" /> their pick, not in this copy
             </span>
           </>
         )}
         {split && (
           <>
             <span>
-              <span className="ad-gr-swatch ad-gr-split ad-gr-sched--engine">
-                <span className="ad-gr-inner" />
+              <span className="ms-gr-swatch ms-gr-split ms-gr-sched--engine">
+                <span className="ms-gr-inner" />
               </span>{" "}
               scheduled
             </span>
             <span>
-              <span className="ad-gr-swatch ad-gr-split ad-gr-sched--manual">
-                <span className="ad-gr-inner" />
+              <span className="ms-gr-swatch ms-gr-split ms-gr-sched--manual">
+                <span className="ms-gr-inner" />
               </span>{" "}
               scheduled by hand
             </span>
@@ -1313,11 +1313,11 @@ function Legend({
         )}
         {showPending && (
           <span>
-            <span className="ad-gr-swatch ad-gr-ring--deviates" /> pending change
+            <span className="ms-gr-swatch ms-gr-ring--deviates" /> pending change
           </span>
         )}
         <span>
-          <span className="ad-gr-hot-swatch" /> high-demand
+          <span className="ms-gr-hot-swatch" /> high-demand
         </span>
       </div>
     </div>
@@ -1329,7 +1329,7 @@ function Legend({
  * under A/B. Once flipped away from what is saved it takes the same dashed ring
  * the grid uses for a cell that deviates.
  */
-const rotationPillClass = (deviates: boolean) => cx("ad-chip", deviates && "ad-gr-ring--deviates");
+const rotationPillClass = (deviates: boolean) => cx("ms-chip", deviates && "ms-gr-ring--deviates");
 
 /**
  * The saved schedule's rotation week, shown beside the preference pill. It is
@@ -1366,13 +1366,13 @@ function cellClass(
 ): string {
   const pref = inMock ? "trial" : wasPreferred ? "picked" : wasAuto ? "auto" : null;
   return cx(
-    "ad-gr-cell",
-    pref && `ad-gr-pref--${pref}`,
-    split && "ad-gr-split",
-    split && source && `ad-gr-sched--${source}`,
+    "ms-gr-cell",
+    pref && `ms-gr-pref--${pref}`,
+    split && "ms-gr-split",
+    split && source && `ms-gr-sched--${source}`,
     pendingChange || notOffered
-      ? "ad-gr-ring--deviates"
-      : removedFromStudent && "ad-gr-ring--dropped",
-    busy && "ad-gr-busy",
+      ? "ms-gr-ring--deviates"
+      : removedFromStudent && "ms-gr-ring--dropped",
+    busy && "ms-gr-busy",
   );
 }

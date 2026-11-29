@@ -55,16 +55,16 @@ export function JumpMenu({
   const place = index > 0 ? `${index} of ${total}` : null;
 
   return (
-    <div className="ad-st-jump">
-      <h1 className="ad-title ad-st-name">{displayName}</h1>
+    <div className="ms-st-jump">
+      <h1 className="ms-title ms-st-name">{displayName}</h1>
       {people.length === 0 ? (
-        place && <span className="ad-faint ad-small ad-num">{place}</span>
+        place && <span className="ms-faint ms-small ms-num">{place}</span>
       ) : (
-        <details ref={ref} className="ad-st-jump-details">
-          <summary className="ad-st-jump-toggle">
+        <details ref={ref} className="ms-st-jump-details">
+          <summary className="ms-st-jump-toggle">
             {place ? (
               <>
-                <span className="ad-num">{place}</span>
+                <span className="ms-num">{place}</span>
                 <VisuallyHidden>, jump to another student</VisuallyHidden>
               </>
             ) : (
@@ -76,7 +76,7 @@ export function JumpMenu({
           </summary>
           {/* A jump navigates away, so close the menu before the next page renders. */}
           <div
-            className="ad-menu ad-menu--below ad-menu--start ad-st-jump-menu"
+            className="ms-menu ms-menu--below ms-menu--start ms-st-jump-menu"
             onClick={() => {
               if (ref.current) ref.current.open = false;
             }}
@@ -85,7 +85,7 @@ export function JumpMenu({
               <Link
                 key={p.email}
                 href={p.href}
-                className="ad-menu-item"
+                className="ms-menu-item"
                 aria-current={p.email === currentEmail ? "page" : undefined}
               >
                 {p.displayName}

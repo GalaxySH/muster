@@ -38,7 +38,7 @@ const STATUS_TONE = { submitted: "success", draft: undefined, missing: "danger" 
  * Rows stack into labeled blocks under 720px. The flags cell names every flag
  * as its own pill, except between 720px and 1100px where there is no room: there
  * it is a count, with the names in its title and for a screen reader
- * (`.ad-ls-flags-full` / `.ad-ls-flags-count`).
+ * (`.ms-ls-flags-full` / `.ms-ls-flags-count`).
  */
 export function ResponseList({
   rows,
@@ -99,7 +99,7 @@ export function ResponseList({
       className={className}
       aria-sort={key === sort ? (dir === 1 ? "ascending" : "descending") : undefined}
     >
-      <button type="button" className="ad-sortbtn" title={title} onClick={() => toggleSort(key)}>
+      <button type="button" className="ms-sortbtn" title={title} onClick={() => toggleSort(key)}>
         {label}
         {/* The th says the order (aria-sort); the glyph is for the eye. */}
         {key === sort && <span aria-hidden>{dir === 1 ? " ▲" : " ▼"}</span>}
@@ -109,9 +109,9 @@ export function ResponseList({
 
   return (
     <Panel flush as="div">
-      <div className="ad-toolbar">
+      <div className="ms-toolbar">
         {filters}
-        <label className="ad-ls-search">
+        <label className="ms-ls-search">
           Search
           <input
             type="search"
@@ -120,9 +120,9 @@ export function ResponseList({
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
-        <div className="ad-toolbar-end">
+        <div className="ms-toolbar-end">
           {/* Announced, politely, when a search or sort changes the count. */}
-          <span role="status" className="ad-ls-count">
+          <span role="status" className="ms-ls-count">
             {filtered.length} of {rows.length} · {scheduledCount} scheduled · {flaggedCount} flagged
           </span>
         </div>
@@ -131,7 +131,7 @@ export function ResponseList({
       {rows.length === 0 ? (
         <EmptyState>{emptyMessage}</EmptyState>
       ) : (
-        <table className="ad-table ad-table--stack ad-table--zebra ad-table--hover ad-table--middle">
+        <table className="ms-table ms-table--stack ms-table--zebra ms-table--hover ms-table--middle">
           <thead>
             <tr>
               {sortTh("name", "Name")}
@@ -141,12 +141,12 @@ export function ResponseList({
               {sortTh(
                 "requested",
                 "Hours",
-                "ad-num",
+                "ms-num",
                 "Scheduled hours of the hours they asked for. Sorts by the hours they asked for.",
               )}
-              {sortTh("flags", "Flags", "ad-center")}
-              {sortTh("scheduled", "Scheduled", "ad-center")}
-              {sortTh("updated", "Updated", "ad-num")}
+              {sortTh("flags", "Flags", "ms-center")}
+              {sortTh("scheduled", "Scheduled", "ms-center")}
+              {sortTh("updated", "Updated", "ms-num")}
               <th scope="col" aria-label="Actions" />
             </tr>
           </thead>
@@ -154,14 +154,14 @@ export function ResponseList({
             {filtered.map((r) => (
               <tr
                 key={r.email}
-                className="ad-ls-rowlink"
+                className="ms-ls-rowlink"
                 onClick={() =>
                   router.push(`/admin/students/${encodeURIComponent(r.email)}${suffix}`)
                 }
               >
                 <td data-label="Name">
-                  <div className="ad-ls-who">
-                    <span className="ad-ls-name ad-ls-name--clip" title={r.displayName}>
+                  <div className="ms-ls-who">
+                    <span className="ms-ls-name ms-ls-name--clip" title={r.displayName}>
                       {r.displayName}
                     </span>
                     <StudentScheduleModalLink
@@ -169,7 +169,7 @@ export function ResponseList({
                       displayName={r.displayName}
                       label={`Scheduled shifts for ${r.displayName}`}
                     >
-                      <span className="ad-btn ad-btn--icon ad-ls-iconbtn">
+                      <span className="ms-btn ms-btn--icon ms-ls-iconbtn">
                         <FontAwesomeIcon icon={faCalendarDays} aria-hidden />
                       </span>
                     </StudentScheduleModalLink>
@@ -187,27 +187,27 @@ export function ResponseList({
                     )}
                     {!r.onRoster && <Pill>off roster</Pill>}
                   </div>
-                  <div className="ad-email">{r.email}</div>
+                  <div className="ms-email">{r.email}</div>
                 </td>
                 <td data-label="Position">{r.positionName ?? <EmptyMark />}</td>
                 <td data-label="Group">
-                  {r.groupName ?? <span className="ad-danger-text">no group</span>}
+                  {r.groupName ?? <span className="ms-danger-text">no group</span>}
                 </td>
                 <td data-label="Status">
-                  <span className="ad-ls-marks">
+                  <span className="ms-ls-marks">
                     <Pill tone={STATUS_TONE[r.status]}>{r.status}</Pill>
                     {r.status === "submitted" && r.viaGoogleForm && <Pill>via Google Form</Pill>}
                   </span>
                 </td>
-                <td data-label="Hours" className="ad-num ad-nowrap">
+                <td data-label="Hours" className="ms-num ms-nowrap">
                   <HoursCell scheduledMinutes={r.scheduledMinutes} desiredHours={r.desiredHours} />
                 </td>
-                <td data-label="Flags" className="ad-center">
+                <td data-label="Flags" className="ms-center">
                   {r.flagCount === 0 ? (
                     <EmptyMark />
                   ) : (
                     <>
-                      <span className="ad-ls-flags-full">
+                      <span className="ms-ls-flags-full">
                         {r.flagTypes.map((t, i) => (
                           <Pill key={`${t}-${i}`} tone="danger">
                             {FLAG_LABELS[t]}
@@ -215,7 +215,7 @@ export function ResponseList({
                         ))}
                       </span>
                       <span
-                        className="ad-ls-flags-count"
+                        className="ms-ls-flags-count"
                         title={r.flagTypes.map((t) => FLAG_LABELS[t]).join(", ")}
                       >
                         <Pill tone="warning">
@@ -234,13 +234,13 @@ export function ResponseList({
                     </>
                   )}
                 </td>
-                <td data-label="Scheduled" className="ad-center">
+                <td data-label="Scheduled" className="ms-center">
                   {r.scheduled ? <Pill tone="success">Scheduled</Pill> : <EmptyMark />}
                 </td>
-                <td data-label="Updated" className="ad-num ad-nowrap ad-faint">
+                <td data-label="Updated" className="ms-num ms-nowrap ms-faint">
                   {fmtDate(r.submittedAt ?? r.updatedAt)}
                 </td>
-                <td className="ad-num">
+                <td className="ms-num">
                   {/* Nothing to delete for a student who never started. */}
                   {r.status !== "missing" && (
                     <DeleteResponseButton
@@ -254,7 +254,7 @@ export function ResponseList({
             ))}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={9} className="ad-center ad-faint">
+                <td colSpan={9} className="ms-center ms-faint">
                   Nothing matches your search.
                 </td>
               </tr>
@@ -286,8 +286,8 @@ function HoursCell({
       : `${hoursLabel(scheduledMinutes)}h scheduled of ${desiredHours}h requested`;
   return (
     <span title={title}>
-      <strong className="ad-ls-hours-got">{hoursLabel(scheduledMinutes)}</strong>
-      <span className="ad-faint">/</span>
+      <strong className="ms-ls-hours-got">{hoursLabel(scheduledMinutes)}</strong>
+      <span className="ms-faint">/</span>
       {requested}
     </span>
   );

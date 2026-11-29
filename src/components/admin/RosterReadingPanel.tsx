@@ -48,13 +48,13 @@ export function RosterReadingPanel({ reading }: { reading: RosterReadingInput })
 
   return (
     <div>
-      <div className="ad-fields">
+      <div className="ms-fields">
         <Field label="Sheets to read" help="One per line. The first one found in the file is read.">
           <textarea
             value={draft.sheetCandidates}
             rows={2}
             onChange={(e) => set("sheetCandidates", e.target.value)}
-            className="ad-input--block"
+            className="ms-input--block"
           />
         </Field>
         <Field label="Leaving sheet" help="Read for resignation dates only.">
@@ -62,7 +62,7 @@ export function RosterReadingPanel({ reading }: { reading: RosterReadingInput })
             type="text"
             value={draft.leavingSheet}
             onChange={(e) => set("leavingSheet", e.target.value)}
-            className="ad-input--block"
+            className="ms-input--block"
           />
         </Field>
         <Field label="Admin titles" help="One per line. People with these titles become admins.">
@@ -70,17 +70,17 @@ export function RosterReadingPanel({ reading }: { reading: RosterReadingInput })
             value={draft.adminTitles}
             rows={2}
             onChange={(e) => set("adminTitles", e.target.value)}
-            className="ad-input--block"
+            className="ms-input--block"
           />
         </Field>
       </div>
 
-      <h3 className="ad-subhead--ruled">Column names</h3>
-      <p className="ad-help">
+      <h3 className="ms-subhead--ruled">Column names</h3>
+      <p className="ms-help">
         Leave a column blank to find it automatically. Fill one in if the tracker calls it something
         else.
       </p>
-      <div className="ad-fields ad-se-after-help">
+      <div className="ms-fields ms-se-after-help">
         {COLUMN_FIELDS.map(({ key, label }) => (
           <Field key={key} label={label}>
             <input
@@ -88,13 +88,13 @@ export function RosterReadingPanel({ reading }: { reading: RosterReadingInput })
               value={draft.columns[key]}
               placeholder="Automatic"
               onChange={(e) => set("columns", { ...draft.columns, [key]: e.target.value })}
-              className="ad-input--block"
+              className="ms-input--block"
             />
           </Field>
         ))}
       </div>
 
-      <div className="ad-actions">
+      <div className="ms-actions">
         <Button
           variant="primary"
           onClick={save}

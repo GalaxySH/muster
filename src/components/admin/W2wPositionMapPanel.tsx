@@ -160,22 +160,22 @@ export function W2wPositionMapPanel({
   }
 
   return (
-    <div className="ad-stack">
+    <div className="ms-stack">
       <Panel flush title="Position mapping">
-        <p className="ad-panel-pad ad-muted">
+        <p className="ms-panel-pad ms-muted">
           Fill order decides who goes on which shift when two W2W positions share one Muster shift.
           Lower fills first.
         </p>
-        <table className="ad-table ad-table--stack ad-table--middle">
+        <table className="ms-table ms-table--stack ms-table--middle">
           <thead>
             <tr>
               <th scope="col">W2W position</th>
               <th scope="col">Muster position</th>
-              <th scope="col" className="ad-num">
+              <th scope="col" className="ms-num">
                 Fill order
               </th>
               {hasPlan && (
-                <th scope="col" className="ad-num">
+                <th scope="col" className="ms-num">
                   In plan
                 </th>
               )}
@@ -188,7 +188,7 @@ export function W2wPositionMapPanel({
             {rows.length === 0 && (
               <tr>
                 <td colSpan={hasPlan ? 5 : 4}>
-                  <span className="ad-faint">Nothing is mapped yet.</span>
+                  <span className="ms-faint">Nothing is mapped yet.</span>
                 </td>
               </tr>
             )}
@@ -203,17 +203,17 @@ export function W2wPositionMapPanel({
                       value={d.w2wPositionName}
                       onChange={(e) => set({ w2wPositionName: e.target.value })}
                       disabled={pending}
-                      className="ad-pl-name-input"
+                      className="ms-pl-name-input"
                       aria-label={`W2W name for ${row.w2wPositionName}`}
                     />
-                    <div className="ad-pl-id">ID {row.w2wPositionId}</div>
+                    <div className="ms-pl-id">ID {row.w2wPositionId}</div>
                   </td>
                   <td data-label="Muster position">
                     <select
                       value={d.musterPositionId}
                       onChange={(e) => set({ musterPositionId: e.target.value })}
                       disabled={pending}
-                      className="ad-pl-select"
+                      className="ms-pl-select"
                       aria-label={`Muster position for ${row.w2wPositionName}`}
                     >
                       {/* The row's current target when it is not a valid choice
@@ -233,7 +233,7 @@ export function W2wPositionMapPanel({
                       ))}
                     </select>
                   </td>
-                  <td data-label="Fill order" className="ad-num">
+                  <td data-label="Fill order" className="ms-num">
                     <input
                       type="number"
                       min={0}
@@ -241,19 +241,19 @@ export function W2wPositionMapPanel({
                       value={d.fillOrder}
                       onChange={(e) => set({ fillOrder: e.target.value })}
                       disabled={pending}
-                      className="ad-pl-order-input"
+                      className="ms-pl-order-input"
                       aria-label={`Fill order for ${row.w2wPositionName}`}
                     />
                   </td>
                   {hasPlan && (
                     <td
                       data-label="In plan"
-                      className={row.planRowCount ? "ad-num" : "ad-num ad-faint"}
+                      className={row.planRowCount ? "ms-num" : "ms-num ms-faint"}
                     >
                       {row.planRowCount}
                     </td>
                   )}
-                  <td className="ad-nowrap">
+                  <td className="ms-nowrap">
                     <Button disabled={pending || !dirty(row, d)} onClick={() => save(row)}>
                       Save
                     </Button>{" "}
@@ -286,8 +286,8 @@ export function W2wPositionMapPanel({
 
       <Panel title="Add a mapping">
         {unmapped.length > 0 && (
-          <div className="ad-pl-suggestions">
-            <span className="ad-muted">From the current plan:</span>
+          <div className="ms-pl-suggestions">
+            <span className="ms-muted">From the current plan:</span>
             {unmapped.map((u) => (
               <button
                 key={u.w2wPositionId}
@@ -300,20 +300,20 @@ export function W2wPositionMapPanel({
                     w2wPositionName: u.w2wPositionName,
                   }))
                 }
-                className="ad-chip"
+                className="ms-chip"
               >
                 {u.w2wPositionName} ({plural(u.rowCount, "shift")})
               </button>
             ))}
           </div>
         )}
-        <div className="ad-row ad-row--end">
+        <div className="ms-row ms-row--end">
           <Field label="W2W position ID">
             <input
               value={adding.w2wPositionId}
               onChange={(e) => setAdding((p) => ({ ...p, w2wPositionId: e.target.value }))}
               disabled={pending}
-              className="ad-pl-id-input"
+              className="ms-pl-id-input"
             />
           </Field>
           <Field label="W2W position name">
@@ -321,7 +321,7 @@ export function W2wPositionMapPanel({
               value={adding.w2wPositionName}
               onChange={(e) => setAdding((p) => ({ ...p, w2wPositionName: e.target.value }))}
               disabled={pending}
-              className="ad-pl-name-input"
+              className="ms-pl-name-input"
             />
           </Field>
           <Field label="Muster position">
@@ -329,7 +329,7 @@ export function W2wPositionMapPanel({
               value={adding.musterPositionId}
               onChange={(e) => setAdding((p) => ({ ...p, musterPositionId: e.target.value }))}
               disabled={pending}
-              className="ad-pl-select"
+              className="ms-pl-select"
             >
               {positionOptions.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -347,7 +347,7 @@ export function W2wPositionMapPanel({
               value={adding.fillOrder}
               onChange={(e) => setAdding((p) => ({ ...p, fillOrder: e.target.value }))}
               disabled={pending}
-              className="ad-pl-order-input"
+              className="ms-pl-order-input"
             />
           </Field>
           <Button

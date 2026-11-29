@@ -102,11 +102,11 @@ export default async function AdminPageRoute() {
     <AdminPage
       title="Overview"
       navCounts={navCounts}
-      actions={<span className="ad-faint ad-small">as of {clock(now)}</span>}
+      actions={<span className="ms-faint ms-small">as of {clock(now)}</span>}
     >
-      <div className="ad-stack">
+      <div className="ms-stack">
         {/* What is wrong, beside where the cycle stands. */}
-        <div className="ad-ov-top">
+        <div className="ms-ov-top">
           <Panel
             title="Needs attention"
             aside={
@@ -122,14 +122,14 @@ export default async function AdminPageRoute() {
               <Status tone="ok">Nothing needs attention.</Status>
             ) : (
               <>
-                <ul className="ad-list-reset ad-ov-alerts">
+                <ul className="ms-list-reset ms-ov-alerts">
                   {shownAlerts.map((a) => (
                     <AlertRow key={a.id} alert={a} />
                   ))}
                 </ul>
                 {moreAlerts.length > 0 && (
                   <Disclosure panel={false} title={`Show ${moreAlerts.length} more`}>
-                    <ul className="ad-list-reset ad-ov-alerts">
+                    <ul className="ms-list-reset ms-ov-alerts">
                       {moreAlerts.map((a) => (
                         <AlertRow key={a.id} alert={a} />
                       ))}
@@ -148,26 +148,26 @@ export default async function AdminPageRoute() {
               </>
             }
           >
-            <div className="ad-stack ad-stack--tight">
+            <div className="ms-stack ms-stack--tight">
               <ProgressBar
                 submitted={totals.submitted}
                 draft={totals.draft}
                 notStarted={totals.notStarted}
               />
-              <div className="ad-row ad-small ad-ov-legend">
-                <Link href="/admin/responses" className="ad-ov-key">
+              <div className="ms-row ms-small ms-ov-legend">
+                <Link href="/admin/responses" className="ms-ov-key">
                   {totals.submitted} submitted
                 </Link>
-                <Link href="/admin/non-responses" className="ad-ov-key ad-ov-key--draft">
+                <Link href="/admin/non-responses" className="ms-ov-key ms-ov-key--draft">
                   {totals.draft} draft
                 </Link>
-                <Link href="/admin/non-responses" className="ad-ov-key ad-ov-key--rest">
+                <Link href="/admin/non-responses" className="ms-ov-key ms-ov-key--rest">
                   {totals.notStarted} not started
                 </Link>
               </div>
             </div>
 
-            <table className="ad-table ad-table--stack ad-table--middle ad-table--plain ad-ov-groups">
+            <table className="ms-table ms-table--stack ms-table--middle ms-table--plain ms-ov-groups">
               <thead>
                 <tr>
                   <th scope="col">Group</th>
@@ -181,8 +181,8 @@ export default async function AdminPageRoute() {
                 ))}
                 {view.ungrouped > 0 && (
                   <tr>
-                    <td data-label="Group" className="ad-danger-text">
-                      No group <span className="ad-faint">· {view.ungrouped}</span>
+                    <td data-label="Group" className="ms-danger-text">
+                      No group <span className="ms-faint">· {view.ungrouped}</span>
                     </td>
                     <td data-label="Window">
                       <Pill tone="danger">cannot open the form</Pill>
@@ -195,26 +195,26 @@ export default async function AdminPageRoute() {
               </tbody>
             </table>
 
-            <h3 className="ad-subhead--ruled ad-ov-subhead">
-              Students to follow up <span className="ad-faint">on roster</span>
+            <h3 className="ms-subhead--ruled ms-ov-subhead">
+              Students to follow up <span className="ms-faint">on roster</span>
             </h3>
-            <div className="ad-list">
+            <div className="ms-list">
               <div>
                 <span>Stalled drafts</span>
-                <span className="ad-faint">no edit in {STALLED_DRAFT_DAYS} days</span>
-                <strong className="ad-list-end ad-num">{nudge.stalledDraftEmails.length}</strong>
+                <span className="ms-faint">no edit in {STALLED_DRAFT_DAYS} days</span>
+                <strong className="ms-list-end ms-num">{nudge.stalledDraftEmails.length}</strong>
               </div>
               <div>
                 <span>Never started the form</span>
-                <strong className="ad-list-end ad-num">{nudge.neverStartedEmails.length}</strong>
+                <strong className="ms-list-end ms-num">{nudge.neverStartedEmails.length}</strong>
               </div>
               <div>
                 <span>No course schedule uploaded</span>
-                <span className="ad-faint">drafts</span>
-                <strong className="ad-list-end ad-num">{nudge.missingCourseSchedule}</strong>
+                <span className="ms-faint">drafts</span>
+                <strong className="ms-list-end ms-num">{nudge.missingCourseSchedule}</strong>
               </div>
             </div>
-            <div className="ad-row ad-ov-follow">
+            <div className="ms-row ms-ov-follow">
               {nudge.stalledDraftEmails.length > 0 && (
                 <CopyEmailsButton
                   emails={nudge.stalledDraftEmails}
@@ -227,7 +227,7 @@ export default async function AdminPageRoute() {
                   label={`Copy all ${nudge.neverStartedEmails.length}`}
                 />
               )}
-              <span className="ad-faint ad-small">
+              <span className="ms-faint ms-small">
                 The full list is on <Link href="/admin/non-responses">Missing responses</Link>.
               </span>
             </div>
@@ -281,26 +281,26 @@ export default async function AdminPageRoute() {
           title="More"
           summary="Least staffed shifts · Recent submissions · System status"
         >
-          <div className="ad-masonry">
+          <div className="ms-masonry">
             {coverage.cells.length > 0 && (
               <Panel title="Least staffed shifts" aside="students who selected each shift">
-                <div className="ad-list ad-ov-cov">
+                <div className="ms-list ms-ov-cov">
                   {coverage.cells.map((c) => (
                     <div key={`${c.blockId}-${c.day}`}>
-                      <div className="ad-row ad-row--between">
+                      <div className="ms-row ms-row--between">
                         <span>
                           {DAY_LABEL[c.day as Day]} {c.isOpen && <Pill tone="info">open</Pill>}{" "}
                           {c.isClose && <Pill tone="info">close</Pill>}{" "}
-                          <span className="ad-muted">
+                          <span className="ms-muted">
                             {formatTime(c.startMinutes)}–{formatTime(c.endMinutes)}
                           </span>{" "}
-                          <span className="ad-faint ad-small">{c.positionName}</span>
+                          <span className="ms-faint ms-small">{c.positionName}</span>
                         </span>
-                        <strong className={`ad-num ${takerText(c.takers)}`}>{c.takers}</strong>
+                        <strong className={`ms-num ${takerText(c.takers)}`}>{c.takers}</strong>
                       </div>
-                      <div className="ad-bar ad-bar--thin">
+                      <div className="ms-bar ms-bar--thin">
                         <div
-                          className={`ad-bar-fill ${takerFill(c.takers)}`}
+                          className={`ms-bar-fill ${takerFill(c.takers)}`}
                           style={{
                             width: `${coverage.max > 0 ? (c.takers / coverage.max) * 100 : 0}%`,
                           }}
@@ -309,7 +309,7 @@ export default async function AdminPageRoute() {
                     </div>
                   ))}
                 </div>
-                <p className="ad-help">
+                <p className="ms-help">
                   The best staffed shift has {coverage.max}. Auto-assigned weekend shifts are not
                   counted.
                 </p>
@@ -321,23 +321,23 @@ export default async function AdminPageRoute() {
               aside={<Link href="/admin/responses">All responses</Link>}
             >
               {view.recent.length === 0 ? (
-                <p className="ad-help">No submissions yet.</p>
+                <p className="ms-help">No submissions yet.</p>
               ) : (
-                <div className="ad-list">
+                <div className="ms-list">
                   {view.recent.map((r) => (
                     <div key={r.email}>
                       <Link href={`/admin/students/${encodeURIComponent(r.email)}`}>
                         {r.displayName}
                       </Link>
-                      <span className="ad-faint">{r.positionName ?? "no position"}</span>
-                      <span className="ad-list-end ad-faint ad-small">
+                      <span className="ms-faint">{r.positionName ?? "no position"}</span>
+                      <span className="ms-list-end ms-faint ms-small">
                         {since(r.submittedAt, now)}
                       </span>
                     </div>
                   ))}
                 </div>
               )}
-              <div className="ad-ov-spark">
+              <div className="ms-ov-spark">
                 <Spark days={view.perDay} caption="submissions per day" />
               </div>
             </Panel>
@@ -350,7 +350,7 @@ export default async function AdminPageRoute() {
                 </ExternalLink>
               }
             >
-              <div className="ad-list ad-ov-system">
+              <div className="ms-list ms-ov-system">
                 <SystemRow
                   label="Google Drive"
                   href="/admin/drive"
@@ -417,20 +417,20 @@ export default async function AdminPageRoute() {
 function AlertRow({ alert }: { alert: DashboardAlert }) {
   const danger = alert.severity === "danger";
   return (
-    <li className={`ad-ov-alert ad-ov-alert--${danger ? "danger" : "warning"}`}>
+    <li className={`ms-ov-alert ms-ov-alert--${danger ? "danger" : "warning"}`}>
       <FontAwesomeIcon
         icon={danger ? faCircleExclamation : faTriangleExclamation}
         aria-hidden
-        className="ad-ov-alert-icon"
+        className="ms-ov-alert-icon"
       />
-      <div className="ad-ov-alert-text">
+      <div className="ms-ov-alert-text">
         <div>
           <VisuallyHidden>{danger ? "Urgent: " : "Warning: "}</VisuallyHidden>
           {alert.title}
         </div>
-        {alert.detail && <div className="ad-faint ad-small">{alert.detail}</div>}
+        {alert.detail && <div className="ms-faint ms-small">{alert.detail}</div>}
       </div>
-      <Link href={alert.href} className="ad-nowrap">
+      <Link href={alert.href} className="ms-nowrap">
         {alert.linkLabel}
       </Link>
     </li>
@@ -442,17 +442,17 @@ function GroupRow({ group, now }: { group: GroupProgress; now: Date }) {
   return (
     <tr>
       <td data-label="Group">
-        {group.name} <span className="ad-faint">· {group.memberCount}</span>
+        {group.name} <span className="ms-faint">· {group.memberCount}</span>
       </td>
       <td data-label="Window">
         <WindowPill group={group} now={now} />
       </td>
       <td data-label="Responded">
-        <div className="ad-row ad-ov-responded">
-          <div className="ad-bar">
-            <div className="ad-bar-fill" style={{ width: `${pct}%` }} />
+        <div className="ms-row ms-ov-responded">
+          <div className="ms-bar">
+            <div className="ms-bar-fill" style={{ width: `${pct}%` }} />
           </div>
-          <span className="ad-nowrap ad-muted ad-num">
+          <span className="ms-nowrap ms-muted ms-num">
             {group.submitted} · {pct}%
           </span>
         </div>
@@ -491,11 +491,11 @@ function SystemRow({
 }) {
   return (
     <div>
-      <div className="ad-ov-system-name">{href ? <Link href={href}>{label}</Link> : label}</div>
+      <div className="ms-ov-system-name">{href ? <Link href={href}>{label}</Link> : label}</div>
       <div>
         <Status tone={ok ? "ok" : "danger"}>{value}</Status>
         {detail && (
-          <div className="ad-faint ad-small">
+          <div className="ms-faint ms-small">
             {detailHref ? <ExternalLink href={detailHref}>{detail}</ExternalLink> : detail}
           </div>
         )}
@@ -516,10 +516,10 @@ function ProgressBar({
   const total = submitted + draft + notStarted;
   const pct = (n: number) => (total === 0 ? 0 : (n / total) * 100);
   return (
-    <div className="ad-bar ad-ov-progress">
-      <div className="ad-bar-fill" style={{ width: `${pct(submitted)}%` }} />
-      <div className="ad-bar-fill ad-bar-fill--draft" style={{ width: `${pct(draft)}%` }} />
-      <div className="ad-bar-fill ad-bar-fill--rest" style={{ width: `${pct(notStarted)}%` }} />
+    <div className="ms-bar ms-ov-progress">
+      <div className="ms-bar-fill" style={{ width: `${pct(submitted)}%` }} />
+      <div className="ms-bar-fill ms-bar-fill--draft" style={{ width: `${pct(draft)}%` }} />
+      <div className="ms-bar-fill ms-bar-fill--rest" style={{ width: `${pct(notStarted)}%` }} />
     </div>
   );
 }
@@ -571,13 +571,13 @@ function changeRequestSub(cr: { newLast24h: number; oldestDays: number | null })
 
 /** Thin blocks read red, middling ones amber, healthy ones stay quiet. */
 function takerText(takers: number): string {
-  if (takers <= 3) return "ad-danger-text";
-  if (takers <= 6) return "ad-warning-text";
-  return "ad-muted";
+  if (takers <= 3) return "ms-danger-text";
+  if (takers <= 6) return "ms-warning-text";
+  return "ms-muted";
 }
 
 function takerFill(takers: number): string {
-  if (takers <= 3) return "ad-bar-fill--danger";
-  if (takers <= 6) return "ad-bar-fill--warning";
-  return "ad-bar-fill--rest";
+  if (takers <= 3) return "ms-bar-fill--danger";
+  if (takers <= 6) return "ms-bar-fill--warning";
+  return "ms-bar-fill--rest";
 }

@@ -31,7 +31,7 @@ export function ClearScheduleButton({ markedScheduled }: { markedScheduled: numb
   };
 
   return (
-    <span className="ad-sc-inline">
+    <span className="ms-sc-inline">
       {!confirming ? (
         <Button
           variant="danger"
@@ -66,7 +66,7 @@ export function ClearScheduleButton({ markedScheduled }: { markedScheduled: numb
         </>
       )}
       {error && !confirming && (
-        <span role="status" className="ad-danger-text">
+        <span role="status" className="ms-danger-text">
           {error}
         </span>
       )}

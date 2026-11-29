@@ -89,9 +89,9 @@ export function CloseWeekendBoard({
       )}
       {groupCloseWeekends(slots).map((month) => (
         <section key={month.key}>
-          <h3 className="ad-minititle ad-pl-month">{month.label}</h3>
+          <h3 className="ms-minititle ms-pl-month">{month.label}</h3>
           {month.weekends.map((weekend) => (
-            <div key={weekend.key} className="ad-pl-weekend">
+            <div key={weekend.key} className="ms-pl-weekend">
               {([weekend.fri, weekend.sat] as const).map((s, i) =>
                 s ? (
                   <CloseCell
@@ -111,7 +111,7 @@ export function CloseWeekendBoard({
                     onRemove={() => removeSlot(s)}
                   />
                 ) : (
-                  <div key={`${weekend.key}-${i}`} className="ad-pl-close ad-pl-close--none">
+                  <div key={`${weekend.key}-${i}`} className="ms-pl-close ms-pl-close--none">
                     No {i === 0 ? "Friday" : "Saturday"} close
                   </div>
                 ),
@@ -166,20 +166,20 @@ function CloseCell({
   const canAdd = openSpots > 0 && eligible.length > 0;
 
   return (
-    <div className="ad-pl-close">
-      <div className="ad-pl-close-top">
-        <span className="ad-strong">{formatCloseDay(slot.date)}</span>
-        <span className="ad-faint ad-small">
+    <div className="ms-pl-close">
+      <div className="ms-pl-close-top">
+        <span className="ms-strong">{formatCloseDay(slot.date)}</span>
+        <span className="ms-faint ms-small">
           {formatTime(slot.startMinutes)}–{formatTime(slot.endMinutes)}
         </span>
-        <span className="ad-muted ad-small ad-num">
+        <span className="ms-muted ms-small ms-num">
           {slot.claimants.length} of {slot.capacity}
         </span>
         <Pill tone={FILL_TONE[fill.state]}>{fillLabel(fill)}</Pill>
-        <span className="ad-pl-close-menu">
+        <span className="ms-pl-close-menu">
           <Button
             variant="quiet"
-            className="ad-btn--icon"
+            className="ms-btn--icon"
             aria-label={`More for ${formatCloseDay(slot.date)}`}
             aria-expanded={menuOpen}
             disabled={busy}
@@ -192,11 +192,11 @@ function CloseCell({
             )}
           </Button>
           {menuOpen && (
-            <div className="ad-menu ad-menu--below ad-nowrap">
+            <div className="ms-menu ms-menu--below ms-nowrap">
               <button
                 type="button"
                 onClick={onRemove}
-                className="ad-menu-item ad-menu-item--danger"
+                className="ms-menu-item ms-menu-item--danger"
               >
                 Remove this close
               </button>
@@ -205,14 +205,14 @@ function CloseCell({
         </span>
       </div>
 
-      <div className="ad-pl-spots">
+      <div className="ms-pl-spots">
         {slot.claimants.map((c, i) => {
           // Anyone past the capacity is on a spot that does not exist.
           const extra = i >= slot.capacity;
           return (
             <span
               key={c.email}
-              className={extra ? "ad-pl-chip ad-pl-chip--extra" : "ad-pl-chip"}
+              className={extra ? "ms-pl-chip ms-pl-chip--extra" : "ms-pl-chip"}
               title={extra ? "Over capacity" : undefined}
             >
               <Link href={`/admin/students/${encodeURIComponent(c.email)}`}>{c.displayName}</Link>
@@ -223,7 +223,7 @@ function CloseCell({
                 title={`Remove ${c.displayName}`}
                 disabled={busy}
                 onClick={() => onUnassign(c.email)}
-                className="ad-pl-chip-remove"
+                className="ms-pl-chip-remove"
               >
                 {pendingKey === `u:${slot.id}:${c.email}` ? (
                   "…"
@@ -242,7 +242,7 @@ function CloseCell({
               disabled={busy}
               aria-label={`Add a lead to ${formatCloseDay(slot.date)}`}
               onChange={(e) => e.target.value && onAssign(e.target.value)}
-              className="ad-pl-add"
+              className="ms-pl-add"
             >
               <option value="">{pendingKey === `a:${slot.id}` ? "Adding…" : "+ Add a lead"}</option>
               {eligible.map((l) => (
@@ -252,7 +252,7 @@ function CloseCell({
               ))}
             </select>
           ) : (
-            <span key={i} className="ad-pl-open">
+            <span key={i} className="ms-pl-open">
               Open
             </span>
           ),
