@@ -141,7 +141,7 @@ export function StudentAssigner({ groups, positions }: { groups: Option[]; posit
 
   return (
     <Panel flush title="Assign students">
-      <div className="ad-toolbar">
+      <div className="ms-toolbar">
         <select
           value={posSel}
           onChange={(e) => setPosSel(e.target.value)}
@@ -210,12 +210,12 @@ export function StudentAssigner({ groups, positions }: { groups: Option[]; posit
         <Button onClick={() => setAppliedSearch(searchText)}>Search</Button>
       </div>
 
-      <div className="ad-su-scroll">
-        <table className="ad-table ad-table--stack">
+      <div className="ms-su-scroll">
+        <table className="ms-table ms-table--stack">
           <thead>
             <tr>
-              <th scope="col" className="ad-check-col">
-                <label className="ad-check-hit">
+              <th scope="col" className="ms-check-col">
+                <label className="ms-check-hit">
                   <input
                     type="checkbox"
                     checked={allChecked}
@@ -243,7 +243,7 @@ export function StudentAssigner({ groups, positions }: { groups: Option[]; posit
               students.map((s) => (
                 <tr key={s.email}>
                   <td>
-                    <label className="ad-check-hit">
+                    <label className="ms-check-hit">
                       <input
                         type="checkbox"
                         checked={selected.has(s.email)}
@@ -255,12 +255,12 @@ export function StudentAssigner({ groups, positions }: { groups: Option[]; posit
                   <td data-label="Name">{s.displayName}</td>
                   <td data-label="Email">{s.email}</td>
                   <td data-label="Position">
-                    {s.positionName ?? <span className="ad-faint">none</span>}
+                    {s.positionName ?? <span className="ms-faint">none</span>}
                   </td>
                   <td data-label="Group">
-                    {s.groupName ?? <span className="ad-faint">none</span>}
+                    {s.groupName ?? <span className="ms-faint">none</span>}
                     {s.groupAssignedAuto && s.groupName && (
-                      <span className="ad-faint ad-small"> (auto)</span>
+                      <span className="ms-faint ms-small"> (auto)</span>
                     )}
                   </td>
                 </tr>
@@ -270,8 +270,8 @@ export function StudentAssigner({ groups, positions }: { groups: Option[]; posit
         </table>
       </div>
 
-      <div className="ad-row ad-panel-pad ad-panel-pad--top">
-        <span className="ad-muted">{selected.size} selected →</span>
+      <div className="ms-row ms-panel-pad ms-panel-pad--top">
+        <span className="ms-muted">{selected.size} selected →</span>
         <select
           value={target}
           onChange={(e) => setTarget(e.target.value)}
@@ -295,17 +295,17 @@ export function StudentAssigner({ groups, positions }: { groups: Option[]; posit
         </Button>
       </div>
 
-      <div className="ad-panel-pad ad-panel-pad--top">
+      <div className="ms-panel-pad ms-panel-pad--top">
         <h3>Or paste a list of emails</h3>
         <textarea
-          className="ad-input--block"
+          className="ms-input--block"
           value={paste}
           onChange={(e) => setPaste(e.target.value)}
           rows={3}
           placeholder="a@wisc.edu, b@wisc.edu  c@wisc.edu …"
           aria-label="Emails to assign"
         />
-        <div className="ad-actions">
+        <div className="ms-actions">
           <select
             value={pasteTarget}
             onChange={(e) => setPasteTarget(e.target.value)}
@@ -322,7 +322,7 @@ export function StudentAssigner({ groups, positions }: { groups: Option[]; posit
           </Button>
         </div>
         {msg && (
-          <ActionMessage ok={msg.ok} as="p" className="ad-su-below ad-prewrap">
+          <ActionMessage ok={msg.ok} as="p" className="ms-su-below ms-prewrap">
             {msg.text}
           </ActionMessage>
         )}

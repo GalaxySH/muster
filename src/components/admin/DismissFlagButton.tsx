@@ -40,7 +40,7 @@ export function DismissFlagButton({
       pending={pending}
       pendingLabel="clearing…"
       title={title}
-      className="ad-nowrap"
+      className="ms-nowrap"
     >
       {label}
     </Button>

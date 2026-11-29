@@ -85,8 +85,8 @@ describe("the Cover table's bars", () => {
     const bars = coverBars(container);
     expect(bars.length).toBeGreaterThan(0);
     for (const bar of bars) {
-      expect(bar).toHaveClass("ad-bar-fill");
-      expect(bar.className).not.toMatch(/ad-bar-fill--/);
+      expect(bar).toHaveClass("ms-bar-fill");
+      expect(bar.className).not.toMatch(/ms-bar-fill--/);
       expect(bar.style.background).toBe("");
     }
   });
@@ -97,30 +97,30 @@ describe("a health bar", () => {
     const { container } = render(
       <Bar bar={{ label: "Fill", caption: "3 of 4", percent: 75, tone }} />,
     );
-    return container.querySelector<HTMLElement>(".ad-bar > div")!;
+    return container.querySelector<HTMLElement>(".ms-bar > div")!;
   };
 
   it.each([
-    ["danger", "ad-bar-fill--danger"],
-    ["warning", "ad-bar-fill--warning"],
+    ["danger", "ms-bar-fill--danger"],
+    ["warning", "ms-bar-fill--warning"],
   ] as const)("fills a %s bar with its own class", (tone, cls) => {
     const fill = fillOf(tone);
-    expect(fill).toHaveClass("ad-bar-fill", cls);
+    expect(fill).toHaveClass("ms-bar-fill", cls);
     expect(fill.style.width).toBe("75%");
   });
 
   it("fills a bar with no tone in the neutral class alone", () => {
     const fill = fillOf(null);
-    expect(fill.className).toBe("ad-bar-fill");
+    expect(fill.className).toBe("ms-bar-fill");
   });
 
   it("puts the tone on the label as text colour, and none without a tone", () => {
     const { rerender } = render(
       <Bar bar={{ label: "Fill", caption: "3 of 4", percent: 75, tone: "danger" }} />,
     );
-    expect(screen.getByText("Fill")).toHaveClass("ad-danger-text");
+    expect(screen.getByText("Fill")).toHaveClass("ms-danger-text");
     rerender(<Bar bar={{ label: "Fill", caption: "3 of 4", percent: 75, tone: "warning" }} />);
-    expect(screen.getByText("Fill")).toHaveClass("ad-warning-text");
+    expect(screen.getByText("Fill")).toHaveClass("ms-warning-text");
     rerender(<Bar bar={{ label: "Fill", caption: "3 of 4", percent: 75, tone: null }} />);
     expect(screen.getByText("Fill").className).toBe("");
   });

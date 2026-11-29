@@ -272,7 +272,7 @@ export function StudentBoard({
     shown.length === 3
       ? `${fr(share(shown[0]))} ${fr(Math.max(share(shown[1]), share(shown[2])))}`
       : shown.map((c) => fr(share(c))).join(" ");
-  const style = { "--ad-st-wide": wide, "--ad-st-mid": mid } as React.CSSProperties;
+  const style = { "--ms-st-wide": wide, "--ms-st-mid": mid } as React.CSSProperties;
 
   const separator = (s: 0 | 1) => {
     const { min, max } = separatorRange(layout.widths, s);
@@ -287,7 +287,7 @@ export function StudentBoard({
         aria-valuemax={pct(max)}
         aria-valuetext={`Column ${s + 1} ${pct(share(s))}%, column ${s + 2} ${pct(share(s + 1))}%`}
         tabIndex={0}
-        className={cx("ad-st-sep", s === 0 ? "ad-st-sep--1" : "ad-st-sep--2")}
+        className={cx("ms-st-sep", s === 0 ? "ms-st-sep--1" : "ms-st-sep--2")}
         onKeyDown={(e) => onSeparatorKey(e, s)}
         onPointerDown={(e) => onSeparatorDown(e, s)}
         onPointerMove={onSeparatorMove}
@@ -312,10 +312,10 @@ export function StudentBoard({
         aria-label={arranging ? `Column ${c + 1}` : undefined}
         role={arranging ? "group" : undefined}
         className={cx(
-          "ad-stack ad-st-col",
-          `ad-st-col--${position}`,
-          arranging && "ad-st-col--arranging",
-          dropAtEnd && "ad-st-col--drop-end",
+          "ms-stack ms-st-col",
+          `ms-st-col--${position}`,
+          arranging && "ms-st-col--arranging",
+          dropAtEnd && "ms-st-col--drop-end",
         )}
         onDragOver={arranging ? (e) => onDragOver(e, c) : undefined}
         onDrop={arranging ? (e) => onDrop(e, c) : undefined}
@@ -345,22 +345,22 @@ export function StudentBoard({
                   : undefined
               }
               className={cx(
-                "ad-st-card",
-                arranging && "ad-st-card--arranging",
-                dragId === id && "ad-st-card--dragging",
-                dropBefore === id && "ad-st-card--drop",
+                "ms-st-card",
+                arranging && "ms-st-card--arranging",
+                dragId === id && "ms-st-card--dragging",
+                dropBefore === id && "ms-st-card--drop",
               )}
             >
               {arranging && (
                 <div
-                  className="ad-st-card-bar"
+                  className="ms-st-card-bar"
                   ref={(el) => {
                     if (el) bars.current.set(id, el);
                     else bars.current.delete(id);
                   }}
                 >
-                  <FontAwesomeIcon icon={faGripVertical} aria-hidden className="ad-st-card-grip" />
-                  <span className="ad-st-card-name">{card.title}</span>
+                  <FontAwesomeIcon icon={faGripVertical} aria-hidden className="ms-st-card-grip" />
+                  <span className="ms-st-card-name">{card.title}</span>
                   {STEPS.map(({ step: s, icon, label }) => {
                     const blocked =
                       (s === "up" && i === 0) ||
@@ -372,7 +372,7 @@ export function StudentBoard({
                         key={s}
                         type="button"
                         data-step={s}
-                        className="ad-btn ad-btn--quiet ad-btn--icon"
+                        className="ms-btn ms-btn--quiet ms-btn--icon"
                         aria-label={`Move ${card.title} ${label}`}
                         title={`Move ${label}`}
                         disabled={blocked}
@@ -384,13 +384,13 @@ export function StudentBoard({
                   })}
                 </div>
               )}
-              <div inert={arranging} className={arranging ? "ad-st-card-body" : undefined}>
+              <div inert={arranging} className={arranging ? "ms-st-card-body" : undefined}>
                 {card.node}
               </div>
             </div>
           );
         })}
-        {arranging && ids.length === 0 && <p className="ad-st-col-empty">Drop cards here</p>}
+        {arranging && ids.length === 0 && <p className="ms-st-col-empty">Drop cards here</p>}
       </div>
     );
   };
@@ -402,22 +402,22 @@ export function StudentBoard({
   });
 
   return (
-    <div className="ad-stack">
+    <div className="ms-stack">
       {/* Only while arranging (or when a save failed): the page spends no
           room on it otherwise. The way in is the rail's Arrange cards button. */}
       {(arranging || saveError) && (
-        <div className="ad-st-board-bar">
+        <div className="ms-st-board-bar">
           {saveError && <ActionMessage ok={false}>{saveError}</ActionMessage>}
           {arranging && (
             <>
-              <span className="ad-st-board-hint">
+              <span className="ms-st-board-hint">
                 Drag cards to move them. Drag the lines between columns to resize.
               </span>
               <Button onClick={reset}>Reset</Button>
               <button
                 ref={doneButton}
                 type="button"
-                className="ad-btn ad-btn--primary"
+                className="ms-btn ms-btn--primary"
                 onClick={stopArranging}
               >
                 Done
@@ -429,14 +429,14 @@ export function StudentBoard({
       <div
         style={style}
         className={cx(
-          "ad-st-board",
-          `ad-st-board--n${shown.length}`,
-          arranging && "ad-st-board--arranging",
+          "ms-st-board",
+          `ms-st-board--n${shown.length}`,
+          arranging && "ms-st-board--arranging",
         )}
       >
         {grid}
       </div>
-      <div aria-live="polite" className="ad-visually-hidden">
+      <div aria-live="polite" className="ms-visually-hidden">
         {announcement}
       </div>
     </div>

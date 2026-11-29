@@ -48,8 +48,8 @@ export function W2wEmployeesPanel() {
   }
 
   return (
-    <div className="ad-stack">
-      <div className="ad-row">
+    <div className="ms-stack">
+      <div className="ms-row">
         <input
           ref={fileRef}
           type="file"

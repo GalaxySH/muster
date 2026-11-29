@@ -33,7 +33,7 @@ export function ChangeRequestResolvedCheckbox({
   }
 
   return (
-    <label className="ad-ls-check">
+    <label className="ms-ls-check">
       <input
         type="checkbox"
         checked={status === "resolved"}

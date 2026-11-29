@@ -47,7 +47,7 @@ export default async function AdminDrivePage({
       width="form"
       description="Proof files (course schedules, extracurricular proof, travel proof) are relayed into UW-managed Google Drive using an admin grant. The database stores only the Drive file id, no image bytes."
     >
-      <div className="ad-stack">
+      <div className="ms-stack">
         {connected && (
           <Notice tone="success" role="status">
             Drive connected.
@@ -69,12 +69,12 @@ export default async function AdminDrivePage({
             )
           }
         >
-          <div className="ad-stack ad-stack--tight">
+          <div className="ms-stack ms-stack--tight">
             {status.connected ? (
               <Status tone="ok">
                 Connected as <strong>{status.email}</strong>
                 {status.updatedAt && (
-                  <span className="ad-faint"> · since {status.updatedAt.toLocaleString()}</span>
+                  <span className="ms-faint"> · since {status.updatedAt.toLocaleString()}</span>
                 )}
               </Status>
             ) : (
@@ -87,7 +87,7 @@ export default async function AdminDrivePage({
         </Panel>
 
         <Panel title="Export">
-          <p className="ad-muted">
+          <p className="ms-muted">
             Every response as a spreadsheet: a one-off CSV download, or the running{" "}
             <strong>Muster Responses</strong> sheet in the Drive folder.
           </p>
@@ -109,7 +109,7 @@ export default async function AdminDrivePage({
             {folderSet ? (
               <code>{env.DRIVE_FOLDER_ID}</code>
             ) : (
-              <span className="ad-warning-text">
+              <span className="ms-warning-text">
                 not set. Set <code>DRIVE_FOLDER_ID</code> to a Shared Drive folder id, otherwise
                 uploads land in the connected account&apos;s My Drive root.
               </span>
@@ -119,7 +119,7 @@ export default async function AdminDrivePage({
             <strong>Authorized redirect URI</strong> (must be registered on the Google OAuth
             client):
           </p>
-          <code className="ad-code">{driveRedirectUri()}</code>
+          <code className="ms-code">{driveRedirectUri()}</code>
         </PageSettings>
       </div>
     </AdminPage>

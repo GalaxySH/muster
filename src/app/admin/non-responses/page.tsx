@@ -28,13 +28,13 @@ export default async function NonResponsesPage() {
   return (
     <AdminPage title="Missing responses">
       <Panel flush as="div">
-        <div className="ad-toolbar">
+        <div className="ms-toolbar">
           <span>
             <strong>{report.respondedCount}</strong> of <strong>{report.rosterTotal}</strong> roster
             students submitted ({pct}%). <strong>{outstanding}</strong> outstanding.
           </span>
           {outstanding > 0 && (
-            <div className="ad-toolbar-end">
+            <div className="ms-toolbar-end">
               <CopyEmailsButton
                 emails={outstandingEmails}
                 label={`Copy ${outstanding} outstanding email${outstanding === 1 ? "" : "s"}`}
@@ -42,7 +42,7 @@ export default async function NonResponsesPage() {
             </div>
           )}
         </div>
-        <table className="ad-table ad-table--stack ad-table--middle">
+        <table className="ms-table ms-table--stack ms-table--middle">
           <thead>
             <tr>
               <th scope="col">Name</th>
@@ -91,13 +91,13 @@ function Group({
 }) {
   return (
     <tbody>
-      <tr className="ad-tr-group ad-ls-group">
+      <tr className="ms-tr-group ms-ls-group">
         <th scope="colgroup" colSpan={3}>
-          <div className="ad-ls-grouphead">
+          <div className="ms-ls-grouphead">
             <span>{title}</span>
-            <span className="ad-ls-grouphint">{hint}</span>
+            <span className="ms-ls-grouphint">{hint}</span>
             {copy && people.length > 0 && (
-              <span className="ad-ls-groupend">
+              <span className="ms-ls-groupend">
                 <CopyEmailsButton emails={people.map((p) => p.email)} />
               </span>
             )}
@@ -114,20 +114,20 @@ function Group({
         people.map((p) => (
           <tr key={p.email}>
             <td data-label="Name">
-              <Link href={`/admin/students/${encodeURIComponent(p.email)}`} className="ad-ls-name">
+              <Link href={`/admin/students/${encodeURIComponent(p.email)}`} className="ms-ls-name">
                 {p.displayName}
               </Link>
             </td>
-            <td data-label="Email" className="ad-muted">
+            <td data-label="Email" className="ms-muted">
               {p.email}
             </td>
             <td data-label="Position">
               {/* Derived from positionId being unset (a ghosted roster title), not a stored flag. */}
               {p.positionName}
               {p.positionId === null && (
-                <span className="ad-ls-marks">
+                <span className="ms-ls-marks">
                   <Pill tone="danger">No position</Pill>
-                  {p.rosterTitle && <span className="ad-faint">{p.rosterTitle}</span>}
+                  {p.rosterTitle && <span className="ms-faint">{p.rosterTitle}</span>}
                 </span>
               )}
             </td>

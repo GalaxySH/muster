@@ -32,16 +32,16 @@ export interface GroupView {
 export function GroupWindowsTable({ groups }: { groups: GroupView[] }) {
   return (
     <Panel flush title="Groups">
-      <p className="ad-panel-pad ad-panel-pad--bottom ad-muted ad-small">
+      <p className="ms-panel-pad ms-panel-pad--bottom ms-muted ms-small">
         Pick the open and close dates. The window starts and ends at{" "}
         <strong>00:00 (midnight)</strong> on each date. <strong>No edit</strong> keeps accepting new
         submissions while open but makes each student read-only once they finish.
       </p>
-      <table className="ad-table ad-table--stack ad-table--middle">
+      <table className="ms-table ms-table--stack ms-table--middle">
         <thead>
           <tr>
             <th scope="col">Group</th>
-            <th scope="col" className="ad-num">
+            <th scope="col" className="ms-num">
               Members
             </th>
             <th scope="col">Opens</th>
@@ -142,7 +142,7 @@ function GroupRow({ group }: { group: GroupView }) {
     <tr>
       <td data-label="Group">
         {editingName ? (
-          <span className="ad-su-name">
+          <span className="ms-su-name">
             <input
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -153,14 +153,14 @@ function GroupRow({ group }: { group: GroupView }) {
             </Button>
           </span>
         ) : (
-          <span className="ad-su-name">
+          <span className="ms-su-name">
             <strong>{group.name}</strong>
             {group.isDefault && <Pill>default</Pill>}
             {isTestGroup && <Pill>test accounts</Pill>}
             <button
               type="button"
               onClick={() => setEditingName(true)}
-              className="ad-linkbtn ad-small"
+              className="ms-linkbtn ms-small"
               aria-label={`rename ${group.name}`}
             >
               rename
@@ -169,7 +169,7 @@ function GroupRow({ group }: { group: GroupView }) {
               <button
                 type="button"
                 disabled={pending}
-                className="ad-linkbtn ad-small"
+                className="ms-linkbtn ms-small"
                 aria-label={`make ${group.name} the default`}
                 onClick={() => {
                   if (
@@ -187,7 +187,7 @@ function GroupRow({ group }: { group: GroupView }) {
           </span>
         )}
       </td>
-      <td data-label="Members" className="ad-num ad-nowrap">
+      <td data-label="Members" className="ms-num ms-nowrap">
         {group.memberCount}
         {group.memberEmails.length > 0 && (
           <>
@@ -216,7 +216,7 @@ function GroupRow({ group }: { group: GroupView }) {
         <StatusChip state={state} />
       </td>
       <td data-label="After submit">
-        <label className="ad-row ad-nowrap">
+        <label className="ms-row ms-nowrap">
           <input
             type="checkbox"
             checked={lockAfterSubmit}
@@ -227,7 +227,7 @@ function GroupRow({ group }: { group: GroupView }) {
         </label>
       </td>
       <td>
-        <div className="ad-row">
+        <div className="ms-row">
           <Button disabled={pending} onClick={saveWindow}>
             Save window
           </Button>
@@ -246,7 +246,7 @@ function GroupRow({ group }: { group: GroupView }) {
           )}
         </div>
         {msg && (
-          <ActionMessage ok={msg.ok} as="div" className="ad-su-rowmsg">
+          <ActionMessage ok={msg.ok} as="div" className="ms-su-rowmsg">
             {msg.text}
           </ActionMessage>
         )}
@@ -276,7 +276,7 @@ function CreateGroup() {
   }
 
   return (
-    <div className="ad-row ad-panel-pad ad-panel-pad--top">
+    <div className="ms-row ms-panel-pad ms-panel-pad--top">
       <input
         value={name}
         onChange={(e) => setName(e.target.value)}

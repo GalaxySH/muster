@@ -100,7 +100,7 @@ function currentHref(pathname: string): string {
 }
 
 /**
- * The console's section nav (admin.css .ad-rail): a rail beside every admin
+ * The console's section nav (admin.css .ms-rail): a rail beside every admin
  * page on a wide screen; under 960px a drawer opened by the Menu button in the
  * top bar. Opening the drawer moves focus into it and makes the rest of the
  * shell inert, so Tab stays in the drawer and its Menu button; Escape or the
@@ -159,7 +159,7 @@ export function AdminNav({
     // The page behind the drawer (the top bar and the content) takes no focus
     // and no clicks while it is open. The drawer only opens under 960px; if the
     // window is widened past that with it open, close it so nothing stays inert.
-    const body = railRef.current?.parentElement?.querySelector<HTMLElement>(".ad-body");
+    const body = railRef.current?.parentElement?.querySelector<HTMLElement>(".ms-body");
     body?.setAttribute("inert", "");
     const wide = window.matchMedia?.("(min-width: 960px)");
     const onWide = () => {
@@ -185,49 +185,49 @@ export function AdminNav({
       <button
         ref={toggleRef}
         type="button"
-        className="ad-nav-toggle"
+        className="ms-nav-toggle"
         aria-expanded={open}
-        aria-controls="ad-rail"
+        aria-controls="ms-rail"
         onClick={() => setOpen(!open)}
       >
         <FontAwesomeIcon icon={open ? faXmark : faBars} aria-hidden />
         Menu
       </button>
-      {open && <div className="ad-rail-backdrop" onClick={() => setOpen(false)} />}
+      {open && <div className="ms-rail-backdrop" onClick={() => setOpen(false)} />}
       <nav
-        id="ad-rail"
+        id="ms-rail"
         ref={railRef}
-        className={"ad-rail" + (open ? " ad-rail--open" : "") + (icons ? " ad-rail--icons" : "")}
+        className={"ms-rail" + (open ? " ms-rail--open" : "") + (icons ? " ms-rail--icons" : "")}
         aria-label="Admin sections"
         onScroll={() => setTip(null)}
       >
-        <Link href="/admin" className="ad-brand">
-          <span aria-hidden className="ad-brand-mark">
+        <Link href="/admin" className="ms-brand">
+          <span aria-hidden className="ms-brand-mark">
             M
           </span>
-          <span className="ad-brand-name">Muster</span>
-          <span className="ad-brand-role">Admin</span>
+          <span className="ms-brand-name">Muster</span>
+          <span className="ms-brand-role">Admin</span>
         </Link>
         {NAV.map((group) => (
           <div key={group.title}>
-            <div className="ad-minititle ad-rail-title">{group.title}</div>
-            <ul className="ad-rail-list">
+            <div className="ms-minititle ms-rail-title">{group.title}</div>
+            <ul className="ms-rail-list">
               {group.items.map((item) => {
                 const c = counts[item.href];
                 return (
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="ad-rail-link"
+                      className="ms-rail-link"
                       {...tipFor(c ? `${item.label} · ${c.count}` : item.label)}
                       aria-current={item.href === current ? "page" : undefined}
                       onClick={() => setOpen(false)}
                     >
-                      <FontAwesomeIcon icon={item.icon} aria-hidden className="ad-rail-icon" />
-                      <span className="ad-rail-label">{item.label}</span>
+                      <FontAwesomeIcon icon={item.icon} aria-hidden className="ms-rail-icon" />
+                      <span className="ms-rail-label">{item.label}</span>
                       {c && (
                         <span
-                          className={"ad-rail-count" + (c.tone ? ` ad-rail-count--${c.tone}` : "")}
+                          className={"ms-rail-count" + (c.tone ? ` ms-rail-count--${c.tone}` : "")}
                           title={c.label ? `${c.count} ${c.label}` : undefined}
                           aria-label={c.label ? `${c.count} ${c.label}` : undefined}
                         >
@@ -241,32 +241,32 @@ export function AdminNav({
             </ul>
           </div>
         ))}
-        <div className="ad-rail-foot">
+        <div className="ms-rail-foot">
           {arrange.available && (
             <button
               id={ARRANGE_BUTTON_ID}
               type="button"
-              className="ad-rail-link ad-rail-fold ad-rail-arrange"
+              className="ms-rail-link ms-rail-fold ms-rail-arrange"
               aria-pressed={arrange.arranging}
               {...tipFor("Arrange cards")}
               onClick={() => setArranging(!arrange.arranging)}
             >
-              <FontAwesomeIcon icon={faPenToSquare} aria-hidden className="ad-rail-icon" />
-              <span className="ad-rail-label">Arrange cards</span>
+              <FontAwesomeIcon icon={faPenToSquare} aria-hidden className="ms-rail-icon" />
+              <span className="ms-rail-label">Arrange cards</span>
             </button>
           )}
           <Link
             href="/me"
-            className="ad-rail-link"
+            className="ms-rail-link"
             {...tipFor("Student home")}
             onClick={() => setOpen(false)}
           >
-            <FontAwesomeIcon icon={faHouse} aria-hidden className="ad-rail-icon" />
-            <span className="ad-rail-label">Student home</span>
+            <FontAwesomeIcon icon={faHouse} aria-hidden className="ms-rail-icon" />
+            <span className="ms-rail-label">Student home</span>
           </Link>
           <button
             type="button"
-            className="ad-rail-link ad-rail-fold"
+            className="ms-rail-link ms-rail-fold"
             aria-pressed={icons}
             {...tipFor("Show menu labels")}
             onClick={() => setIcons(!icons)}
@@ -274,9 +274,9 @@ export function AdminNav({
             <FontAwesomeIcon
               icon={icons ? faAnglesRight : faAnglesLeft}
               aria-hidden
-              className="ad-rail-icon"
+              className="ms-rail-icon"
             />
-            <span className="ad-rail-label">Icons only</span>
+            <span className="ms-rail-label">Icons only</span>
           </button>
         </div>
       </nav>
@@ -284,7 +284,7 @@ export function AdminNav({
         <span
           key={tip.label}
           aria-hidden
-          className="ad-rail-tip"
+          className="ms-rail-tip"
           style={{ top: tip.top, left: tip.left, height: tip.height }}
         >
           {tip.label}

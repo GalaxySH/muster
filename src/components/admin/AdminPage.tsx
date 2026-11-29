@@ -21,7 +21,7 @@ async function ownTheme(): Promise<AdminTheme | null> {
 
 /**
  * The shell every admin page renders in: the section rail, the top bar (student
- * finder, semester, who is signed in) and the `.ad` scope the console's design
+ * finder, semester, who is signed in) and the `.ms` scope the console's design
  * system (app/admin.css) hangs off.
  *
  *   - `full`: tables, the overview, a student's page, the schedule
@@ -60,33 +60,33 @@ export async function AdminPage({
 }) {
   const theme = await ownTheme();
   return (
-    <div className="ad" data-theme={theme ?? undefined}>
-      <a href="#main" className="ad-skip">
+    <div className="ms" data-theme={theme ?? undefined}>
+      <a href="#main" className="ms-skip">
         Skip to content
       </a>
       <AdminNav counts={navCounts} icons={rail === "icons"} />
-      <div className="ad-body">
-        <header className="ad-topbar">
+      <div className="ms-body">
+        <header className="ms-topbar">
           <AdminTools account />
           <ThemeToggle theme={theme} />
         </header>
         <main
           id="main"
-          className={width === "form" ? "ad-main ad-main--form" : "ad-main"}
+          className={width === "form" ? "ms-main ms-main--form" : "ms-main"}
           tabIndex={-1}
         >
           {back && (
-            <Link href={back.href} className="ad-back">
+            <Link href={back.href} className="ms-back">
               <FontAwesomeIcon icon={faChevronLeft} aria-hidden /> {back.label}
             </Link>
           )}
           {(title != null || actions) && (
-            <div className="ad-pagehead">
-              <div className="ad-pagehead-text">
-                {title != null && <h1 className="ad-title">{title}</h1>}
-                {description && <p className="ad-description">{description}</p>}
+            <div className="ms-pagehead">
+              <div className="ms-pagehead-text">
+                {title != null && <h1 className="ms-title">{title}</h1>}
+                {description && <p className="ms-description">{description}</p>}
               </div>
-              {actions && <div className="ad-pagehead-actions">{actions}</div>}
+              {actions && <div className="ms-pagehead-actions">{actions}</div>}
             </div>
           )}
           {children}

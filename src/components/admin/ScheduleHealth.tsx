@@ -27,11 +27,11 @@ export function ScheduleHealth({
 
   return (
     <Disclosure title="Schedule health">
-      <div className="ad-stack">
-        <p className="ad-help">Computed when this run was generated.</p>
+      <div className="ms-stack">
+        <p className="ms-help">Computed when this run was generated.</p>
 
         {view.people === 0 ? (
-          <p className="ad-help">This run placed nobody, so there is nothing to measure.</p>
+          <p className="ms-help">This run placed nobody, so there is nothing to measure.</p>
         ) : (
           <>
             <StatStrip>
@@ -47,7 +47,7 @@ export function ScheduleHealth({
             </StatStrip>
 
             {view.notes.length > 0 && (
-              <ul className="ad-list-reset ad-sc-notes">
+              <ul className="ms-list-reset ms-sc-notes">
                 {view.notes.map((note) => (
                   <li key={note.text}>
                     {note.tone ? <Status tone={note.tone}>{note.text}</Status> : note.text}
@@ -56,14 +56,14 @@ export function ScheduleHealth({
               </ul>
             )}
 
-            <div className="ad-sc-bars">
+            <div className="ms-sc-bars">
               <div>
                 <h3>Days in a row</h3>
                 {view.consecutiveDays.map((bar) => (
                   <Bar key={bar.label} bar={bar} />
                 ))}
                 {view.cohortLines.length > 0 && (
-                  <div className="ad-sc-cohorts">
+                  <div className="ms-sc-cohorts">
                     {view.cohortLines.map((line) => (
                       <div key={line}>{line}</div>
                     ))}
@@ -85,12 +85,12 @@ export function ScheduleHealth({
             </div>
 
             <div>
-              <div className="ad-subhead ad-row--between">
+              <div className="ms-subhead ms-row--between">
                 <h3>Day by day</h3>
-                <span className="ad-help">people on, and the hours they cover</span>
+                <span className="ms-help">people on, and the hours they cover</span>
               </div>
-              <div className="ad-scroll-x">
-                <table className="ad-table">
+              <div className="ms-scroll-x">
+                <table className="ms-table">
                   <thead>
                     <tr>
                       <th scope="col">
@@ -106,9 +106,9 @@ export function ScheduleHealth({
                   <tbody>
                     {view.perDay.rows.map((row) => (
                       <tr key={row.week}>
-                        <td className="ad-muted ad-nowrap">{row.week}</td>
+                        <td className="ms-muted ms-nowrap">{row.week}</td>
                         {row.cells.map((cell, i) => (
-                          <td key={view.perDay.days[i]} className="ad-nowrap">
+                          <td key={view.perDay.days[i]} className="ms-nowrap">
                             {cell}
                           </td>
                         ))}
@@ -121,8 +121,8 @@ export function ScheduleHealth({
 
             <div>
               <h3>By position</h3>
-              <div className="ad-scroll-x">
-                <table className="ad-table ad-table--stack ad-table--zebra">
+              <div className="ms-scroll-x">
+                <table className="ms-table ms-table--stack ms-table--zebra">
                   <thead>
                     <tr>
                       <th scope="col">Position</th>
@@ -154,32 +154,32 @@ export function ScheduleHealth({
             </div>
 
             <div>
-              <div className="ad-subhead ad-row--between">
+              <div className="ms-subhead ms-row--between">
                 <h3>Cover</h3>
-                <span className="ad-help">
+                <span className="ms-help">
                   bars show staffed share of scheduled open time; the right column is time with no
                   returner on
                 </span>
               </div>
               {view.fragilityNote && (
-                <p className={`ad-small ${toneClass(view.fragilityNote.tone)}`}>
+                <p className={`ms-small ${toneClass(view.fragilityNote.tone)}`}>
                   {view.fragilityNote.text}
                 </p>
               )}
-              <div className="ad-scroll-x">
-                <table className="ad-table ad-table--middle">
+              <div className="ms-scroll-x">
+                <table className="ms-table ms-table--middle">
                   <tbody>
                     {view.fragility.map((row) => (
                       <tr key={row.key}>
                         <td>{row.label}</td>
                         {/* Coverage is a measurement, not a verdict, so it stays
                             neutral: the tone lives on the returner column. */}
-                        <td className="ad-strong">{row.coverage}</td>
-                        <td className="ad-sc-barcell">
+                        <td className="ms-strong">{row.coverage}</td>
+                        <td className="ms-sc-barcell">
                           {row.coveragePercent !== null && (
-                            <div className="ad-bar">
+                            <div className="ms-bar">
                               <div
-                                className="ad-bar-fill"
+                                className="ms-bar-fill"
                                 style={{ width: `${row.coveragePercent}%` }}
                               />
                             </div>
@@ -204,6 +204,6 @@ export function ScheduleHealth({
 
 /** The text colour for a tone. The words beside it carry the meaning. */
 const toneClass = (tone: HealthTone): string =>
-  tone === "danger" ? "ad-danger-text" : tone === "warning" ? "ad-warning-text" : "ad-muted";
+  tone === "danger" ? "ms-danger-text" : tone === "warning" ? "ms-warning-text" : "ms-muted";
 
 const PILL_TONE = { danger: "danger", warning: "warning", ok: "success" } as const;

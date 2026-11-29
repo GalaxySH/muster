@@ -46,35 +46,35 @@ export function CoverageGrid({
   positionName?: string;
 }) {
   if (rows.length === 0) {
-    return <p className="ad-muted">No blocks configured.</p>;
+    return <p className="ms-muted">No blocks configured.</p>;
   }
 
   // Sized to its numbers, never stretched to the card: in a narrow card the two
   // tables wrap, one above the other, and each scrolls sideways if it must.
-  const tableClass = cx("ad-table ad-gr-cov-table", compact && "ad-gr-cov-table--compact");
+  const tableClass = cx("ms-table ms-gr-cov-table", compact && "ms-gr-cov-table--compact");
   // On the schedule page each grid sits in a panel with its own heading. The
   // compact one, on a student page, opens from a disclosure with none above it.
   const Heading = compact ? "h2" : "h3";
 
   return (
-    <div className="ad-gr-cov-layout">
+    <div className="ms-gr-cov-layout">
       {DAY_TYPES.map(({ dayType, label }) => {
         const dayRows = rows.filter((r) => r.dayType === dayType);
         if (dayRows.length === 0) return null;
         return (
-          <div key={dayType} className="ad-gr-cov-block">
+          <div key={dayType} className="ms-gr-cov-block">
             <Heading>{label}</Heading>
             <table className={tableClass}>
               <thead>
                 <tr>
                   <th scope="col">Shift</th>
                   {!compact && (
-                    <th scope="col" className="ad-center">
+                    <th scope="col" className="ms-center">
                       Target
                     </th>
                   )}
                   {dayRows[0]!.cells.map((c) => (
-                    <th key={c.day} scope="col" className="ad-center">
+                    <th key={c.day} scope="col" className="ms-center">
                       {DAY_LABEL[c.day]}
                     </th>
                   ))}
@@ -133,7 +133,7 @@ function CoverageTableRow({
           </>
         )}
       </th>
-      {!compact && <td className="ad-center ad-muted">{row.target ?? "-"}</td>}
+      {!compact && <td className="ms-center ms-muted">{row.target ?? "-"}</td>}
       {row.cells.map((cell) => {
         const counts = assignedCells?.get(demandCellKey(row.blockId, cell.day));
         const assigned = assignedCells ? assignedCellCount(row.dayType, counts) : 0;
@@ -153,10 +153,10 @@ function CoverageTableRow({
             supply={cell.count}
             positionName={positionName}
             value={cell.target === null ? shown : `${shown}/${cell.target}`}
-            className={`ad-center ad-gr-cov ad-gr-cov--${status}`}
+            className={`ms-center ms-gr-cov ms-gr-cov--${status}`}
           >
             {shown}
-            {cell.target !== null && <span className="ad-gr-cov-target">/{cell.target}</span>}
+            {cell.target !== null && <span className="ms-gr-cov-target">/{cell.target}</span>}
           </SlotCell>
         );
       })}
@@ -168,10 +168,10 @@ function CoverageTableRow({
 export function CoverageLegend() {
   return (
     <>
-      <span className="ad-pill ad-gr-cov--ok">meets target</span>{" "}
-      <span className="ad-pill ad-gr-cov--short">short</span>{" "}
-      <span className="ad-pill ad-gr-cov--severe">under half</span>{" "}
-      <span className="ad-pill">no target</span>
+      <span className="ms-pill ms-gr-cov--ok">meets target</span>{" "}
+      <span className="ms-pill ms-gr-cov--short">short</span>{" "}
+      <span className="ms-pill ms-gr-cov--severe">under half</span>{" "}
+      <span className="ms-pill">no target</span>
     </>
   );
 }

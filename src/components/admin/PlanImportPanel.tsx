@@ -89,8 +89,8 @@ export function PlanImportPanel() {
   const confirming = staged !== null && preview !== null;
 
   return (
-    <div className="ad-stack">
-      <div className="ad-row">
+    <div className="ms-stack">
+      <div className="ms-row">
         <input
           ref={fileRef}
           type="file"
@@ -113,11 +113,11 @@ export function PlanImportPanel() {
         </Button>
       </div>
       <div
-        className="ad-pl-rotation"
+        className="ms-pl-rotation"
         role="radiogroup"
         aria-label="The exported week is weekend rotation"
       >
-        <span className="ad-pl-rotation-label">The exported week is weekend rotation:</span>
+        <span className="ms-pl-rotation-label">The exported week is weekend rotation:</span>
         {(["a", "b"] as const).map((week) => (
           <CheckRow key={week} label={`Week ${week.toUpperCase()}`}>
             <input
@@ -170,7 +170,7 @@ export function PlanImportPanel() {
           role="status"
           title={<>Imported {preview.rowCount} shifts. This is now the current plan.</>}
         >
-          <ul className="ad-bullets">
+          <ul className="ms-bullets">
             {applied.runAssignments !== null && (
               <li>
                 {applied.runAssignments} shifts are now the current schedule, for{" "}
@@ -203,9 +203,9 @@ function ConfirmPanel({
   return (
     // No live region: the error line above is one already, and two of them
     // announce the same failure twice.
-    <div className="ad-pl-confirm">
-      <p className="ad-pl-confirm-title">Check this before importing</p>
-      <ul className="ad-bullets">
+    <div className="ms-pl-confirm">
+      <p className="ms-pl-confirm-title">Check this before importing</p>
+      <ul className="ms-bullets">
         <li>
           {p.rowCount} shifts read, {p.matchedCount} of them match a Muster block
         </li>
@@ -235,7 +235,7 @@ function ConfirmPanel({
       <DeltaList label="W2W positions with no mapping" list={p.unknownPositions} />
       <DeltaList label="Rows that read oddly" list={p.issues} />
 
-      <div className="ad-actions">
+      <div className="ms-actions">
         <Button variant="primary" onClick={onImport} pending={pending} pendingLabel="Importing…">
           Import
         </Button>
@@ -262,7 +262,7 @@ function DeltaList({
   const hidden = list.total - list.sample.length;
   return (
     <Disclosure panel={false} title={countInLabel ? label : `${label} (${list.total})`}>
-      <ul className="ad-bullets ad-bullets--scroll">
+      <ul className="ms-bullets ms-bullets--scroll">
         {list.sample.map((line) => (
           <li key={line}>{line}</li>
         ))}

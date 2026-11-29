@@ -44,8 +44,8 @@ export function ScheduleStudentTable({ students }: { students: ScheduleStudentRo
   const ariaSort = (key: SortKey) =>
     key === sort ? (dir === 1 ? "ascending" : "descending") : undefined;
   const th = (key: SortKey, label: string, num = false) => (
-    <th scope="col" aria-sort={ariaSort(key)} className={num ? "ad-num" : undefined}>
-      <button type="button" className="ad-sortbtn" onClick={() => toggleSort(key)}>
+    <th scope="col" aria-sort={ariaSort(key)} className={num ? "ms-num" : undefined}>
+      <button type="button" className="ms-sortbtn" onClick={() => toggleSort(key)}>
         {label}
         {arrow(key)}
       </button>
@@ -53,7 +53,7 @@ export function ScheduleStudentTable({ students }: { students: ScheduleStudentRo
   );
 
   return (
-    <table className="ad-table ad-table--stack ad-table--zebra">
+    <table className="ms-table ms-table--stack ms-table--zebra">
       <thead>
         <tr>
           {th("name", "Student")}
@@ -99,7 +99,7 @@ function StudentRow({ s }: { s: ScheduleStudentRow }) {
   const short = s.assignedMinutes + 1e-6 < s.targetMinutes;
   return (
     <tr>
-      <td data-label="Student" className="ad-nowrap">
+      <td data-label="Student" className="ms-nowrap">
         <StudentScheduleHover email={s.email}>
           <Link href={`/admin/students/${encodeURIComponent(s.email)}`}>{s.displayName}</Link>
         </StudentScheduleHover>
@@ -121,11 +121,11 @@ function StudentRow({ s }: { s: ScheduleStudentRow }) {
           </>
         )}
       </td>
-      <td data-label="Position" className="ad-nowrap">
+      <td data-label="Position" className="ms-nowrap">
         {s.positionName ?? "-"}
       </td>
-      <td data-label="Hours" className="ad-num ad-nowrap">
-        <span className={short ? "ad-warning-text ad-strong" : undefined}>
+      <td data-label="Hours" className="ms-num ms-nowrap">
+        <span className={short ? "ms-warning-text ms-strong" : undefined}>
           {hoursLabel(s.assignedMinutes)} of {hoursLabel(s.targetMinutes)}h
         </span>
         {s.belowMinHours && (
@@ -144,16 +144,16 @@ function StudentRow({ s }: { s: ScheduleStudentRow }) {
           </>
         )}
       </td>
-      <td data-label="Days" className="ad-num">
+      <td data-label="Days" className="ms-num">
         {s.daysUsed}
       </td>
       <td data-label="Rotation">{s.cohort ? ROTATION_LABEL[s.cohort] : "-"}</td>
-      <td data-label="Shifts" className="ad-nowrap">
+      <td data-label="Shifts" className="ms-nowrap">
         {s.cells.length === 0 ? (
-          <span className="ad-muted">none</span>
+          <span className="ms-muted">none</span>
         ) : (
           <StudentScheduleModalLink email={s.email} displayName={s.displayName}>
-            <span className="ad-sc-shiftlink">
+            <span className="ms-sc-shiftlink">
               {s.cells.length} {s.cells.length === 1 ? "shift" : "shifts"}
             </span>
           </StudentScheduleModalLink>

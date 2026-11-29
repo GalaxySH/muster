@@ -684,14 +684,14 @@ run holds nothing for, which is what lets the Hours cell tell "not scheduled" fr
 "scheduled zero hours"; it is independent of the `scheduled` mark, because the run is
 what says how many hours somebody has. This is a console-side read composing
 `schedule/data.ts` (`loadCurrentRunRow`), the same direction as the popup's loader. The list itself (`ResponseList`) is a full-width
-`ad-table ad-table--stack` (the console's table, which replaced `.stack-table` in 1.67)
+`ms-table ms-table--stack` (the console's table, which replaced `.stack-table` in 1.67)
 on a `width="full"` page, like every other list: rows stack
 into labeled blocks under 720px; the Flags cell is width-adaptive via the CSS-only
-`.ad-ls-flags-full`/`.ad-ls-flags-count` pair in `admin-lists.css` (individual red pills
+`.ms-ls-flags-full`/`.ms-ls-flags-count` pair in `admin-lists.css` (individual red pills
 on a wide screen and in stacked mobile rows, the compact count + alert pills between); an open
 change-request count pill sits next to the name (nothing at zero); a `missing` row shows
 the red status badge, dashes for its submission-only cells, and no delete control.
-It also takes `ad-table--zebra` and `ad-table--hover` (`admin.css`; the 1.27
+It also takes `ms-table--zebra` and `ms-table--hover` (`admin.css`; the 1.27
 `.ruled-table` / `.hover-table` classes in globals.css are gone): banded rows, and a row
 that dims under the cursor to match the fact that the whole row is the link. **The filters and the search share one panel** above
 the table: the page builds `ResponseFilterBar` and hands it to `ResponseList` as the
@@ -729,7 +729,7 @@ card, and the empty evidence cards (each with a quick link to add entries on the
 student's behalf; see the evidence section) all still render, while the **Flags panel is
 deliberately hidden until the student has started** (against an empty selection every
 check would read as failing) and a student with no position gets a notice instead of the
-calculator. The header carries a red bar on its leading edge (`ad-st-head--unsubmitted`) with a
+calculator. The header carries a red bar on its leading edge (`ms-st-head--unsubmitted`) with a
 draft/missing pill until the response is submitted; its controls are the console's
 `Button` / `ButtonLink`, whose hover states are in `admin.css` (the `.btn-hover` class
 that inline style objects needed is gone).
@@ -1037,15 +1037,15 @@ panel does not render at all (every block tied at zero is an empty cycle, not a 
 **Layout (1.67).** The page renders in the console's shell (`AdminPage`, see "Admin
 design system") and is the only page that passes it `navCounts`, so the rail shows live
 counts here and nowhere else (the other pages do not load the dashboard). The body
-(`admin-overview.css`, `ad-ov-`) runs top to bottom: **Needs attention** beside
-**Response progress** (`.ad-ov-top`, two columns that stack when each would be under
+(`admin-overview.css`, `ms-ov-`) runs top to bottom: **Needs attention** beside
+**Response progress** (`.ms-ov-top`, two columns that stack when each would be under
 24rem); the alert panel shows `ALERTS_SHOWN` (6) rows and folds the rest under a
 "Show N more" disclosure, and the progress panel holds the bar, the per-group table and
 **Students to follow up** with its copy-emails buttons. Then the daily queues as one
 `StatStrip` of linked figures (To review, Change requests, Flagged, Travel, Shift lead
 closes when there is an inventory). Then a closed **More** disclosure holding Least
 staffed shifts, Recent submissions and System status in a CSS multi-column masonry
-(`.ad-masonry`). Nothing in the body may force page-level horizontal scroll. From v0.72
+(`.ms-masonry`). Nothing in the body may force page-level horizontal scroll. From v0.72
 to 1.66 the rail was part of this page only (`.admin-shell` in `globals.css`, `NavCard`
 rows grouped Review / Configuration / Email, later This semester / All semesters) and
 the body was a tile strip over a masonry of open panels; 1.67 moved the rail into the
@@ -1492,12 +1492,16 @@ tables stack. It is presentation only: no loader, query, server action, FormData
 or auth check changed with it.
 
 - **Scope, and the one convention.** Only `components/admin/AdminPage.tsx` renders the
-  `.ad` root, which sets the `--ad-*` custom properties. Every admin stylesheet follows
-  one rule: a component rule is a **single `ad-` prefixed class** (`.ad-panel`), and a
-  rule on a bare element is `:where(.ad) :where(el)`, which scopes it without raising
+  `.ms` root, which sets the `--ms-*` custom properties. Every admin stylesheet follows
+  one rule: a component rule is a **single `ms-` prefixed class** (`.ms-panel`), and a
+  rule on a bare element is `:where(.ms) :where(el)`, which scopes it without raising
   its specificity. So any class, and any inline style, still wins over a base rule,
   and nothing here reaches a student page. A per-area file may nest a bare element
-  under one of its own classes (the grids do).
+  under one of its own classes (the grids do). The prefix was `ad-` in 1.67 and is
+  `ms-` since 1.68: EasyList, the list uBlock Origin and most blockers use, hides
+  `.ad-main`, `.ad-body`, `.ad-panel` and about twenty more of those names on every
+  site, so every admin page was blank for an admin with a blocker on. Never use an
+  `ad`, `ads`, `advert` or `sponsor` name; `app/no-ad-classes.test.ts` fails on one.
 - **The shell.** `AdminPage` is what every admin page renders in: a skip link, the
   section rail (`AdminNav`), a sticky top bar holding `AdminTools` (student finder,
   semester switcher, the other-semester banner, the signed-in email and Sign out), and
@@ -1517,7 +1521,7 @@ or auth check changed with it.
   at its foot folds it to icons for as long as the page is open (it is component
   state, not remembered between pages); the labels stay in the markup, so each link
   keeps its name. Folded, the item under the pointer or focus slides its label out
-  past the rail's edge (`.ad-rail-tip`, about 110ms, none under reduced motion): one
+  past the rail's edge (`.ms-rail-tip`, about 110ms, none under reduced motion): one
   element fixed to the viewport, placed from the item's box, so the rail's scrolling
   box never clips it, and hidden when the rail scrolls. It is `aria-hidden`, since
   the item already has its name. A new admin page is added to the `NAV` list there.
@@ -1529,7 +1533,7 @@ or auth check changed with it.
   `ROTATION_TAG_LABEL` and `formatDayLabel` helpers. They are class-based, so a
   stylesheet and a media query can reach them; the style objects the file used to
   export (`panelStyle`, `cardStyle`, the table and button styles), `StatTile` and
-  `SectionLabel` are gone. Tables are plain `<table className="ad-table">` with the
+  `SectionLabel` are gone. Tables are plain `<table className="ms-table">` with the
   modifiers `--stack` (labeled blocks under 720px, from each cell's `data-label`),
   `--zebra`, `--hover` and `--middle`. Anything shaped by the generator stays in
   `components/admin/schedule-ui.tsx`. `components/ui.tsx` is deleted (`Page`,
@@ -1537,7 +1541,7 @@ or auth check changed with it.
   non-visual helper, `submitOnCtrlEnter`, is in `components/form-keys.ts`.
 - **Where settings live.** Four places, so a setting is always where the last one was:
   (1) a filter that changes what a table shows is in that table's toolbar
-  (`.ad-toolbar`); (2) a page's own settings are in **one** closed `PageSettings`
+  (`.ms-toolbar`); (2) a page's own settings are in **one** closed `PageSettings`
   section titled "Settings", above the page's content, with a one-line `summary` of
   the current values (it opens by itself when the page cannot work until something is
   set, as weekend closes does with no inventory); (3) a run or row action sits beside
@@ -1552,21 +1556,21 @@ or auth check changed with it.
 
   | File | Prefix | Covers |
   | --- | --- | --- |
-  | `admin-overview.css` | `ad-ov-` | the overview |
-  | `admin-lists.css` | `ad-ls-` | responses, missing responses, change requests, travel, analytics |
-  | `admin-student.css` | `ad-st-` | a student's page and the components only it renders |
-  | `admin-dialogs.css` | `ad-dg-` | the dialogs and popups opened from a student's page |
-  | `admin-grid.css` | `ad-gr-` | the preference grid, the coverage grid, the slot dialog, the schedule health bar |
-  | `admin-schedule.css` | `ad-sc-` | the schedule page and its run controls |
-  | `admin-plan.css` | `ad-pl-` | W2W plan, W2W positions, weekend closes |
-  | `admin-setup.css` | `ad-su-` | Semester, groups and windows, positions and shifts |
-  | `admin-settings.css` | `ad-se-` | roster import, email, Google Drive, test accounts |
+  | `admin-overview.css` | `ms-ov-` | the overview |
+  | `admin-lists.css` | `ms-ls-` | responses, missing responses, change requests, travel, analytics |
+  | `admin-student.css` | `ms-st-` | a student's page and the components only it renders |
+  | `admin-dialogs.css` | `ms-dg-` | the dialogs and popups opened from a student's page |
+  | `admin-grid.css` | `ms-gr-` | the preference grid, the coverage grid, the slot dialog, the schedule health bar |
+  | `admin-schedule.css` | `ms-sc-` | the schedule page and its run controls |
+  | `admin-plan.css` | `ms-pl-` | W2W plan, W2W positions, weekend closes |
+  | `admin-setup.css` | `ms-su-` | Semester, groups and windows, positions and shifts |
+  | `admin-settings.css` | `ms-se-` | roster import, email, Google Drive, test accounts |
 
   A hex colour belongs in a token block (`admin.css`, or the few grid-only ones at the
   top of `admin-grid.css`, which lists its own pairs), not in a rule or an inline
   style. Inline `style` is kept for values that are data (a bar's width).
 - **Dark mode.** Every colour token has a dark value in `admin.css`, applied under
-  `.ad[data-theme="dark"]` and, when the admin has not chosen, under
+  `.ms[data-theme="dark"]` and, when the admin has not chosen, under
   `prefers-color-scheme: dark`; the two copies are kept identical by
   `app/admin-theme.test.ts`, which also checks the contrast pairs in both themes.
   `AdminPage` renders `data-theme` from the admin's saved preference (no flash), and
@@ -1589,7 +1593,7 @@ or auth check changed with it.
   Every admin page exports `metadata` with its own title (the layout's `%s | Muster`
   template) and has one `<h1>`. `Modal` (below) holds focus.
 - **Shared with the student pages, and how the two stay apart.** The two systems
-  never style each other: `sf-` classes exist only under `StudentPage`, `ad-` classes
+  never style each other: `sf-` classes exist only under `StudentPage`, `ms-` classes
   only under `AdminPage`, and neither side's stylesheets have a rule on the other's
   prefix, with the one exception of the preview below. Four things cross:
   - `components/AdminTools.tsx` (the old `AppHeader`, minus its breadcrumbs) is in the
@@ -1600,7 +1604,7 @@ or auth check changed with it.
   - `components/Modal.tsx` (classes in `globals.css`), `EvidenceThumb` and
     `TravelDateRange` (inline styles) read the older `--color-*` /
     `--border-radius-*` tokens. Inside
-    `.ad` those names are **remapped** to the `--ad-*` values, so the shared pieces
+    `.ms` those names are **remapped** to the `--ms-*` values, so the shared pieces
     join the console's palette there and keep the `globals.css` values on a student
     page. `Modal` now moves focus into the panel when it opens (unless a field
     inside asked for it with `autoFocus`), keeps Tab inside, closes on Escape and
@@ -1608,8 +1612,8 @@ or auth check changed with it.
     pages too (the evidence lightbox).
   - The Semester page's system-message preview is the one place the console renders
     a student primitive: `TermDetailsForm` imports the student `Notice` and wraps it
-    in an element with both `sf` (for the student tokens) and `ad-su-preview-sf`
-    (which undoes `.sf`'s page layout, and holds the one `ad-` rule that names an
+    in an element with both `sf` (for the student tokens) and `ms-su-preview-sf`
+    (which undoes `.sf`'s page layout, and holds the one `ms-` rule that names an
     `sf-` class), so the preview is exactly what `/me` shows.
     The console may import `components/student`; nothing imports the other way.
   - `components/AdminHomeRedirect.tsx` (the admin's card on `/me`) is a student-side

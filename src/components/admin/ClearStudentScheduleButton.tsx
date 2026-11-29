@@ -53,7 +53,7 @@ export function ClearStudentScheduleButton({
     );
   }
   return (
-    <span className="ad-row">
+    <span className="ms-row">
       <span>
         Remove {count === 1 ? "their 1 shift" : `all ${count} shifts`} from the current schedule?
       </span>

@@ -71,24 +71,24 @@ export function TravelEntryActions({
 
   return (
     <>
-      <button type="button" onClick={() => setOpen("edit")} className="ad-linkbtn ad-dg-inline">
+      <button type="button" onClick={() => setOpen("edit")} className="ms-linkbtn ms-dg-inline">
         Edit
       </button>
       <button
         type="button"
         onClick={() => setOpen("remove")}
-        className="ad-linkbtn ad-linkbtn--danger ad-dg-inline"
+        className="ms-linkbtn ms-linkbtn--danger ms-dg-inline"
       >
         Remove
       </button>
 
       {open === "edit" && (
         <Modal label="Edit travel entry" onClose={close} maxWidth="420px">
-          <form onSubmit={save} className="ad-stack ad-dg-body">
+          <form onSubmit={save} className="ms-stack ms-dg-body">
             <input type="hidden" name="student" value={studentEmail} />
             <input type="hidden" name="termId" value={termId} />
             <input type="hidden" name="id" value={id} />
-            <div className="ad-fields">
+            <div className="ms-fields">
               <Field label="Start">
                 <input type="date" name="startDate" defaultValue={startDate} required />
               </Field>
@@ -104,7 +104,7 @@ export function TravelEntryActions({
                 type="text"
                 name="note"
                 defaultValue={note ?? ""}
-                className="ad-input--block"
+                className="ms-input--block"
               />
             </Field>
             {error && (
@@ -112,7 +112,7 @@ export function TravelEntryActions({
                 {error}
               </ActionMessage>
             )}
-            <div className="ad-actions">
+            <div className="ms-actions">
               <Button type="submit" variant="primary" pending={pending} pendingLabel="Saving…">
                 Save
               </Button>
@@ -126,7 +126,7 @@ export function TravelEntryActions({
 
       {open === "remove" && (
         <Modal label="Remove travel entry" onClose={close} maxWidth="420px">
-          <div className="ad-stack ad-dg-body">
+          <div className="ms-stack ms-dg-body">
             <p>
               Remove the {startDate} to {endDate} entry? This deletes the proof too.
             </p>
@@ -135,7 +135,7 @@ export function TravelEntryActions({
                 {error}
               </ActionMessage>
             )}
-            <div className="ad-actions">
+            <div className="ms-actions">
               <Button
                 variant="danger-fill"
                 onClick={remove}

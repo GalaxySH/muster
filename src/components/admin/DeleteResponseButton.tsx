@@ -53,7 +53,7 @@ export function DeleteResponseButton({
     return (
       <Button
         variant="quiet-danger"
-        className="ad-btn--icon"
+        className="ms-btn--icon"
         onClick={onClick}
         disabled={pending}
         aria-label={`Delete ${displayName}'s response`}

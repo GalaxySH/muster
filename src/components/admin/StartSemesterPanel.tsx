@@ -71,12 +71,12 @@ export function StartSemesterPanel({ current }: { current: TermRef }) {
 
   return (
     <Disclosure title="Start a new semester">
-      <p className="ad-su-prose">
+      <p className="ms-su-prose">
         Students move to the new semester right away. {current.name} stays as it is, and you can
         still select it at the top of the page to keep working on it.
       </p>
 
-      <div className="ad-fields ad-su-below">
+      <div className="ms-fields ms-su-below">
         <Field label="Name">
           <input
             type="text"
@@ -94,18 +94,18 @@ export function StartSemesterPanel({ current }: { current: TermRef }) {
         </Field>
       </div>
 
-      <div className="ad-fields ad-su-below">
+      <div className="ms-fields ms-su-below">
         <Outcome title="Starts empty" items={STARTS_EMPTY} />
         <Outcome title={`Copied from ${current.name}`} items={COPIED} />
         <Outcome title="Not affected" items={NOT_AFFECTED} />
       </div>
 
-      <div className="ad-su-medium ad-su-below">
+      <div className="ms-su-medium ms-su-below">
         <Field label="Type the new name to confirm">
           <input type="text" value={confirmName} onChange={(e) => setConfirmName(e.target.value)} />
         </Field>
       </div>
-      <div className="ad-actions">
+      <div className="ms-actions">
         <Button
           variant="primary"
           size="md"
@@ -118,7 +118,7 @@ export function StartSemesterPanel({ current }: { current: TermRef }) {
         </Button>
       </div>
       {msg && (
-        <ActionMessage ok={msg.ok} as="p" className="ad-su-below">
+        <ActionMessage ok={msg.ok} as="p" className="ms-su-below">
           {msg.text}
         </ActionMessage>
       )}
@@ -129,8 +129,8 @@ export function StartSemesterPanel({ current }: { current: TermRef }) {
 function Outcome({ title, items }: { title: string; items: string[] }) {
   return (
     <div>
-      <div className="ad-label">{title}</div>
-      <ul className="ad-bullets ad-su-outcome">
+      <div className="ms-label">{title}</div>
+      <ul className="ms-bullets ms-su-outcome">
         {items.map((item) => (
           <li key={item}>{item}</li>
         ))}
@@ -160,25 +160,25 @@ export function MakeCurrentPanel({ working, current }: { working: TermRef; curre
 
   return (
     <Panel title="Current semester">
-      <p className="ad-su-prose">
+      <p className="ms-su-prose">
         Students are filling in {current.name}. Making {working.name} current sends them back to it.
         Nothing in either semester is deleted.
       </p>
       {responses === null ? (
-        <div className="ad-actions">
+        <div className="ms-actions">
           <Button onClick={() => run(false)} pending={pending} pendingLabel="Changing…">
             Make {working.name} current
           </Button>
         </div>
       ) : (
-        <div className="ad-su-below">
+        <div className="ms-su-below">
           <Notice tone="danger" role="status">
             <p>
               {current.name} already has {responses} {responses === 1 ? "response" : "responses"}.
               Students will not see them while {working.name} is current.
             </p>
           </Notice>
-          <div className="ad-actions">
+          <div className="ms-actions">
             <Button
               variant="primary"
               onClick={() => run(true)}
@@ -194,7 +194,7 @@ export function MakeCurrentPanel({ working, current }: { working: TermRef; curre
         </div>
       )}
       {error && (
-        <ActionMessage ok={false} as="p" className="ad-su-below">
+        <ActionMessage ok={false} as="p" className="ms-su-below">
           {error}
         </ActionMessage>
       )}

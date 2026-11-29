@@ -47,9 +47,9 @@ export default async function AdminGroupsPage() {
 
   return (
     <AdminPage title="Groups and windows">
-      <div className="ad-stack">
+      <div className="ms-stack">
         <Disclosure title="About this page">
-          <p className="ad-su-prose">
+          <p className="ms-su-prose">
             A student can only open the availability form if they&apos;re in a group whose response
             window is open. Students with no group are denied. Schedule a group&apos;s window below,
             then assign students. Enable default assignment to sweep all ungrouped employees into

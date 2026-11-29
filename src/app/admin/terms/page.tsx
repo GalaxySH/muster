@@ -56,7 +56,7 @@ export default async function AdminTermPage() {
           : `An earlier semester. Students are filling in ${current.name}.`
       }
     >
-      <div className="ad-stack">
+      <div className="ms-stack">
         {staleNames.length > 0 && (
           <Notice tone="warning" title="The schedule email names another semester">
             <p>

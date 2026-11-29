@@ -97,21 +97,21 @@ export function SlotCell({
         onClick={openDialog}
         title={could}
         aria-label={name}
-        className="ad-gr-slot"
+        className="ms-gr-slot"
       >
         {children}
       </button>
       {open && (
         <Modal label={label} onClose={() => setOpen(false)} maxWidth="440px">
-          <div className="ad-gr-dialog">
-            {summary && <p className="ad-gr-dialog-sum">{summary}</p>}
+          <div className="ms-gr-dialog">
+            {summary && <p className="ms-gr-dialog-sum">{summary}</p>}
             {pending && !people && (
-              <p role="status" className="ad-gr-dialog-note ad-muted">
+              <p role="status" className="ms-gr-dialog-note ms-muted">
                 Loading…
               </p>
             )}
             {error && (
-              <ActionMessage ok={false} as="p" className="ad-gr-dialog-note">
+              <ActionMessage ok={false} as="p" className="ms-gr-dialog-note">
                 {error}
               </ActionMessage>
             )}
@@ -119,11 +119,11 @@ export function SlotCell({
               <EmptyState>Nobody has offered this shift.</EmptyState>
             )}
             {(offered.length > 0 || alsoScheduled.length > 0) && (
-              <div className="ad-gr-roster">
+              <div className="ms-gr-roster">
                 {offered.length > 0 && <PersonList people={offered} />}
                 {alsoScheduled.length > 0 && (
                   <>
-                    <p id={moreId} className="ad-gr-more">
+                    <p id={moreId} className="ms-gr-more">
                       {alsoScheduled.length === 1
                         ? "1 more person is on this shift"
                         : `${alsoScheduled.length} more people are on this shift`}
@@ -151,26 +151,26 @@ const ROTATION_TONE = { a: "info", b: "warning", every: "success" } as const;
  */
 function PersonList({ people, labelledBy }: { people: CellPerson[]; labelledBy?: string }) {
   return (
-    <ul className="ad-gr-people" aria-labelledby={labelledBy}>
+    <ul className="ms-gr-people" aria-labelledby={labelledBy}>
       {people.map((p) => (
-        <li key={p.email} className="ad-gr-person">
-          <span className="ad-gr-person-name">
+        <li key={p.email} className="ms-gr-person">
+          <span className="ms-gr-person-name">
             <StudentScheduleHover email={p.email}>
               <a href={`/admin/students/${encodeURIComponent(p.email)}`}>{p.displayName}</a>
             </StudentScheduleHover>
           </span>
-          <span className="ad-gr-person-week">
+          <span className="ms-gr-person-week">
             {/* Weekday assignments run every week, so only a weekend one is worth tagging. */}
             {p.cohort !== null && p.cohort !== "weekday" && (
               <Pill tone={ROTATION_TONE[p.cohort]}>{ROTATION_TAG_LABEL[p.cohort]}</Pill>
             )}
           </span>
-          <span className="ad-gr-person-state">
-            {p.offered && p.assignedHere && <span className="ad-gr-person-on">on this shift</span>}
+          <span className="ms-gr-person-state">
+            {p.offered && p.assignedHere && <span className="ms-gr-person-on">on this shift</span>}
             {p.source === "manual" && <Pill tone="manual">manual</Pill>}
             {p.autoAssigned && <Pill tone="auto">auto weekend</Pill>}
             {p.scheduled && (
-              <span className="ad-gr-person-done">
+              <span className="ms-gr-person-done">
                 <FontAwesomeIcon icon={faCheck} aria-hidden />
                 scheduled
               </span>

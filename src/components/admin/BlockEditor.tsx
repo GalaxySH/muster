@@ -228,8 +228,8 @@ export function BlockEditor({
     setAdds((prev) => ({ ...prev, [dayType]: { ...prev[dayType], ...patch } }));
 
   return (
-    <div className="ad-stack">
-      <div className="ad-cols">
+    <div className="ms-stack">
+      <div className="ms-cols">
         {DAY_TYPES.map(({ dayType, label }) => {
           const dayBlocks = blocks.filter((b) => b.dayType === dayType);
           const oc = openClose[dayType]!;
@@ -237,8 +237,8 @@ export function BlockEditor({
           return (
             <div key={dayType}>
               <h3>{label}</h3>
-              {dayBlocks.length === 0 && <p className="ad-muted">No blocks yet.</p>}
-              <table className="ad-table ad-table--stack ad-table--middle ad-table--plain">
+              {dayBlocks.length === 0 && <p className="ms-muted">No blocks yet.</p>}
+              <table className="ms-table ms-table--stack ms-table--middle ms-table--plain">
                 <thead>
                   <tr>
                     <th scope="col">Start</th>
@@ -278,7 +278,7 @@ export function BlockEditor({
                         <td data-label="Staff">
                           <input
                             type="number"
-                            className="ad-su-blocks-cap"
+                            className="ms-su-blocks-cap"
                             min={1}
                             max={DESIRED_CAPACITY_MAX}
                             value={v.cap}
@@ -289,11 +289,11 @@ export function BlockEditor({
                           />
                         </td>
                         <td>
-                          <span className="ad-su-tags">
+                          <span className="ms-su-tags">
                             {oc.openId === b.id && <Pill tone="success">Open</Pill>}
                             {oc.closeId === b.id && <Pill tone="info">Close</Pill>}
                             {b.realPickCount > 0 && (
-                              <span className="ad-muted ad-small">
+                              <span className="ms-muted ms-small">
                                 {b.realPickCount} pick{b.realPickCount === 1 ? "" : "s"}
                               </span>
                             )}
@@ -338,7 +338,7 @@ export function BlockEditor({
                     <td data-label="Staff">
                       <input
                         type="number"
-                        className="ad-su-blocks-cap"
+                        className="ms-su-blocks-cap"
                         min={1}
                         max={DESIRED_CAPACITY_MAX}
                         value={add.cap}
@@ -367,15 +367,15 @@ export function BlockEditor({
                     .map((b) => (
                       <tr key={b.id}>
                         <td colSpan={3}>
-                          <span className="ad-struck">
+                          <span className="ms-struck">
                             {minutesToHHMM(b.start)} to {minutesToHHMM(b.end)}
                           </span>
                         </td>
                         <td>
-                          <span className="ad-su-tags">
+                          <span className="ms-su-tags">
                             <Pill tone="danger">removed</Pill>
                             {b.realPickCount > 0 && (
-                              <span className="ad-muted ad-small">
+                              <span className="ms-muted ms-small">
                                 {b.realPickCount} pick{b.realPickCount === 1 ? "" : "s"} left to
                                 clear
                               </span>
@@ -418,12 +418,12 @@ export function BlockEditor({
             <p>{capacity.message}</p>
           </Notice>
         ) : (
-          <p className="ad-help">
+          <p className="ms-help">
             Shift targets add up to about {Math.round(seatHours)} seat hours a week.
           </p>
         ))}
       {onRosterCount > 0 && blocks.length > 0 && capacity.kind === "no_targets" && (
-        <p className="ad-help">Set staffing targets to check weekly capacity against the roster.</p>
+        <p className="ms-help">Set staffing targets to check weekly capacity against the roster.</p>
       )}
     </div>
   );

@@ -86,8 +86,8 @@ export function RosterImportPanel({ defaultSheet }: { defaultSheet?: string }) {
   }
 
   return (
-    <div className="ad-stack">
-      <div className="ad-row ad-row--end">
+    <div className="ms-stack">
+      <div className="ms-row ms-row--end">
         <Field label="Roster tracker (.xlsx or .csv)">
           <input
             ref={fileRef}
@@ -104,7 +104,7 @@ export function RosterImportPanel({ defaultSheet }: { defaultSheet?: string }) {
             onChange={(e) => setSheetName(e.target.value)}
             placeholder={defaultSheet}
             disabled={pending}
-            className="ad-se-sheet"
+            className="ms-se-sheet"
           />
         </Field>
         <Button
@@ -125,15 +125,15 @@ export function RosterImportPanel({ defaultSheet }: { defaultSheet?: string }) {
       )}
       {guard && (
         <Notice tone="danger" role="alert" title={error ?? undefined}>
-          <p className="ad-strong">
+          <p className="ms-strong">
             These {guard.absent.length} students would be taken off the {termName} roster:
           </p>
-          <ul className="ad-bullets ad-bullets--scroll">
+          <ul className="ms-bullets ms-bullets--scroll">
             {guard.absent.map((email) => (
               <li key={email}>{email}</li>
             ))}
           </ul>
-          <div className="ad-se-notice-actions">
+          <div className="ms-se-notice-actions">
             <CheckRow label="Take them off the roster">
               <input
                 type="checkbox"
@@ -150,18 +150,18 @@ export function RosterImportPanel({ defaultSheet }: { defaultSheet?: string }) {
       )}
       {closesPrompt && (
         <Notice tone="warning" role="status">
-          <p className="ad-strong">
+          <p className="ms-strong">
             These leads are leaving the roster and still hold weekend closes from today on. Take
             them off these closes?
           </p>
-          <ul className="ad-bullets ad-bullets--scroll">
+          <ul className="ms-bullets ms-bullets--scroll">
             {closesPrompt.map((c) => (
               <li key={`${c.email}-${c.date}`}>
                 {c.email} · {formatCloseDate(c.date)}
               </li>
             ))}
           </ul>
-          <div className="ad-se-notice-actions">
+          <div className="ms-se-notice-actions">
             <Button
               variant="primary"
               onClick={() => runImport(true)}
@@ -204,46 +204,46 @@ function SummaryReport({ summary, termName }: { summary: ImportSummary; termName
   const positions = Object.entries(summary.byPosition).sort((a, b) => b[1] - a[1]);
 
   return (
-    <div role="status" className="ad-stack">
+    <div role="status" className="ms-stack">
       <Notice tone="success" title={`Imported into ${termName}.`} />
-      <dl className="ad-dl">
+      <dl className="ms-dl">
         <div>
           <dt>
             Rows read from {summary.sheetName ? <>sheet “{summary.sheetName}”</> : <>the CSV</>}
           </dt>
-          <dd className="ad-strong ad-num">{summary.sheetRows}</dd>
+          <dd className="ms-strong ms-num">{summary.sheetRows}</dd>
         </div>
         <div>
           <dt>Students added or refreshed (on roster)</dt>
-          <dd className="ad-strong ad-num">{summary.studentsUpserted}</dd>
+          <dd className="ms-strong ms-num">{summary.studentsUpserted}</dd>
         </div>
         <div>
           <dt>Admins added or refreshed</dt>
-          <dd className="ad-strong ad-num">{summary.adminsUpserted}</dd>
+          <dd className="ms-strong ms-num">{summary.adminsUpserted}</dd>
         </div>
         <div>
           <dt>Taken off the roster (no longer in the sheet)</dt>
-          <dd className="ad-strong ad-num">{summary.deactivatedByAbsence.length}</dd>
+          <dd className="ms-strong ms-num">{summary.deactivatedByAbsence.length}</dd>
         </div>
       </dl>
 
       {summary.movedToAdmin.length > 0 && (
-        <p className="ad-muted">
+        <p className="ms-muted">
           Promoted to supervisor, now an admin and off the student roster:{" "}
           {summary.movedToAdmin.join(", ")}
         </p>
       )}
 
       {positions.length > 0 && (
-        <p className="ad-muted">
+        <p className="ms-muted">
           By position: {positions.map(([pos, n]) => `${pos} ${n}`).join(" · ")}
         </p>
       )}
 
       {summary.positionChanges.length > 0 && (
         <div>
-          <p className="ad-strong">Position changes:</p>
-          <ul className="ad-bullets">
+          <p className="ms-strong">Position changes:</p>
+          <ul className="ms-bullets">
             {summary.positionChanges.map((c, i) => (
               <li key={`${c.email}-${i}`}>
                 {c.email}: {c.from ?? "no position"} to {c.to ?? "no position"}.{" "}
@@ -259,7 +259,7 @@ function SummaryReport({ summary, termName }: { summary: ImportSummary; termName
           tone="danger"
           title="Titles with no matching position (students imported without one):"
         >
-          <ul className="ad-bullets">
+          <ul className="ms-bullets">
             {unmapped.map(([title, n]) => (
               <li key={title}>
                 “{title}” × {n}
@@ -273,12 +273,12 @@ function SummaryReport({ summary, termName }: { summary: ImportSummary; termName
       )}
 
       {summary.deactivatedByAbsence.length > 0 && (
-        <div className="ad-se-box">
-          <p className="ad-strong">
+        <div className="ms-se-box">
+          <p className="ms-strong">
             Taken off the roster because this sheet doesn’t list them (
             {summary.deactivatedByAbsence.length}):
           </p>
-          <ul className="ad-bullets ad-bullets--scroll">
+          <ul className="ms-bullets ms-bullets--scroll">
             {summary.deactivatedByAbsence.map((email) => (
               <li key={email}>{email}</li>
             ))}
@@ -287,9 +287,9 @@ function SummaryReport({ summary, termName }: { summary: ImportSummary; termName
       )}
 
       {summary.closesReleased.length > 0 && (
-        <div className="ad-se-box">
-          <p className="ad-strong">Closes opened up ({summary.closesReleased.length}):</p>
-          <ul className="ad-bullets ad-bullets--scroll">
+        <div className="ms-se-box">
+          <p className="ms-strong">Closes opened up ({summary.closesReleased.length}):</p>
+          <ul className="ms-bullets ms-bullets--scroll">
             {summary.closesReleased.map((c) => (
               <li key={`${c.email}-${c.date}`}>
                 {c.email} · {formatCloseDate(c.date)}
@@ -300,9 +300,9 @@ function SummaryReport({ summary, termName }: { summary: ImportSummary; termName
       )}
 
       {summary.skipped.length > 0 && (
-        <div className="ad-small ad-muted">
+        <div className="ms-small ms-muted">
           <p>Skipped rows:</p>
-          <ul className="ad-bullets">
+          <ul className="ms-bullets">
             {summary.skipped.map((s, i) => (
               <li key={i}>
                 {s.detail} · {SKIP_REASON_LABEL[s.reason] ?? s.reason}

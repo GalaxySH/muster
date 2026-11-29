@@ -80,7 +80,7 @@ export function ResponseFilterBar({
   return (
     // No box of its own: the response list renders these into its toolbar, and
     // each label flows as one of the toolbar's items.
-    <div className="ad-ls-filters">
+    <div className="ms-ls-filters">
       <label>
         Group
         <select value={group ?? ""} onChange={(e) => navigate({ group: e.target.value })}>

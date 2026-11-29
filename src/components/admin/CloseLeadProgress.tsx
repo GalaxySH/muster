@@ -114,9 +114,9 @@ export function CloseLeadProgress({
       summary={summarize(leads, defaultRequirement)}
       open={startOpen}
     >
-      <div className="ad-stack">
-        <div className="ad-row">
-          <div className="ad-seg" role="group" aria-label="Show leads">
+      <div className="ms-stack">
+        <div className="ms-row">
+          <div className="ms-seg" role="group" aria-label="Show leads">
             {filters.map((f) => (
               <button
                 key={f.key}
@@ -129,7 +129,7 @@ export function CloseLeadProgress({
             ))}
           </div>
           {chosen.length > 0 && (
-            <span className="ad-toolbar-end ad-pl-batch">
+            <span className="ms-toolbar-end ms-pl-batch">
               <span>{chosen.length} selected</span>
               <label>
                 Set closes to
@@ -140,7 +140,7 @@ export function CloseLeadProgress({
                   step={1}
                   value={batchValue}
                   onChange={(e) => setBatchValue(e.target.value)}
-                  className="ad-pl-count-input"
+                  className="ms-pl-count-input"
                 />
               </label>
               <Button
@@ -165,14 +165,14 @@ export function CloseLeadProgress({
         )}
 
         {shown.length === 0 ? (
-          <p className="ad-muted">No leads are {filter}.</p>
+          <p className="ms-muted">No leads are {filter}.</p>
         ) : (
-          <div className="ad-scroll-x">
-            <table className="ad-table ad-table--stack ad-table--middle">
+          <div className="ms-scroll-x">
+            <table className="ms-table ms-table--stack ms-table--middle">
               <thead>
                 <tr>
-                  <th scope="col" className="ad-check-col">
-                    <label className="ad-check-hit">
+                  <th scope="col" className="ms-check-col">
+                    <label className="ms-check-hit">
                       <input
                         type="checkbox"
                         aria-label="Select all"
@@ -185,7 +185,7 @@ export function CloseLeadProgress({
                   </th>
                   <th scope="col">Shift Lead</th>
                   <th scope="col">Required</th>
-                  <th scope="col" className="ad-num">
+                  <th scope="col" className="ms-num">
                     Picked
                   </th>
                   <th scope="col">Status</th>
@@ -195,10 +195,10 @@ export function CloseLeadProgress({
                 {shown.map((l) => (
                   <tr
                     key={l.email}
-                    className={selected.has(l.email) ? "ad-pl-tr--selected" : undefined}
+                    className={selected.has(l.email) ? "ms-pl-tr--selected" : undefined}
                   >
                     <td>
-                      <label className="ad-check-hit">
+                      <label className="ms-check-hit">
                         <input
                           type="checkbox"
                           aria-label={`Select ${l.displayName}`}
@@ -213,7 +213,7 @@ export function CloseLeadProgress({
                       </Link>
                     </td>
                     <td data-label="Required">
-                      <span className="ad-pl-required">
+                      <span className="ms-pl-required">
                         <RequirementInput
                           // Remount on a new stored number so the box shows what was saved.
                           key={l.required}
@@ -225,7 +225,7 @@ export function CloseLeadProgress({
                         {l.required !== defaultRequirement && <Pill>own number</Pill>}
                       </span>
                     </td>
-                    <td data-label="Picked" className="ad-num">
+                    <td data-label="Picked" className="ms-num">
                       {l.claimCount}
                     </td>
                     <td data-label="Status">
@@ -239,7 +239,7 @@ export function CloseLeadProgress({
             </table>
           </div>
         )}
-        <p className="ad-help">
+        <p className="ms-help">
           A changed number saves when you leave the box. It never removes a close a lead already
           has.
         </p>
@@ -283,7 +283,7 @@ function RequirementInput({
       onKeyDown={(e) => {
         if (e.key === "Enter") e.currentTarget.blur();
       }}
-      className="ad-pl-count-input"
+      className="ms-pl-count-input"
     />
   );
 }

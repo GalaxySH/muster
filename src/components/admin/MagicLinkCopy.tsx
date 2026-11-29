@@ -28,15 +28,15 @@ export function MagicLinkCopy({ url }: { url: string }) {
   }
 
   return (
-    <div className="ad-stack ad-stack--tight">
-      <div className="ad-dg-link">
+    <div className="ms-stack ms-stack--tight">
+      <div className="ms-dg-link">
         {/* Focusing the field selects the whole link. */}
         <input
           readOnly
           value={url}
           aria-label="Magic link"
           onFocus={(e) => e.currentTarget.select()}
-          className="ad-input--block ad-input--mono"
+          className="ms-input--block ms-input--mono"
         />
         <Button onClick={copy}>
           {copied ? (

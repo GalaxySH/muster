@@ -35,12 +35,12 @@ export function GenerateMagicLinkButton({ studentEmail }: { studentEmail: string
 
       {link && (
         <Modal label="Sign-in link" onClose={() => setLink(null)} maxWidth="480px">
-          <div className="ad-stack ad-dg-body">
+          <div className="ms-stack ms-dg-body">
             <p>Send this link to the student. It works once and expires in 1 day.</p>
             <MagicLinkCopy url={link.url} />
-            <div className="ad-field">
-              <span className="ad-label">To sign in, they enter this email:</span>
-              <code className="ad-code">{link.email}</code>
+            <div className="ms-field">
+              <span className="ms-label">To sign in, they enter this email:</span>
+              <code className="ms-code">{link.email}</code>
             </div>
           </div>
         </Modal>

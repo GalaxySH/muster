@@ -1,10 +1,10 @@
-/* The schedule page and its run controls. Same convention as admin.css: one `ad-` prefixed class per rule;
-   this file's own are `ad-sc-`. */
+/* The schedule page and its run controls. Same convention as admin.css: one `ms-` prefixed class per rule;
+   this file's own are `ms-sc-`. */
 
 /* ---- The run panel ------------------------------------------------------ */
 /* The run's actions in one row: the update block leads and takes the room, the
    quieter actions sit on its right and wrap under it when the row is full. */
-.ad-sc-runbar {
+.ms-sc-runbar {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -12,23 +12,23 @@
   gap: 0.625rem 1.5rem;
 }
 /* The update button with its run options beside it. */
-.ad-sc-gen {
+.ms-sc-gen {
   display: flex;
   flex: 1 1 26rem;
   flex-direction: column;
   gap: 0.5rem;
   min-width: 0;
 }
-.ad-sc-gen-row {
+.ms-sc-gen-row {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 0.5rem 1.25rem;
 }
-.ad-sc-gen-option {
+.ms-sc-gen-option {
   max-width: 26rem;
 }
-.ad-sc-checks {
+.ms-sc-checks {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -36,66 +36,66 @@
   margin-bottom: 0.375rem;
 }
 /* A control with the line it reports next to it (a confirm step, a result). */
-.ad-sc-inline {
+.ms-sc-inline {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.375rem 0.5rem;
   font-weight: 400;
 }
-.ad-sc-prose {
+.ms-sc-prose {
   max-width: 46rem;
 }
-.ad-sc-prose > :last-child {
+.ms-sc-prose > :last-child {
   margin-bottom: 0;
 }
-.ad-sc-summary {
+.ms-sc-summary {
   max-width: 60rem;
   margin: 0;
-  color: var(--ad-text-2);
+  color: var(--ms-text-2);
 }
 
 /* ---- Problems ----------------------------------------------------------- */
 /* One row per problem: a tint with a bar on its leading edge. The rows that
    list people open in place. */
-.ad-sc-problems {
+.ms-sc-problems {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
 }
-.ad-sc-problem {
+.ms-sc-problem {
   padding: 0.25rem 0.75rem 0.25rem 0.9375rem;
 }
-.ad-sc-problem > .ad-disclosure > summary {
+.ms-sc-problem > .ms-disclosure > summary {
   font-weight: 500;
 }
-.ad-sc-people {
+.ms-sc-people {
   margin: 0.25rem 0 0.375rem;
 }
-.ad-sc-people > li + li {
+.ms-sc-people > li + li {
   margin-top: 0.125rem;
 }
 
 /* ---- Coverage ----------------------------------------------------------- */
 /* The grid switch, what the cell colours mean, and the way to each position. */
-.ad-sc-gridbar {
+.ms-sc-gridbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.5rem 1rem;
 }
-.ad-sc-legend {
-  color: var(--ad-text-2);
+.ms-sc-legend {
+  color: var(--ms-text-2);
   font-size: 0.8125rem;
 }
-.ad-sc-jump {
+.ms-sc-jump {
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem 0.875rem;
   margin-left: auto;
   font-size: 0.8125rem;
 }
-.ad-sc-grids {
+.ms-sc-grids {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(30rem, 100%), 1fr));
   gap: 0.75rem;
@@ -103,39 +103,39 @@
 }
 
 /* ---- Tables ------------------------------------------------------------- */
-.ad-sc-shiftlink {
+.ms-sc-shiftlink {
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 /* ---- Schedule health ---------------------------------------------------- */
-.ad-sc-bars {
+.ms-sc-bars {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(17.5rem, 100%), 1fr));
   gap: 0.875rem;
 }
-.ad-sc-cohorts {
+.ms-sc-cohorts {
   margin-top: 0.5rem;
-  color: var(--ad-text-2);
+  color: var(--ms-text-2);
   font-size: 0.75rem;
 }
-.ad-sc-notes {
+.ms-sc-notes {
   display: flex;
   flex-direction: column;
   gap: 0.125rem;
 }
-.ad-sc-barcell {
+.ms-sc-barcell {
   width: 40%;
   min-width: 6rem;
 }
 
 /* ---- Generation settings ------------------------------------------------ */
-.ad-sc-num {
+.ms-sc-num {
   width: min(6rem, 100%);
 }
 
 /* ---- The sheet controls (also on the closes and Drive pages) ------------ */
-.ad-sc-sheet-msg {
+.ms-sc-sheet-msg {
   flex-basis: 100%;
   margin: 0;
 }

@@ -72,14 +72,14 @@ export function StudentPositionChanger({
 
   return (
     <Field label="Change position" htmlFor={selectId}>
-      <div className="ad-row">
+      <div className="ms-row">
         <select
           id={selectId}
           value={target}
           onChange={(e) => setTarget(e.target.value)}
           disabled={pending}
           aria-label="New position"
-          className="ad-st-grow"
+          className="ms-st-grow"
         >
           <option value="">Pick a position</option>
           {choices.map((o) => (
@@ -94,7 +94,7 @@ export function StudentPositionChanger({
       </div>
       {msg &&
         (msg.ok ? (
-          <p role="status" className="ad-help ad-success-text">
+          <p role="status" className="ms-help ms-success-text">
             {msg.text}
           </p>
         ) : (

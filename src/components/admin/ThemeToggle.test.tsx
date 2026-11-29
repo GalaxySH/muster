@@ -20,11 +20,11 @@ function deviceIsDark(dark: boolean) {
 /** The toggle inside a console root, as AdminPage renders it. */
 function renderInRoot(theme: "light" | "dark" | null) {
   const { container } = render(
-    <div className="ad" {...(theme ? { "data-theme": theme } : {})}>
+    <div className="ms" {...(theme ? { "data-theme": theme } : {})}>
       <ThemeToggle theme={theme} />
     </div>,
   );
-  return container.querySelector<HTMLElement>(".ad")!;
+  return container.querySelector<HTMLElement>(".ms")!;
 }
 
 const button = () => screen.getByRole("button", { name: "Dark mode" });

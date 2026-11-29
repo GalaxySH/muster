@@ -43,9 +43,9 @@ export default async function AdminPositionsPage() {
 
   return (
     <AdminPage title="Positions and shifts">
-      <div className="ad-stack">
+      <div className="ms-stack">
         <Disclosure title="About this page">
-          <p className="ad-su-prose">
+          <p className="ms-su-prose">
             These positions and their shift blocks are what students pick from on the availability
             form. The Open and Close tags mark the earliest and latest block of each day type and
             move as you edit times. Changes apply to new form loads right away.

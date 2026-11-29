@@ -59,7 +59,7 @@ export function EmailSettingsPanel({
       </SettingRow>
 
       {!resendConfigured && (
-        <p className="ad-help">
+        <p className="ms-help">
           No Resend API key is set on this server, so even with sending on, emails are only written
           to the server log (local testing).
         </p>

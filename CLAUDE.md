@@ -299,13 +299,16 @@ When adding rules, extend the domain layer test-first; wire DB/UI around it rath
 than embedding logic in routes or components.
 
 **Admin UI (1.67):** every admin page renders in `components/admin/AdminPage.tsx` (the
-`.ad` root, the section rail `AdminNav`, the top bar with `components/AdminTools.tsx`,
+`.ms` root, the section rail `AdminNav`, the top bar with `components/AdminTools.tsx`,
 the page's one `h1` from `title`) and exports `metadata` with its title; a new page
 also goes in the `NAV` list in `AdminNav.tsx`. Build from the primitives in
 `components/admin/ui.tsx` (`Panel`, `Notice`, `Button`, `Field`, `Disclosure`, ...)
 rather than inline styles. Styles live in `app/admin.css` plus one `app/admin-*.css`
-per area: a component rule is a single `ad-` prefixed class, a bare-element rule is
-`:where(.ad) :where(el)`, and colours come from the `--ad-*` tokens. A page's settings
+per area: a component rule is a single `ms-` prefixed class, a bare-element rule is
+`:where(.ms) :where(el)`, and colours come from the `--ms-*` tokens. **Never name a class or
+id `ad-...`, `ads`, `advert...` or `sponsor...`:** ad blockers hide such names on every site
+(the 1.67 console used `ad-` and was blank behind uBlock Origin); `no-ad-classes.test.ts`
+fails on them. A page's settings
 go in one `PageSettings` section above its content, view filters in the table's
 toolbar. Student pages have their own system (`components/student/`, `app/student*.css`,
 `sf-` classes); the two never style each other. Read "Admin design system" and

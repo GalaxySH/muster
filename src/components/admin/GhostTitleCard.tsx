@@ -29,7 +29,7 @@ export function GhostTitleSection({
   if (ghosts.length === 0 && results.length === 0) return null;
 
   return (
-    <section className="ad-stack ad-stack--tight">
+    <section className="ms-stack ms-stack--tight">
       {ghosts.length > 0 && <h2>Roster titles without a position</h2>}
       {results.map((text, i) => (
         <Notice key={i} tone="success" role="status">
@@ -94,7 +94,7 @@ function GhostTitleCard({
       {title === null ? (
         <p>These students have no roster title on file. Import the roster again to record one.</p>
       ) : (
-        <div className="ad-row">
+        <div className="ms-row">
           <Button
             disabled={pending}
             onClick={() => {
@@ -111,7 +111,7 @@ function GhostTitleCard({
           >
             Create position
           </Button>
-          <span className="ad-muted">or</span>
+          <span className="ms-muted">or</span>
           <select
             value={targetId}
             onChange={(e) => setTargetId(e.target.value)}

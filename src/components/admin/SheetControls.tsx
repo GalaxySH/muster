@@ -60,27 +60,27 @@ export function SheetControls({
   }
 
   return (
-    <div className="ad-row">
+    <div className="ms-row">
       {leading}
       {sheetUrl ? (
-        <a href={sheetUrl} target="_blank" rel="noreferrer" className="ad-btn">
+        <a href={sheetUrl} target="_blank" rel="noreferrer" className="ms-btn">
           Open Google Sheet <FontAwesomeIcon icon={faArrowUpRightFromSquare} aria-hidden />
           <VisuallyHidden> (opens in a new tab)</VisuallyHidden>
         </a>
       ) : (
-        <span className="ad-faint ad-small">No Drive sheet yet</span>
+        <span className="ms-faint ms-small">No Drive sheet yet</span>
       )}
-      <button type="button" className="ad-btn" onClick={runRebuild} disabled={pending}>
+      <button type="button" className="ms-btn" onClick={runRebuild} disabled={pending}>
         {pending ? "Rebuilding…" : "Rebuild Google Sheet"}{" "}
         <FontAwesomeIcon icon={faArrowsRotate} aria-hidden />
       </button>
-      <span className="ad-faint ad-small">
+      <span className="ms-faint ms-small">
         Last synced: {lastSyncedAtMs ? fmtTime(lastSyncedAtMs) : "never"}
       </span>
       {msg && (
         <p
           role={msg.ok ? "status" : "alert"}
-          className={`ad-sc-sheet-msg ${msg.ok ? "ad-success-text" : "ad-danger-text"}`}
+          className={`ms-sc-sheet-msg ${msg.ok ? "ms-success-text" : "ms-danger-text"}`}
         >
           {msg.ok ? "✓ " : "✗ "}
           {msg.text}

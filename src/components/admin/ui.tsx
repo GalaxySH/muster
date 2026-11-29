@@ -70,10 +70,10 @@ export function Panel({
 }) {
   if (line != null) {
     return (
-      <Tag id={id} className={cx("ad-panel ad-panel--line", id && "ad-anchor", className)}>
-        {title != null && <h2 className="ad-panel-title">{title}</h2>}
-        <span className="ad-panel-line-text">{line}</span>
-        {aside != null && <span className="ad-panel-line-end">{aside}</span>}
+      <Tag id={id} className={cx("ms-panel ms-panel--line", id && "ms-anchor", className)}>
+        {title != null && <h2 className="ms-panel-title">{title}</h2>}
+        <span className="ms-panel-line-text">{line}</span>
+        {aside != null && <span className="ms-panel-line-end">{aside}</span>}
         {children}
       </Tag>
     );
@@ -81,12 +81,12 @@ export function Panel({
   return (
     <Tag
       id={id}
-      className={cx("ad-panel", flush && "ad-panel--flush", id && "ad-anchor", className)}
+      className={cx("ms-panel", flush && "ms-panel--flush", id && "ms-anchor", className)}
     >
       {(title != null || aside != null) && (
-        <div className="ad-panel-head">
-          {title != null && <h2 className="ad-panel-title">{title}</h2>}
-          {aside != null && <div className="ad-panel-aside">{aside}</div>}
+        <div className="ms-panel-head">
+          {title != null && <h2 className="ms-panel-title">{title}</h2>}
+          {aside != null && <div className="ms-panel-aside">{aside}</div>}
         </div>
       )}
       {children}
@@ -121,10 +121,10 @@ export function Notice({
   children?: React.ReactNode;
 }) {
   return (
-    <div role={role} className={cx("ad-notice", tone !== "info" && `ad-notice--${tone}`)}>
-      <FontAwesomeIcon icon={NOTICE_ICON[tone]} aria-hidden className="ad-notice-icon" />
-      <div className="ad-notice-body">
-        {title != null && <div className="ad-notice-title">{title}</div>}
+    <div role={role} className={cx("ms-notice", tone !== "info" && `ms-notice--${tone}`)}>
+      <FontAwesomeIcon icon={NOTICE_ICON[tone]} aria-hidden className="ms-notice-icon" />
+      <div className="ms-notice-body">
+        {title != null && <div className="ms-notice-title">{title}</div>}
         {children}
       </div>
       {action}
@@ -143,7 +143,7 @@ export function Pill({
   children: React.ReactNode;
 }) {
   return (
-    <span title={title} className={cx("ad-pill", tone && `ad-pill--${tone}`)}>
+    <span title={title} className={cx("ms-pill", tone && `ms-pill--${tone}`)}>
       {children}
     </span>
   );
@@ -157,9 +157,9 @@ type ButtonLook = {
 
 const buttonClass = ({ variant = "secondary", size = "sm" }: ButtonLook, extra?: string) =>
   cx(
-    "ad-btn",
-    variant !== "secondary" && `ad-btn--${variant}`,
-    size === "md" && "ad-btn--md",
+    "ms-btn",
+    variant !== "secondary" && `ms-btn--${variant}`,
+    size === "md" && "ms-btn--md",
     extra,
   );
 
@@ -196,7 +196,7 @@ export function Button({
 /**
  * A link that looks like a button: navigation that deserves a button's weight.
  * `download` makes it a plain link to a file the server sends. A link that
- * leaves Muster is a plain `<a className="ad-btn">` at its one call site.
+ * leaves Muster is a plain `<a className="ms-btn">` at its one call site.
  */
 export function ButtonLink({
   variant,
@@ -261,13 +261,13 @@ export function Disclosure({
       id={id}
       open={open}
       onToggle={onToggle && ((e) => onToggle(e.currentTarget.open))}
-      className={cx("ad-disclosure", panel && "ad-disclosure--panel", id && "ad-anchor")}
+      className={cx("ms-disclosure", panel && "ms-disclosure--panel", id && "ms-anchor")}
     >
       <summary>
         <span>{title}</span>
-        {summary != null && <span className="ad-disclosure-summary">{summary}</span>}
+        {summary != null && <span className="ms-disclosure-summary">{summary}</span>}
       </summary>
-      <div className="ad-disclosure-body">{children}</div>
+      <div className="ms-disclosure-body">{children}</div>
     </details>
   );
 }
@@ -303,12 +303,12 @@ export function SettingRow({
   children: React.ReactNode;
 }) {
   return (
-    <div className="ad-setting">
-      <div className="ad-setting-text">
-        <div className="ad-setting-name">{name}</div>
-        {help != null && <div className="ad-help">{help}</div>}
+    <div className="ms-setting">
+      <div className="ms-setting-text">
+        <div className="ms-setting-name">{name}</div>
+        {help != null && <div className="ms-help">{help}</div>}
       </div>
-      <div className="ad-setting-control">{children}</div>
+      <div className="ms-setting-control">{children}</div>
     </div>
   );
 }
@@ -328,20 +328,20 @@ export function Field({
 }) {
   if (htmlFor) {
     return (
-      <div className="ad-field">
-        <label htmlFor={htmlFor} className="ad-label">
+      <div className="ms-field">
+        <label htmlFor={htmlFor} className="ms-label">
           {label}
         </label>
         {children}
-        {help != null && <p className="ad-help">{help}</p>}
+        {help != null && <p className="ms-help">{help}</p>}
       </div>
     );
   }
   return (
-    <label className="ad-field">
-      <span className="ad-label">{label}</span>
+    <label className="ms-field">
+      <span className="ms-label">{label}</span>
       {children}
-      {help != null && <span className="ad-help">{help}</span>}
+      {help != null && <span className="ms-help">{help}</span>}
     </label>
   );
 }
@@ -357,17 +357,17 @@ export function CheckRow({
   children: React.ReactNode;
 }) {
   return (
-    <label className="ad-check">
+    <label className="ms-check">
       {children}
       <span>{label}</span>
-      {help != null && <span className="ad-check-help">{help}</span>}
+      {help != null && <span className="ms-check-help">{help}</span>}
     </label>
   );
 }
 
 /** A row of figures. Each `Stat` with an `href` is the link to the list it counts. */
 export function StatStrip({ children }: { children: React.ReactNode }) {
-  return <div className="ad-stats">{children}</div>;
+  return <div className="ms-stats">{children}</div>;
 }
 
 export function Stat({
@@ -388,18 +388,18 @@ export function Stat({
 }) {
   const body = (
     <>
-      <div className="ad-stat-label">{label}</div>
-      <div className="ad-stat-value">
-        {value} {of != null && <span className="ad-stat-of">{of}</span>}
+      <div className="ms-stat-label">{label}</div>
+      <div className="ms-stat-value">
+        {value} {of != null && <span className="ms-stat-of">{of}</span>}
       </div>
       {sub != null && (
-        <div className={cx("ad-stat-sub", subTone && `ad-stat-sub--${subTone}`)}>{sub}</div>
+        <div className={cx("ms-stat-sub", subTone && `ms-stat-sub--${subTone}`)}>{sub}</div>
       )}
     </>
   );
-  if (!href) return <div className="ad-stat">{body}</div>;
+  if (!href) return <div className="ms-stat">{body}</div>;
   return (
-    <Link href={href} className="ad-stat">
+    <Link href={href} className="ms-stat">
       {body}
     </Link>
   );
@@ -420,17 +420,17 @@ export function Spark({
   if (max === 0) return null;
   return (
     <>
-      <div className="ad-spark" aria-hidden>
+      <div className="ms-spark" aria-hidden>
         {days.map((d, i) => (
           <div
             key={d.date}
             title={`${d.date}: ${d.count}`}
-            className={i === days.length - 1 ? "ad-spark-today" : undefined}
+            className={i === days.length - 1 ? "ms-spark-today" : undefined}
             style={{ height: `${Math.max(4, (d.count / max) * 100)}%` }}
           />
         ))}
       </div>
-      <p className="ad-help">
+      <p className="ms-help">
         {caption}, last {days.length} days
       </p>
     </>
@@ -452,7 +452,7 @@ export function Status({
         ? faTriangleExclamation
         : faCircleExclamation;
   return (
-    <span className={`ad-status ad-status--${tone}`}>
+    <span className={`ms-status ms-status--${tone}`}>
       <FontAwesomeIcon icon={icon} aria-hidden />
       <span>{children}</span>
     </span>
@@ -483,19 +483,19 @@ export function ActionMessage({
 
 /** What a list or table says when it has nothing to show. */
 export function EmptyState({ children }: { children: React.ReactNode }) {
-  return <p className="ad-empty">{children}</p>;
+  return <p className="ms-empty">{children}</p>;
 }
 
 /** Text for a screen reader only. */
 export function VisuallyHidden({ children }: { children: React.ReactNode }) {
-  return <span className="ad-visually-hidden">{children}</span>;
+  return <span className="ms-visually-hidden">{children}</span>;
 }
 
 /** A table cell with nothing in it: a quiet mark to see, "none" to hear. */
 export function EmptyMark() {
   return (
     <>
-      <span aria-hidden className="ad-faint">
+      <span aria-hidden className="ms-faint">
         -
       </span>
       <VisuallyHidden>none</VisuallyHidden>

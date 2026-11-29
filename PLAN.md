@@ -47,7 +47,7 @@
   complete (the nightly backup cron is installed). The batch schedule email is
   removed (0.99, roadmap 6.1); a per-student, button-only schedule email replaces it
   (1.34). Next: the "Still open" loose ends.
-- **Version:** 1.67
+- **Version:** 1.68
 - **Last updated:** 2026-11-25
 - **Owner:** Student Supervisor (scheduler) @ GDEC
 
@@ -1720,6 +1720,15 @@ live in `README.md` § "Before you start" as a pre-send checklist.
 ---
 
 ## Changelog
+- **1.68 (2026-11-29)** — **The admin console works with an ad blocker on.** The 1.67
+  console named its classes `ad-` (`ad-main`, `ad-body`, `ad-panel`...), and EasyList, the
+  list uBlock Origin and most other blockers use, hides about twenty of those names on
+  every site, so every admin page was blank for an admin with a blocker on (in Firefox the
+  console also showed React error 418). The prefix is now `ms-`: classes `ms-*`, the root
+  `.ms`, tokens `--ms-*`. A mechanical rename, no behaviour change. Checked against the
+  generic rules of EasyList, EasyPrivacy and uBlock filters (none match any class or id the
+  app uses); `app/no-ad-classes.test.ts` fails on an `ad`, `ads`, `advert` or `sponsor`
+  name from now on.
 - **1.67 (2026-11-25)** — **The admin console has a new look and one layout.**
   Presentation only: no loader, query, existing server action, form field name, auth
   check or stored data changed, and there is no migration. The one new write is an

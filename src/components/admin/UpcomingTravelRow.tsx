@@ -13,27 +13,27 @@ import { Pill, cx, formatDayLabel } from "./ui";
 
 export function UpcomingTravelRow({ entry }: { entry: UpcomingTravelEntry }) {
   return (
-    <tr className={cx(!entry.excused && "ad-tr--danger", entry.resolved && "ad-tr--success")}>
-      <td data-label="Student" className="ad-ls-break">
+    <tr className={cx(!entry.excused && "ms-tr--danger", entry.resolved && "ms-tr--success")}>
+      <td data-label="Student" className="ms-ls-break">
         <Link
           href={`/admin/students/${encodeURIComponent(entry.studentEmail)}`}
-          className="ad-ls-name"
+          className="ms-ls-name"
         >
           {entry.studentName}
         </Link>
-        <div className="ad-email">{entry.studentEmail}</div>
+        <div className="ms-email">{entry.studentEmail}</div>
       </td>
       <td data-label="Position">{entry.positionName}</td>
       <td data-label="Note">
         {entry.note && (
-          <div title={entry.note} className="ad-ls-note">
+          <div title={entry.note} className="ms-ls-note">
             {entry.note}
           </div>
         )}
       </td>
       <td data-label="Proof">
         {entry.proofFileId && (
-          <div className="ad-ls-proof">
+          <div className="ms-ls-proof">
             <EvidenceThumb
               fileId={entry.proofFileId}
               label={`Travel proof for ${entry.studentName}`}
@@ -43,9 +43,9 @@ export function UpcomingTravelRow({ entry }: { entry: UpcomingTravelEntry }) {
         )}
       </td>
       <td data-label="Dates">
-        <span className="ad-ls-marks">
+        <span className="ms-ls-marks">
           {!entry.excused && <Pill tone="danger">{entry.proofFileId ? "late" : "no proof"}</Pill>}
-          <span className="ad-nowrap ad-strong">{fmtRange(entry.startDate, entry.endDate)}</span>
+          <span className="ms-nowrap ms-strong">{fmtRange(entry.startDate, entry.endDate)}</span>
         </span>
       </td>
       <td data-label="Resolved">

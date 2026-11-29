@@ -61,8 +61,8 @@ export function RemoveEvidenceButton(props: RemoveTarget & { studentEmail: strin
         aria-label={copy.title}
         className={
           props.kind === "course"
-            ? "ad-linkbtn ad-linkbtn--danger"
-            : "ad-linkbtn ad-linkbtn--danger ad-small"
+            ? "ms-linkbtn ms-linkbtn--danger"
+            : "ms-linkbtn ms-linkbtn--danger ms-small"
         }
       >
         Remove
@@ -70,14 +70,14 @@ export function RemoveEvidenceButton(props: RemoveTarget & { studentEmail: strin
 
       {open && (
         <Modal label={copy.title} onClose={close} maxWidth="420px">
-          <div className="ad-stack ad-dg-body">
+          <div className="ms-stack ms-dg-body">
             <p>{copy.prompt} This deletes the file too.</p>
             {error && (
               <ActionMessage ok={false} as="p">
                 {error}
               </ActionMessage>
             )}
-            <div className="ad-actions">
+            <div className="ms-actions">
               <Button
                 variant="danger-fill"
                 onClick={remove}

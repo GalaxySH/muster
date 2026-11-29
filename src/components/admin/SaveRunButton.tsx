@@ -26,12 +26,12 @@ export function SaveRunButton() {
   };
 
   return (
-    <span className="ad-sc-inline">
+    <span className="ms-sc-inline">
       <Button onClick={submit} pending={pending} pendingLabel="Saving…">
         Save run
       </Button>
       {msg && (
-        <span role="status" className="ad-muted">
+        <span role="status" className="ms-muted">
           {msg}
         </span>
       )}

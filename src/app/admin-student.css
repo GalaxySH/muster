@@ -1,11 +1,11 @@
 /* A student's page (app/admin/students/[email]) and the components only it
-   renders. Same convention as admin.css: one `ad-` prefixed class per rule;
-   this file's own are `ad-st-`. */
+   renders. Same convention as admin.css: one `ms-` prefixed class per rule;
+   this file's own are `ms-st-`. */
 
 /* ---- Header ------------------------------------------------------------- */
 /* Who this is and the walk on the left, the actions on the right; they wrap
    onto two rows when the width runs out. */
-.ad-st-head-top {
+.ms-st-head-top {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -14,61 +14,61 @@
 }
 /* Anything short of a submitted response: a red bar on the leading edge,
    beside the pill that names the state. */
-.ad-st-head--unsubmitted {
-  box-shadow: inset 3px 0 0 var(--ad-danger);
+.ms-st-head--unsubmitted {
+  box-shadow: inset 3px 0 0 var(--ms-danger);
 }
-.ad-st-identity {
+.ms-st-identity {
   flex: 1 1 20rem;
   min-width: 0;
 }
-.ad-st-namerow {
+.ms-st-namerow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.375rem 0.75rem;
 }
-.ad-st-walk {
+.ms-st-walk {
   display: inline-flex;
   gap: 0.25rem;
 }
-.ad-st-sub {
+.ms-st-sub {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem 0.625rem;
   margin-top: 0.25rem;
-  color: var(--ad-text-2);
+  color: var(--ms-text-2);
   font-size: 0.8125rem;
 }
-.ad-st-email {
+.ms-st-email {
   cursor: pointer;
   overflow-wrap: anywhere;
 }
 /* Submitted and Last updated: each a label and its value on one line. */
-.ad-st-stamps {
+.ms-st-stamps {
   display: flex;
   flex-wrap: wrap;
   gap: 0 0.875rem;
   margin: 0;
   font-size: 0.75rem;
 }
-.ad-st-stamps > div {
+.ms-st-stamps > div {
   display: flex;
   align-items: baseline;
   gap: 0.3125rem;
 }
-.ad-st-stamps dt {
-  color: var(--ad-text-3);
+.ms-st-stamps dt {
+  color: var(--ms-text-3);
 }
-/* No specificity of its own, so `ad-faint` on a value still wins. */
-:where(.ad-st-stamps dd) {
+/* No specificity of its own, so `ms-faint` on a value still wins. */
+:where(.ms-st-stamps dd) {
   margin: 0;
-  color: var(--ad-ink);
+  color: var(--ms-ink);
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.ad-st-actions {
+.ms-st-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -76,98 +76,98 @@
   gap: 0.5rem;
 }
 /* The destructive action, ruled off from the routine ones before it. */
-.ad-st-danger-zone {
+.ms-st-danger-zone {
   display: inline-flex;
   margin-left: 0.25rem;
   padding-left: 0.75rem;
-  border-left: 1px solid var(--ad-border);
+  border-left: 1px solid var(--ms-border);
 }
 @media (max-width: 719.98px) {
-  .ad-st-actions {
+  .ms-st-actions {
     justify-content: flex-start;
   }
 }
 /* Position, bounds, requested hours and days: one ruled-off line of facts. */
-.ad-st-facts {
+.ms-st-facts {
   grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
   margin-top: 0.625rem;
   padding-top: 0.5rem;
-  border-top: 1px solid var(--ad-border-soft);
+  border-top: 1px solid var(--ms-border-soft);
 }
 
 /* ---- The name and the jump list (JumpMenu) ------------------------------ */
-.ad-st-jump {
+.ms-st-jump {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem 0.625rem;
   min-width: 0;
 }
-.ad-st-name {
+.ms-st-name {
   overflow-wrap: anywhere;
 }
-.ad-st-jump-details {
+.ms-st-jump-details {
   position: relative;
 }
-.ad-st-jump-toggle {
+.ms-st-jump-toggle {
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
   min-height: 1.5rem;
   padding: 0 0.5rem;
-  border: 1px solid var(--ad-border-strong);
+  border: 1px solid var(--ms-border-strong);
   border-radius: 999px;
-  color: var(--ad-text-2);
+  color: var(--ms-text-2);
   font-size: 0.75rem;
   font-weight: 500;
   list-style: none;
   white-space: nowrap;
 }
-.ad-st-jump-toggle::-webkit-details-marker {
+.ms-st-jump-toggle::-webkit-details-marker {
   display: none;
 }
-.ad-st-jump-toggle:hover {
-  background: var(--ad-sunken);
+.ms-st-jump-toggle:hover {
+  background: var(--ms-sunken);
 }
-.ad-st-jump-menu {
+.ms-st-jump-menu {
   width: max-content;
   max-width: min(22rem, calc(100vw - 2rem));
   max-height: 20rem;
   overflow-y: auto;
 }
-.ad-st-jump-menu > [aria-current] {
+.ms-st-jump-menu > [aria-current] {
   font-weight: 600;
 }
 
 /* ---- The requested hours, edited in place (RequestedHoursEditor) -------- */
 /* Reads as the figure; the dotted underline says it can be clicked. */
-.ad-st-figure {
+.ms-st-figure {
   display: inline-flex;
   min-width: 1.5rem;
   min-height: 1.5rem;
   padding: 0 0.125rem;
   border: 0;
-  border-radius: var(--ad-radius-sm);
+  border-radius: var(--ms-radius-sm);
   background: none;
   color: inherit;
   font: inherit;
-  text-decoration: underline dotted var(--ad-border-strong);
+  text-decoration: underline dotted var(--ms-border-strong);
   text-underline-offset: 4px;
   cursor: pointer;
 }
-.ad-st-figure:hover {
-  background: var(--ad-sunken);
+.ms-st-figure:hover {
+  background: var(--ms-sunken);
 }
-.ad-st-hours {
+.ms-st-hours {
   display: inline-flex;
   flex-direction: column;
   vertical-align: top;
 }
-.ad-st-hours-input {
+.ms-st-hours-input {
   width: 4.5em;
 }
 /* A select that takes the room its button leaves (the position and group pickers). */
-.ad-st-grow {
+.ms-st-grow {
   flex: 1 1 10rem;
   min-width: 0;
 }
@@ -176,8 +176,8 @@
 /* `--nN` says how many columns render (an empty one drops out). One column
    under 960px, in order. From 960px the first sits on the left and the others
    stack beside it; from 1200px all of them sit side by side. The column
-   widths are the admin's shares, set inline as --ad-st-mid and --ad-st-wide. */
-.ad-st-board {
+   widths are the admin's shares, set inline as --ms-st-mid and --ms-st-wide. */
+.ms-st-board {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
@@ -185,61 +185,61 @@
 }
 /* Each column is a size container, so a card can lay itself out for the
    width it is given rather than the window's. */
-.ad-st-col {
-  container: ad-st-col / inline-size;
+.ms-st-col {
+  container: ms-st-col / inline-size;
 }
 @media (min-width: 960px) {
-  .ad-st-board--n2,
-  .ad-st-board--n3 {
-    grid-template-columns: var(--ad-st-mid);
+  .ms-st-board--n2,
+  .ms-st-board--n3 {
+    grid-template-columns: var(--ms-st-mid);
   }
-  .ad-st-board--n2 {
+  .ms-st-board--n2 {
     grid-template-areas: "a b";
   }
-  .ad-st-board--n3 {
+  .ms-st-board--n3 {
     grid-template-rows: auto 1fr;
     grid-template-areas:
       "a b"
       "a c";
   }
-  .ad-st-col--1 {
+  .ms-st-col--1 {
     grid-area: a;
   }
-  .ad-st-col--2 {
+  .ms-st-col--2 {
     grid-area: b;
   }
-  .ad-st-col--3 {
+  .ms-st-col--3 {
     grid-area: c;
   }
 }
 @media (min-width: 1200px) {
-  .ad-st-board--n2,
-  .ad-st-board--n3 {
-    grid-template-columns: var(--ad-st-wide);
+  .ms-st-board--n2,
+  .ms-st-board--n3 {
+    grid-template-columns: var(--ms-st-wide);
     grid-template-rows: auto;
   }
-  .ad-st-board--n3 {
+  .ms-st-board--n3 {
     grid-template-areas: "a b c";
   }
   /* Arranging: all three columns, with a separator track between each pair
      that is exactly the usual gap, so nothing changes width. */
-  .ad-st-board--arranging {
-    grid-template-columns: var(--ad-st-wide);
+  .ms-st-board--arranging {
+    grid-template-columns: var(--ms-st-wide);
     grid-template-areas: "a s1 b s2 c";
     column-gap: 0;
     align-items: stretch;
   }
-  .ad-st-sep--1 {
+  .ms-st-sep--1 {
     grid-area: s1;
   }
-  .ad-st-sep--2 {
+  .ms-st-sep--2 {
     grid-area: s2;
   }
 }
 
 /* Above the columns: Arrange cards, or while arranging the hint, Reset and
    Done. Arranging is only offered where the columns sit side by side. */
-.ad-st-board-bar {
+.ms-st-board-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -249,47 +249,47 @@
   margin-bottom: -0.25rem;
 }
 @media (max-width: 1199.98px) {
-  .ad-st-board-bar {
+  .ms-st-board-bar {
     display: none;
   }
 }
-.ad-st-board-hint {
+.ms-st-board-hint {
   margin-right: auto;
-  color: var(--ad-text-2);
+  color: var(--ms-text-2);
   font-size: 0.8125rem;
 }
 
 /* A column while arranging: a drop target as tall as the row, even empty. */
-.ad-st-col--arranging {
+.ms-st-col--arranging {
   min-height: 8rem;
-  border-radius: var(--ad-radius-lg);
-  outline: 1px dashed var(--ad-border);
+  border-radius: var(--ms-radius-lg);
+  outline: 1px dashed var(--ms-border);
   outline-offset: 0.25rem;
 }
-.ad-st-col-empty {
+.ms-st-col-empty {
   display: flex;
   flex: 1;
   align-items: center;
   justify-content: center;
   margin: 0;
-  border: 1px dashed var(--ad-border-strong);
-  border-radius: var(--ad-radius-lg);
-  color: var(--ad-text-3);
+  border: 1px dashed var(--ms-border-strong);
+  border-radius: var(--ms-radius-lg);
+  color: var(--ms-text-3);
   font-size: 0.8125rem;
 }
 /* Where a dragged card would land: a line in the gap above a card, or under
    the last one. */
-.ad-st-col--drop-end::after {
+.ms-st-col--drop-end::after {
   content: "";
   height: 3px;
   border-radius: 2px;
-  background: var(--ad-info);
+  background: var(--ms-info);
 }
-.ad-st-card--arranging {
+.ms-st-card--arranging {
   position: relative;
   cursor: grab;
 }
-.ad-st-card--drop::before {
+.ms-st-card--drop::before {
   content: "";
   position: absolute;
   top: calc(-0.375rem - 1.5px);
@@ -297,28 +297,28 @@
   left: 0;
   height: 3px;
   border-radius: 2px;
-  background: var(--ad-info);
+  background: var(--ms-info);
 }
-.ad-st-card--dragging {
+.ms-st-card--dragging {
   opacity: 0.4;
 }
 /* The bar a card gets while arranging: grip, name, the four moves. */
-.ad-st-card-bar {
+.ms-st-card-bar {
   display: flex;
   align-items: center;
   gap: 0.125rem;
   margin-bottom: 0.25rem;
   padding: 0.125rem 0.25rem 0.125rem 0.5rem;
-  border: 1px solid var(--ad-border-strong);
-  border-radius: var(--ad-radius);
-  background: var(--ad-surface);
+  border: 1px solid var(--ms-border-strong);
+  border-radius: var(--ms-radius);
+  background: var(--ms-surface);
 }
-.ad-st-card-grip {
+.ms-st-card-grip {
   flex: none;
   margin-right: 0.25rem;
-  color: var(--ad-text-3);
+  color: var(--ms-text-3);
 }
-.ad-st-card-name {
+.ms-st-card-name {
   flex: 1;
   min-width: 0;
   overflow: hidden;
@@ -327,18 +327,18 @@
   white-space: nowrap;
 }
 /* The card's own content, quiet and out of reach while arranging. */
-.ad-st-card-body {
+.ms-st-card-body {
   opacity: 0.55;
   pointer-events: none;
   user-select: none;
 }
 /* The line between two columns: drag it, or focus it and use the arrow keys. */
-.ad-st-sep {
+.ms-st-sep {
   position: relative;
   cursor: col-resize;
   touch-action: none;
 }
-.ad-st-sep::before {
+.ms-st-sep::before {
   content: "";
   position: absolute;
   top: 0;
@@ -346,80 +346,80 @@
   left: calc(50% - 1px);
   width: 2px;
   border-radius: 1px;
-  background: var(--ad-border);
+  background: var(--ms-border);
 }
-.ad-st-sep:hover::before,
-.ad-st-sep:focus-visible::before {
-  background: var(--ad-ink);
+.ms-st-sep:hover::before,
+.ms-st-sep:focus-visible::before {
+  background: var(--ms-ink);
 }
 
 /* Narrow columns. A segmented control (the grid's mode switch) may wrap, and
    a travel entry puts its proof above the text. */
-@container ad-st-col (max-width: 20rem) {
-  .ad-st-col :where(.ad-seg) {
+@container ms-st-col (max-width: 20rem) {
+  .ms-st-col :where(.ms-seg) {
     flex-wrap: wrap;
   }
-  .ad-st-entry {
+  .ms-st-entry {
     flex-wrap: wrap;
   }
 }
 /* The quiet word after a panel's heading. */
-.ad-st-titlenote {
-  color: var(--ad-text-2);
+.ms-st-titlenote {
+  color: var(--ms-text-2);
   font-weight: 400;
 }
-.ad-st-last {
+.ms-st-last {
   margin-bottom: 0;
 }
 
 /* Flags: a stored flag is its pill, what it says, and the way to clear it. */
-.ad-st-flag {
+.ms-st-flag {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 0.25rem 0.5rem;
 }
-.ad-st-flag-detail {
+.ms-st-flag-detail {
   flex: 1 1 10rem;
   min-width: 0;
 }
 /* The mark on a check that neither passed nor failed. */
-.ad-st-neutral-mark {
+.ms-st-neutral-mark {
   display: inline-block;
   width: 0.875rem;
-  color: var(--ad-text-2);
+  color: var(--ms-text-2);
   text-align: center;
 }
 
 /* Extracurricular proofs, each with its Remove underneath. */
-.ad-st-proofs {
+.ms-st-proofs {
   display: flex;
   flex-wrap: wrap;
   gap: 0.625rem;
 }
-.ad-st-proof {
+.ms-st-proof {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.125rem;
 }
 
-/* A travel entry (an `ad-entry`): the proof thumbnail beside the text. */
-.ad-st-entry {
+/* A travel entry (an `ms-entry`): the proof thumbnail beside the text. */
+.ms-st-entry {
   display: flex;
   align-items: flex-start;
   gap: 0.625rem;
   padding: 0.375rem 0.5rem 0.375rem 0.75rem;
 }
-.ad-st-entry-thumb {
+.ms-st-entry-thumb {
   flex: none;
 }
-.ad-st-entry-body {
+.ms-st-entry-body {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.ad-st-entry-controls {
+.ms-st-entry-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -427,22 +427,22 @@
   margin-top: 0.25rem;
 }
 /* Stands in for a thumbnail on an entry with no proof, keeping the rows aligned. */
-.ad-st-noproof {
+.ms-st-noproof {
   display: flex;
   flex: none;
   align-items: center;
   justify-content: center;
   width: 3.5rem;
   height: 2.75rem;
-  border: 1px solid var(--ad-border);
-  border-radius: var(--ad-radius);
-  background: var(--ad-sunken);
-  color: var(--ad-text-3);
+  border: 1px solid var(--ms-border);
+  border-radius: var(--ms-radius);
+  background: var(--ms-sunken);
+  color: var(--ms-text-3);
   font-size: 0.6875rem;
   text-align: center;
 }
 
-.ad-st-closes {
+.ms-st-closes {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
@@ -450,19 +450,19 @@
 }
 
 /* Change requests: every entry whole, the panel as tall as they need. */
-.ad-st-reqs {
+.ms-st-reqs {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
-.ad-st-req {
+.ms-st-req {
   padding: 0.5rem 0.625rem;
-  border: 1px solid var(--ad-border);
-  border-radius: var(--ad-radius);
+  border: 1px solid var(--ms-border);
+  border-radius: var(--ms-radius);
 }
 /* Day and shift on the left, the status controls on the right. In a narrow
    column or at large text the controls drop under the title. */
-.ad-st-req-head {
+.ms-st-req-head {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
@@ -470,21 +470,21 @@
   gap: 0.25rem 0.5rem;
 }
 /* Free text, so a long unbroken shift string wraps instead of pushing the controls out. */
-.ad-st-req-title {
+.ms-st-req-title {
   min-width: 0;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-.ad-st-req-status {
+.ms-st-req-status {
   display: inline-flex;
   flex-wrap: wrap;
   max-width: 100%;
   align-items: center;
   gap: 0.5rem;
 }
-.ad-st-req-comment {
+.ms-st-req-comment {
   margin: 0.25rem 0 0;
 }
-.ad-st-req-files {
+.ms-st-req-files {
   margin-top: 0.375rem;
 }

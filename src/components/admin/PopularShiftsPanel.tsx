@@ -42,7 +42,7 @@ export function PopularShiftsPanel({ initialEnabled }: { initialEnabled: boolean
       name="Popular shifts"
       help="The availability form puts a red bar on the shifts the most students have already picked."
     >
-      <div className="ad-su-setting-control">
+      <div className="ms-su-setting-control">
         <CheckRow
           label="Show the red bar to students"
           help="Your own grids keep the marks either way, on the per-student page and the schedule."
