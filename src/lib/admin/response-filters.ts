@@ -9,6 +9,7 @@
  */
 import { matchesStarted, type StartedMode } from "@/lib/domain/calendar-day";
 import type { DbFlagType } from "@/lib/db/schema";
+import { joinQuery, parseResponseSort, serializeResponseSort } from "./response-sort";
 
 /** A flag filter: "any" = at least one flag, or a specific flag type. */
 export type FlagFilter = "any" | DbFlagType;
@@ -229,4 +230,83 @@ export function serializeResponseFilters(filters: ResponseFilters): string {
   }
   if (filters.review) params.set("review", filters.review);
   return params.toString();
+}
+
+/** Re-read a stored filter query, dropping anything the parser would not keep. */
+export function normalizeFilterQuery(query: string): string {
+  return serializeResponseFilters(
+    parseResponseFilters(Object.fromEntries(new URLSearchParams(query))),
+  );
+}
+
+/**
+ * Saved defaults as they apply to the working term, or null when nothing is
+ * left. They are kept per admin, but group and position ids belong to one term
+ * (a new semester gives positions new ids and starts with no groups), so an id
+ * the term doesn't have is dropped rather than filtering everyone out.
+ */
+export function usableDefaultFilters(
+  saved: string | null,
+  term: { groupIds: readonly string[]; positionIds: readonly string[] },
+): string | null {
+  if (!saved) return null;
+  const filters = parseResponseFilters(Object.fromEntries(new URLSearchParams(saved)));
+  const { groupId, positionId } = filters;
+  if (groupId && groupId !== UNGROUPED && !term.groupIds.includes(groupId)) {
+    delete filters.groupId;
+  }
+  if (positionId && positionId !== NO_POSITION && !term.positionIds.includes(positionId)) {
+    delete filters.positionId;
+  }
+  return serializeResponseFilters(filters) || null;
+}
+
+/**
+ * The query an admin's "no filters" choice carries while they have saved
+ * defaults. A bare /admin/responses means "my defaults", so choosing every
+ * option's "All" needs a way to say "nothing" that the defaults don't replace.
+ */
+export const NO_FILTERS_QUERY = "filters=none";
+
+/** Every query key the filters read, the old `all=1` alias and the sentinel included. */
+const FILTER_KEYS = [
+  "group",
+  "position",
+  "flag",
+  "roster",
+  "status",
+  "all",
+  "started",
+  "startedDate",
+  "review",
+  "filters",
+] as const;
+
+type FilterParams = Parameters<typeof parseResponseFilters>[0] & { filters?: string };
+
+/**
+ * The filter query the list's links carry: the active filters, or the
+ * "no filters" sentinel when the admin chose none, so the per-student page and
+ * its back link keep that choice rather than falling back to the defaults.
+ */
+export function listFilterQuery(params: FilterParams): string {
+  const query = serializeResponseFilters(parseResponseFilters(params));
+  return query || (params.filters?.trim() === "none" ? NO_FILTERS_QUERY : "");
+}
+
+/**
+ * Where a visit to the response list with no filters of its own goes: the
+ * admin's saved defaults, or null to show the page as asked. Any filter key in
+ * the URL (even a half-set start date, or the "no filters" sentinel) means the
+ * admin or a link chose the view, and that wins. The sort is not a filter, so a
+ * sort-only URL still gets the defaults, keeping its sort.
+ */
+export function defaultFiltersRedirect(
+  params: FilterParams & { sort?: string; dir?: string },
+  saved: string | null,
+): string | null {
+  if (!saved) return null;
+  const chosen = FILTER_KEYS.some((key) => params[key]?.trim());
+  if (chosen) return null;
+  return joinQuery(saved, serializeResponseSort(parseResponseSort(params)));
 }

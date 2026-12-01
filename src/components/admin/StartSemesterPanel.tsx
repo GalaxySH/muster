@@ -31,6 +31,7 @@ const COPIED = [
   "Title mappings and how the tracker is read",
   "Closes per Shift Lead. Every lead starts on that number",
   "W2W position map and schedule settings",
+  "Whether the change request form is on",
   "Test accounts",
 ];
 const NOT_AFFECTED = ["Email settings", "Google Drive connection", "W2W employee list"];

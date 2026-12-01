@@ -5,7 +5,14 @@ import { listResponses } from "@/lib/admin/data";
 import { listGroups } from "@/lib/groups/data";
 import { listPositions } from "@/lib/positions/data";
 import { workingTermId } from "@/lib/terms/working";
-import { parseResponseFilters, serializeResponseFilters } from "@/lib/admin/response-filters";
+import { getAdminPrefsCached } from "@/lib/admin/preferences";
+import {
+  defaultFiltersRedirect,
+  listFilterQuery,
+  parseResponseFilters,
+  serializeResponseFilters,
+  usableDefaultFilters,
+} from "@/lib/admin/response-filters";
 import { parseResponseSort } from "@/lib/admin/response-sort";
 import { ResponseList } from "@/components/admin/ResponseList";
 import { ResponseFilterBar } from "@/components/admin/ResponseFilterBar";
@@ -19,7 +26,9 @@ export const metadata: Metadata = { title: "Responses" };
  * view. Lists every submission, and the students who never started one once the
  * submission-state filter (`status`) asks for them; the per-student prev/next
  * walks this same order. The filters (roadmap 2.2) live in the URL so they
- * follow the admin into the per-student view.
+ * follow the admin into the per-student view. A visit with no filters in the
+ * URL is sent on to the admin's saved defaults, so the URL stays the one place
+ * the filters live.
  *
  * The CSV download and the Drive sheet controls live on /admin/drive, with the
  * rest of the Drive surfaces.
@@ -38,6 +47,8 @@ export default async function ResponsesPage({
     started?: string;
     startedDate?: string;
     review?: string;
+    /** "none": the admin chose no filters, so their defaults don't apply. */
+    filters?: string;
     /** Sort order carried from the response list (see admin/response-sort.ts). */
     sort?: string;
     dir?: string;
@@ -48,16 +59,25 @@ export default async function ResponsesPage({
   if (!session.isAdmin) redirect("/me");
 
   const sp = await searchParams;
-  const filters = parseResponseFilters(sp);
-  const sort = parseResponseSort(sp);
-  const filterQuery = serializeResponseFilters(filters);
-
-  const [rows, groups, positions] = await Promise.all([
-    listResponses(filters),
+  const [prefs, groups, positions] = await Promise.all([
+    getAdminPrefsCached(session.email),
     listGroups(),
     listPositions(await workingTermId(), { includeInactive: true }),
   ]);
-  const filtered = filterQuery !== "";
+  // Saved in one semester, the defaults may name a group or position this one lacks.
+  const saved = usableDefaultFilters(prefs.responseFilters, {
+    groupIds: groups.map((g) => g.id),
+    positionIds: positions.map((p) => p.position.id),
+  });
+  const defaults = defaultFiltersRedirect(sp, saved);
+  if (defaults !== null) redirect(`/admin/responses?${defaults}`);
+
+  const filters = parseResponseFilters(sp);
+  const sort = parseResponseSort(sp);
+  const current = serializeResponseFilters(filters);
+
+  const rows = await listResponses(filters);
+  const filtered = current !== "";
 
   const filterBar = (
     // Keyed because it crosses the server/client boundary as a prop: React
@@ -74,6 +94,8 @@ export default async function ResponsesPage({
       started={sp.started}
       startedDate={sp.startedDate}
       review={sp.review}
+      current={current}
+      saved={saved}
     />
   );
 
@@ -91,7 +113,7 @@ export default async function ResponsesPage({
           it is still there to change. */}
       <ResponseList
         rows={rows}
-        filterQuery={filterQuery}
+        filterQuery={listFilterQuery(sp)}
         initialSort={sort}
         filters={filterBar}
         emptyMessage={filtered ? "No one matches this filter." : "No submissions yet."}

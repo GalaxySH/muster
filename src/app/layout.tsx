@@ -16,6 +16,7 @@ import "./admin-schedule.css";
 import "./admin-plan.css";
 import "./admin-setup.css";
 import "./admin-settings.css";
+import "./admin-help.css";
 
 // We import the Font Awesome CSS above; stop the core from injecting it again at
 // runtime (which causes a flash of huge icons before CSS loads under SSR).

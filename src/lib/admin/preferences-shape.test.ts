@@ -19,7 +19,21 @@ describe("parseAdminPrefs", () => {
 
   it("keeps a good field when another is bad", () => {
     const prefs = parseAdminPrefs(JSON.stringify({ theme: "dark", studentLayout: { columns: 3 } }));
-    expect(prefs).toEqual({ theme: "dark", studentLayout: null, foldedCards: [] });
+    expect(prefs).toEqual({ ...EMPTY_PREFS, theme: "dark" });
+  });
+
+  it("keeps the response filter defaults normalized, and drops junk", () => {
+    const read = (responseFilters: unknown) =>
+      parseAdminPrefs(JSON.stringify({ responseFilters })).responseFilters;
+    expect(read("review=todo&group=g1")).toBe("group=g1&review=todo");
+    expect(read("flag=nope&group=g1&evil=1")).toBe("group=g1");
+    expect(read("all=1")).toBe("status=all");
+    // Nothing that is a filter means no defaults.
+    expect(read("flag=nope")).toBeNull();
+    expect(read("")).toBeNull();
+    expect(read(42)).toBeNull();
+    expect(read("group=" + "x".repeat(2000))).toBeNull();
+    expect(read(undefined)).toBeNull();
   });
 
   it("keeps only the known foldable cards", () => {

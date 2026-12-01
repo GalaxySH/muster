@@ -1,10 +1,11 @@
 /**
- * An admin's own console preferences: the colour theme and how the cards on a
- * student's page are arranged. Pure and client-safe, so the board can normalize
+ * An admin's own console preferences: the colour theme, how the cards on a
+ * student's page are arranged, and the response list's default filters. Pure and client-safe, so the board can normalize
  * a layout as it is dragged and the server can parse what it stored with the
  * same rules. Storage is in `preferences.ts`.
  */
 import { z } from "zod";
+import { normalizeFilterQuery } from "./response-filters";
 
 export type AdminTheme = "light" | "dark";
 
@@ -21,13 +22,25 @@ export type AdminPrefs = {
   studentLayout: StudentLayout | null;
   /** The foldable cards (FOLDABLE_CARDS) the admin closed; the rest are open. */
   foldedCards: FoldableCard[];
+  /** The response list's default filters as a normalized query; null is no filters. */
+  responseFilters: string | null;
 };
 
 /** The student page cards whose open or closed state is remembered. */
 export const FOLDABLE_CARDS = ["coverage", "details"] as const;
 export type FoldableCard = (typeof FOLDABLE_CARDS)[number];
 
-export const EMPTY_PREFS: AdminPrefs = { theme: null, studentLayout: null, foldedCards: [] };
+export const EMPTY_PREFS: AdminPrefs = {
+  theme: null,
+  studentLayout: null,
+  foldedCards: [],
+  responseFilters: null,
+};
+
+/** A filter query as stored: normalized, and null when it holds no filters. */
+export function toResponseFiltersPref(query: string): string | null {
+  return normalizeFilterQuery(query) || null;
+}
 
 /** A column never gets narrower or wider than this share of the row. */
 export const COLUMN_SHARE_MIN = 0.2;
@@ -49,6 +62,13 @@ const prefsSchema = z.object({
     .catch([])
     .default([])
     .transform((ids) => FOLDABLE_CARDS.filter((id) => ids.includes(id))),
+  responseFilters: z
+    .string()
+    .max(1000)
+    .nullable()
+    .catch(null)
+    .default(null)
+    .transform((q) => (q === null ? null : toResponseFiltersPref(q))),
 });
 
 /** What is stored, read leniently: anything unreadable falls back to the default. */
@@ -62,11 +82,12 @@ export function parseAdminPrefs(raw: string | null): AdminPrefs {
   }
   const parsed = prefsSchema.safeParse(json);
   if (!parsed.success) return EMPTY_PREFS;
-  const { theme, studentLayout, foldedCards } = parsed.data;
+  const { theme, studentLayout, foldedCards, responseFilters } = parsed.data;
   return {
     theme,
     studentLayout: studentLayout ? normalizeStudentLayout(studentLayout) : null,
     foldedCards,
+    responseFilters,
   };
 }
 

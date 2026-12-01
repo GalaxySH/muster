@@ -24,15 +24,37 @@ const positionOptions = vi.fn<(termId: string) => Promise<{ id: string; name: st
 vi.mock("@/lib/positions/data", () => ({
   positionOptions: (t: string) => positionOptions(t),
 }));
-const loadStudentCurrentAssignments = vi.fn();
+const loadCurrentRunRow = vi.fn();
 vi.mock("@/lib/schedule/data", () => ({
-  loadStudentCurrentAssignments: (e: string, t: string) => loadStudentCurrentAssignments(e, t),
+  loadCurrentRunRow: (t: string) => loadCurrentRunRow(t),
 }));
-const findStudentByEmail = vi.fn();
-vi.mock("@/lib/roster/lookup", () => ({
-  findStudentByEmail: (e: string, t: string) => findStudentByEmail(e, t),
-}));
-vi.mock("@/lib/db", () => ({ getDb: () => ({}) }));
+// The recipients loader runs for real over a stand-in database: the first
+// select is the people, the one with an inner join is the run's shifts.
+type Person = {
+  email: string;
+  displayName: string;
+  positionId: string | null;
+  sentAt?: Date | null;
+};
+type Cell = { email: string; day: string; cohort: string; start: number; end: number };
+let people: Person[] = [];
+let cells: Cell[] = [];
+function query() {
+  let rows: () => unknown[] = () => people;
+  const q = {
+    from: () => q,
+    leftJoin: () => q,
+    innerJoin: () => {
+      rows = () => cells;
+      return q;
+    },
+    where: () => q,
+    then: (ok: (v: unknown[]) => unknown, err: (e: unknown) => unknown) =>
+      Promise.resolve(rows()).then(ok, err),
+  };
+  return q;
+}
+vi.mock("@/lib/db", () => ({ getDb: () => ({ select: () => query() }) }));
 const getTerm = vi.fn(async (_db: unknown, id: string) => ({ id, name: "Test Term" }));
 vi.mock("@/lib/terms/term-id", () => ({
   getTerm: (db: unknown, id: string) => getTerm(db, id),
@@ -53,7 +75,8 @@ vi.mock("./update-submission", () => ({
 const { workingTermId } = await import("@/lib/terms/working");
 
 const {
-  sendScheduleEmail,
+  loadScheduleEmailDialog,
+  sendScheduleEmails,
   sendScheduleEmailTest,
   saveScheduleEmailConfig,
   resetScheduleEmailTemplate,
@@ -68,32 +91,38 @@ const input = {
   requestId: "3f1c2d9e-aaaa-bbbb-cccc-1234567890ab",
 };
 
+const STEFAN = { email: "sfhauge@wisc.edu", displayName: "Stefan Hauge", positionId: "ca" };
+const ALEX = { email: "alex@wisc.edu", displayName: "Alex Example", positionId: null };
+const TRAINEE = { email: "trainee@test.muster.invalid", displayName: "Trainee", positionId: "ca" };
+
 beforeEach(() => {
   vi.clearAllMocks();
   config = DEFAULT_SCHEDULE_EMAIL;
   emailEnabled = true;
   requireAdmin.mockResolvedValue({ ok: true, email: "sfhauge@wisc.edu" });
-  findStudentByEmail.mockResolvedValue({
-    email: "sfhauge@wisc.edu",
-    displayName: "Stefan Hauge",
-    positionId: "ca",
-  });
+  people = [STEFAN];
+  cells = [{ email: "sfhauge@wisc.edu", day: "tue", cohort: "weekday", start: 390, end: 600 }];
+  loadCurrentRunRow.mockResolvedValue({ id: "run-1" });
   sendEmail.mockImplementation(async (m: { cc: string[] }) => ({ outcome: "sent", cc: m.cc }));
-  loadStudentCurrentAssignments.mockResolvedValue({
-    runId: "run-1",
-    cells: [
-      { blockId: "b1", day: "tue", cohort: "weekday", source: "engine", start: 390, end: 600 },
-    ],
-  });
   updateSubmission.mockResolvedValue({ ok: true });
 });
 
-describe("sendScheduleEmail", () => {
-  it("sends with the cc, reply-to, sender and the dialog's send id, then stamps and marks scheduled", async () => {
-    const res = await sendScheduleEmail("SFHauge@wisc.edu", input, "test-term");
+const sendOne = (email = "sfhauge@wisc.edu", over: Partial<typeof input> = {}) =>
+  sendScheduleEmails([email], { ...input, ...over }, "test-term");
+
+describe("sendScheduleEmails, one student", () => {
+  it("sends with the cc, reply-to, sender and a send id from the dialog's, then stamps and marks scheduled", async () => {
+    const res = await sendOne("SFHauge@wisc.edu");
     expect(res).toEqual({
       ok: true,
-      message: "Sent to sfhauge@wisc.edu, with a copy to gdec_h-o@g-groups.wisc.edu.",
+      results: [
+        {
+          email: "sfhauge@wisc.edu",
+          name: "Stefan Hauge",
+          status: "sent",
+          message: "Sent to sfhauge@wisc.edu, with a copy to gdec_h-o@g-groups.wisc.edu.",
+        },
+      ],
     });
     const msg = sendEmail.mock.calls[0]![0];
     expect(msg).toMatchObject({
@@ -101,9 +130,10 @@ describe("sendScheduleEmail", () => {
       cc: ["gdec_h-o@g-groups.wisc.edu"],
       replyTo: "gdec_h-o@g-groups.wisc.edu",
       from: "GDEC Scheduling <no-reply@re.hauge.rocks>",
-      sendId: input.requestId,
+      sendId: `${input.requestId}:sfhauge@wisc.edu`,
     });
     expect(msg.text).toContain("Sunday, October 4");
+    expect(msg.text).toContain("as a Culinary Assistant");
     expect(msg.text).toContain("Tuesday: 6:30 AM to 10:00 AM");
     expect(msg.html).toContain(">Tuesday</td>");
     expect(updateSubmission).toHaveBeenCalledWith(
@@ -116,21 +146,19 @@ describe("sendScheduleEmail", () => {
   // The gate already checked the page's semester is the working one, so every
   // read and the stamp use that id and nothing looks the term up again.
   it("uses the page's semester for every read and the stamp, resolving nothing again", async () => {
-    await sendScheduleEmail("sfhauge@wisc.edu", input, "test-term");
+    await sendOne();
     expect(workingTermId).not.toHaveBeenCalled();
-    expect(findStudentByEmail).toHaveBeenCalledWith("sfhauge@wisc.edu", "test-term");
     expect(positionOptions).toHaveBeenCalledWith("test-term");
     expect(getTerm).toHaveBeenCalledWith(expect.anything(), "test-term");
-    expect(loadStudentCurrentAssignments).toHaveBeenCalledWith("sfhauge@wisc.edu", "test-term");
+    expect(loadCurrentRunRow).toHaveBeenCalledWith("test-term");
   });
 
   it("sends the dialog's edited subject and text with the saved font", async () => {
     config = { ...DEFAULT_SCHEDULE_EMAIL, font: "georgia" };
-    await sendScheduleEmail("sfhauge@wisc.edu", {
-      ...input,
+    await sendOne("sfhauge@wisc.edu", {
       subject: "Schedule for {{ first_name }}",
       body: "Hi {{ first_name }}, one shift is a <b>Dishwasher</b> shift.",
-    }, "test-term");
+    });
     const msg = sendEmail.mock.calls[0]![0];
     expect(msg.subject).toBe("Schedule for Stefan");
     expect(msg.text).toBe("Hi Stefan, one shift is a Dishwasher shift.");
@@ -139,14 +167,14 @@ describe("sendScheduleEmail", () => {
   });
 
   it("refuses an edited template that doesn't render, without sending", async () => {
-    const res = await sendScheduleEmail("sfhauge@wisc.edu", { ...input, body: "{{ nope }}" }, "test-term");
+    const res = await sendOne("sfhauge@wisc.edu", { body: "{{ nope }}" });
     expect(res.ok).toBe(false);
     expect(res.error).toMatch(/problem/);
     expect(sendEmail).not.toHaveBeenCalled();
   });
 
   it("leaves out the cc when unticked but keeps the reply-to", async () => {
-    await sendScheduleEmail("sfhauge@wisc.edu", { ...input, includeCc: false }, "test-term");
+    await sendOne("sfhauge@wisc.edu", { includeCc: false });
     expect(sendEmail.mock.calls[0]![0]).toMatchObject({
       cc: [],
       replyTo: "gdec_h-o@g-groups.wisc.edu",
@@ -155,14 +183,12 @@ describe("sendScheduleEmail", () => {
 
   it("doesn't claim a copy went out when the cc was dropped", async () => {
     sendEmail.mockResolvedValue({ outcome: "sent", cc: [] });
-    expect((await sendScheduleEmail("sfhauge@wisc.edu", input, "test-term")).message).toBe(
-      "Sent to sfhauge@wisc.edu.",
-    );
+    expect((await sendOne()).results?.[0]).toMatchObject({ message: "Sent to sfhauge@wisc.edu." });
   });
 
   it("only stamps the sent date when marking scheduled is off", async () => {
     config = { ...DEFAULT_SCHEDULE_EMAIL, marksScheduled: false };
-    await sendScheduleEmail("sfhauge@wisc.edu", input, "test-term");
+    await sendOne();
     expect(updateSubmission).toHaveBeenCalledWith(
       expect.objectContaining({ termId: "test-term" }),
       "sfhauge@wisc.edu",
@@ -170,64 +196,205 @@ describe("sendScheduleEmail", () => {
     );
   });
 
+  it("says so when the sent date couldn't be saved", async () => {
+    updateSubmission.mockResolvedValue({ ok: false, error: "Database is down." });
+    expect((await sendOne()).results?.[0]).toMatchObject({
+      status: "sent",
+      message: expect.stringMatching(/couldn't be saved: Database is down/),
+    });
+  });
+
   it("refuses when email sending is off, without sending or stamping", async () => {
     emailEnabled = false;
-    const res = await sendScheduleEmail("sfhauge@wisc.edu", input, "test-term");
+    const res = await sendOne();
     expect(res.ok).toBe(false);
+    expect(res.error).toMatch(/turned off/);
     expect(sendEmail).not.toHaveBeenCalled();
     expect(updateSubmission).not.toHaveBeenCalled();
   });
 
   it("doesn't stamp when sending is turned off between the check and the send", async () => {
     sendEmail.mockResolvedValue({ outcome: "suppressed", cc: [] });
-    const res = await sendScheduleEmail("sfhauge@wisc.edu", input, "test-term");
-    expect(res.ok).toBe(false);
-    expect(res.error).toMatch(/turned off/);
+    const res = await sendOne();
+    expect(res.results?.[0]).toMatchObject({
+      status: "failed",
+      reason: expect.stringMatching(/turned off/),
+    });
     expect(updateSubmission).not.toHaveBeenCalled();
   });
 
   it("doesn't stamp when the test guard blocks the message", async () => {
     sendEmail.mockResolvedValue({ outcome: "blocked", cc: [] });
-    const res = await sendScheduleEmail("sfhauge@wisc.edu", input, "test-term");
-    expect(res.ok).toBe(false);
-    expect(res.error).toMatch(/EMAIL_TEST_RECIPIENTS/);
+    const res = await sendOne();
+    expect(res.results?.[0]).toMatchObject({
+      status: "failed",
+      reason: expect.stringMatching(/EMAIL_TEST_RECIPIENTS/),
+    });
     expect(updateSubmission).not.toHaveBeenCalled();
   });
 
   it("doesn't stamp or mark scheduled when there's no email service and it was only logged", async () => {
     sendEmail.mockResolvedValue({ outcome: "logged", cc: [] });
-    const res = await sendScheduleEmail("sfhauge@wisc.edu", input, "test-term");
-    expect(res.ok).toBe(true);
-    expect(res.message).toMatch(/server log/);
-    expect(res.message).toMatch(/wasn't marked as sent/);
+    const res = await sendOne();
+    expect(res.results?.[0]).toMatchObject({ status: "logged" });
     expect(updateSubmission).not.toHaveBeenCalled();
   });
 
-  it("refuses a test account without sending or stamping", async () => {
-    const res = await sendScheduleEmail("trainee@test.muster.invalid", input, "test-term");
-    expect(res.ok).toBe(false);
-    expect(res.error).toMatch(/test accounts/i);
+  it("skips a test account without sending or stamping", async () => {
+    people = [TRAINEE];
+    const res = await sendOne("trainee@test.muster.invalid");
+    expect(res.results).toEqual([
+      {
+        email: "trainee@test.muster.invalid",
+        name: "Trainee",
+        status: "skipped",
+        reason: expect.stringMatching(/test accounts/i),
+      },
+    ]);
     expect(sendEmail).not.toHaveBeenCalled();
     expect(updateSubmission).not.toHaveBeenCalled();
+  });
+
+  it("skips an address that isn't a known student", async () => {
+    people = [];
+    const res = await sendOne("nobody@wisc.edu");
+    expect(res.results?.[0]).toMatchObject({ status: "skipped", reason: "Not a known student." });
+    expect(sendEmail).not.toHaveBeenCalled();
   });
 
   it("doesn't stamp when Resend refuses", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     sendEmail.mockRejectedValue(new Error("Resend send failed (422)"));
-    expect((await sendScheduleEmail("sfhauge@wisc.edu", input, "test-term")).ok).toBe(false);
+    expect((await sendOne()).results?.[0]?.status).toBe("failed");
     expect(updateSubmission).not.toHaveBeenCalled();
   });
 
   it("rejects bad input and non-admins before sending", async () => {
-    expect((await sendScheduleEmail("sfhauge@wisc.edu", { ...input, startDate: "" }, "test-term")).ok).toBe(
-      false,
-    );
+    expect((await sendOne("sfhauge@wisc.edu", { startDate: "" })).ok).toBe(false);
+    expect((await sendOne("sfhauge@wisc.edu", { requestId: "x" })).ok).toBe(false);
     requireAdmin.mockResolvedValue({ ok: false, error: "Admins only." });
-    expect(await sendScheduleEmail("sfhauge@wisc.edu", input, "test-term")).toEqual({
+    expect(await sendOne()).toEqual({ ok: false, error: "Admins only." });
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+});
+
+describe("sendScheduleEmails, a selection", () => {
+  const everyone = ["sfhauge@wisc.edu", "trainee@test.muster.invalid", "alex@wisc.edu"];
+
+  it("sends each student their own email, skips test accounts and reports each one", async () => {
+    people = [STEFAN, TRAINEE, ALEX];
+    const res = await sendScheduleEmails(everyone, input, "test-term");
+    expect(res.ok).toBe(true);
+    expect(res.results?.map((r) => [r.email, r.status])).toEqual([
+      ["trainee@test.muster.invalid", "skipped"],
+      ["sfhauge@wisc.edu", "sent"],
+      ["alex@wisc.edu", "sent"],
+    ]);
+    const [toStefan, toAlex] = sendEmail.mock.calls.map(([m]) => m);
+    expect(toStefan).toMatchObject({ to: "sfhauge@wisc.edu" });
+    expect(toStefan.text).toContain("Tuesday: 6:30 AM");
+    // Alex has no position and no shifts in the run.
+    expect(toAlex).toMatchObject({ to: "alex@wisc.edu" });
+    expect(toAlex.text).toContain("your position");
+    expect(toAlex.text).not.toContain("Your shifts");
+    // One send id per student, both made from the dialog's.
+    expect(toStefan.sendId).not.toBe(toAlex.sendId);
+    expect(updateSubmission).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps going after one student fails, and stamps only the real sends", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    people = [STEFAN, ALEX];
+    sendEmail.mockImplementation(async (m: { to: string; cc: string[] }) => {
+      if (m.to === "sfhauge@wisc.edu") throw new Error("Resend send failed (500)");
+      return { outcome: "sent", cc: m.cc };
+    });
+    const res = await sendScheduleEmails(["sfhauge@wisc.edu", "alex@wisc.edu"], input, "test-term");
+    expect(res.results?.map((r) => r.status)).toEqual(["failed", "sent"]);
+    expect(updateSubmission).toHaveBeenCalledTimes(1);
+    expect(updateSubmission.mock.calls[0]![1]).toBe("alex@wisc.edu");
+  });
+
+  it("stamps nobody when there's no email service", async () => {
+    people = [STEFAN, ALEX];
+    sendEmail.mockResolvedValue({ outcome: "logged", cc: [] });
+    const res = await sendScheduleEmails(["sfhauge@wisc.edu", "alex@wisc.edu"], input, "test-term");
+    expect(res.results?.map((r) => r.status)).toEqual(["logged", "logged"]);
+    expect(updateSubmission).not.toHaveBeenCalled();
+  });
+
+  it("sends each student once when the same address is picked twice", async () => {
+    await sendScheduleEmails(["sfhauge@wisc.edu", "SFHauge@wisc.edu"], input, "test-term");
+    expect(sendEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses more than one call should send", async () => {
+    const many = Array.from({ length: 26 }, (_, i) => `s${i}@wisc.edu`);
+    expect((await sendScheduleEmails(many, input, "test-term")).ok).toBe(false);
+    expect((await sendScheduleEmails([], input, "test-term")).ok).toBe(false);
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+});
+
+describe("loadScheduleEmailDialog", () => {
+  it("returns the settings and each picked student's name, position and shifts", async () => {
+    people = [STEFAN, TRAINEE];
+    const res = await loadScheduleEmailDialog(
+      ["sfhauge@wisc.edu", "trainee@test.muster.invalid"],
+      "test-term",
+    );
+    expect(res).toEqual({
+      ok: true,
+      data: {
+        termName: "Test Term",
+        template: {
+          subject: DEFAULT_SCHEDULE_EMAIL.subject,
+          body: DEFAULT_SCHEDULE_EMAIL.body,
+          font: DEFAULT_SCHEDULE_EMAIL.font,
+        },
+        cc: DEFAULT_SCHEDULE_EMAIL.cc,
+        from: "GDEC Scheduling <no-reply@re.hauge.rocks>",
+        marksScheduled: true,
+        emailEnabled: true,
+        recipients: [
+          {
+            studentEmail: "sfhauge@wisc.edu",
+            displayName: "Stefan Hauge",
+            positionName: "Culinary Assistant",
+            shifts: [{ day: "tue", start: 390, end: 600, cohort: "weekday" }],
+            sentAt: null,
+          },
+        ],
+        skipped: [
+          {
+            email: "trainee@test.muster.invalid",
+            name: "Trainee",
+            reason: expect.stringMatching(/test accounts/i),
+          },
+        ],
+      },
+    });
+  });
+
+  it("says when each student last got the email", async () => {
+    const sentAt = new Date("2026-11-20T15:00:00Z");
+    people = [{ ...STEFAN, sentAt }, ALEX];
+    const res = await loadScheduleEmailDialog(["sfhauge@wisc.edu", "alex@wisc.edu"], "test-term");
+    expect(res.ok && res.data.recipients.map((r) => r.sentAt)).toEqual([sentAt, null]);
+  });
+
+  it("gives everyone no shifts before the first run", async () => {
+    loadCurrentRunRow.mockResolvedValue(null);
+    const res = await loadScheduleEmailDialog(["sfhauge@wisc.edu"], "test-term");
+    expect(res.ok && res.data.recipients[0]!.shifts).toEqual([]);
+  });
+
+  it("refuses non-admins", async () => {
+    requireAdmin.mockResolvedValue({ ok: false, error: "Admins only." });
+    expect(await loadScheduleEmailDialog(["sfhauge@wisc.edu"], "test-term")).toEqual({
       ok: false,
       error: "Admins only.",
     });
-    expect(sendEmail).not.toHaveBeenCalled();
   });
 });
 

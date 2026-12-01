@@ -12,6 +12,7 @@ import { and, asc, eq, isNotNull, isNull, like, or } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { groups, students, positions, submissions, termMembers } from "@/lib/db/schema";
 import { normalizeEmail } from "@/lib/auth/policy";
+import { isTestAccountEmail } from "@/lib/test-accounts/email";
 import { getSetting, SETTING_DEFAULT_GROUP_AUTO_ASSIGN } from "@/lib/settings";
 import {
   windowState,
@@ -192,6 +193,8 @@ export interface PickerFilters {
   /** Restrict by roster hire date (`date` is `yyyy-mm-dd`). Students with no
    *  recorded hire date never match while this is set. */
   hiredOn?: { mode: StartedMode; date: string };
+  /** Leave out test accounts, which only ever belong in their own group. */
+  withoutTestAccounts?: boolean;
 }
 
 export interface PickerStudent {
@@ -245,9 +248,11 @@ export async function listStudentsForPicker(
   // The hire-date compare (before/after/on) is the same rule the response
   // dashboard filters by, so it runs in memory through the shared matcher
   // rather than as a second SQL date comparison.
-  const filtered = filters.hiredOn
-    ? rows.filter((r) => matchesStarted(r.hiredOn, filters.hiredOn!))
-    : rows;
+  const filtered = rows.filter(
+    (r) =>
+      !(filters.withoutTestAccounts && isTestAccountEmail(r.email)) &&
+      (!filters.hiredOn || matchesStarted(r.hiredOn, filters.hiredOn)),
+  );
 
   return filtered.map((r) => ({
     email: r.email,

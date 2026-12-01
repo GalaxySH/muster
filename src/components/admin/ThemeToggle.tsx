@@ -1,14 +1,15 @@
 "use client";
 
 /**
- * The console's dark mode switch, in AdminPage's top bar. It flips the theme
- * the admin is looking at (their saved one, or the device's when they have not
+ * The console's theme switch, in AdminPage's top bar. It flips the theme the
+ * admin is looking at (their saved one, or the device's when they have not
  * chosen), shows it at once by setting `data-theme` on the `.ms` root, then
- * saves it. If the save fails the page goes back to how it was.
+ * saves it. If the save fails the page goes back to how it was. Its name and
+ * icon say what a click does: the moon switches to dark, the sun to light.
  */
 import { useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faMoon, faSun } from "@awesome.me/kit-925f6dce39/icons/classic/regular";
+import { faMoon, faSunBright } from "@awesome.me/kit-925f6dce39/icons/classic/regular";
 import { saveAdminTheme } from "@/lib/admin/preferences-actions";
 import type { AdminTheme } from "@/lib/admin/preferences-shape";
 
@@ -33,6 +34,7 @@ export function ThemeToggle({ theme }: { theme: AdminTheme | null }) {
   }, []);
 
   const dark = chosen ? chosen === "dark" : deviceDark;
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
 
   async function flip() {
     const next: AdminTheme = dark ? "light" : "dark";
@@ -58,12 +60,11 @@ export function ThemeToggle({ theme }: { theme: AdminTheme | null }) {
         ref={ref}
         type="button"
         className="ms-btn ms-btn--quiet ms-btn--icon"
-        aria-label="Dark mode"
-        aria-pressed={dark}
-        title={failed ? "Could not save. Try again." : "Dark mode"}
+        aria-label={label}
+        title={failed ? "Could not save. Try again." : label}
         onClick={flip}
       >
-        <FontAwesomeIcon icon={dark ? faSun : faMoon} aria-hidden />
+        <FontAwesomeIcon icon={dark ? faSunBright : faMoon} aria-hidden />
       </button>
       <span role="status" className="ms-visually-hidden">
         {failed ? "Could not save the theme." : ""}

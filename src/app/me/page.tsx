@@ -13,7 +13,7 @@ import { ButtonLink, Card, Notice, Pill } from "@/components/student/ui";
 import { FormSubmitButton } from "@/components/student/FormControls";
 import { FormWindowBanner, NoGroupNotice, ReadOnlyNotice } from "@/components/FormWindowBanner";
 import { contactLabel } from "@/lib/env";
-import { getChangeRequestsEnabled } from "@/lib/settings";
+import { getChangeRequestsEnabled, getChangeRequestsOffCardShown } from "@/lib/settings";
 import { currentTermId } from "@/lib/terms/working";
 import { getTerm } from "@/lib/terms/term-id";
 import { getDb } from "@/lib/db";
@@ -38,9 +38,10 @@ export default async function MePage() {
   if (!session) redirect("/signin?callbackUrl=/me");
 
   const termId = await currentTermId();
-  const [flow, changeRequestsEnabled, term] = await Promise.all([
+  const [flow, changeRequestsEnabled, offCardShown, term] = await Promise.all([
     loadFlowState(session.email, termId),
-    getChangeRequestsEnabled(),
+    getChangeRequestsEnabled(termId),
+    getChangeRequestsOffCardShown(termId),
     getTerm(getDb(), termId),
   ]);
   // Admins are staff, so they have no roster row and no form to fill out. Give them the
@@ -221,7 +222,7 @@ export default async function MePage() {
         </>
       )}
 
-      {flow.onRoster && (
+      {flow.onRoster && (changeRequestsEnabled || offCardShown) && (
         <Card>
           <h2>Schedule changes</h2>
           <p>

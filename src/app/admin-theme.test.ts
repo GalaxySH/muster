@@ -82,6 +82,9 @@ const PAIRS: [string, string, number][] = [
   ["accent", "sunken", MARK],
   ["warn-mark", "surface", MARK],
   ["warn-mark", "warning-tint", MARK],
+  ["on-highlight", "highlight", TEXT],
+  // A picked row and the selection bar are info-tint; the row's quieter text sits on it.
+  ...["text-2", "text-3", "danger"].map((fg): [string, string, number] => [fg, "info-tint", TEXT]),
 ];
 
 describe("admin colour tokens", () => {

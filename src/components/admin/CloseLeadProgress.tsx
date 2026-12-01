@@ -7,8 +7,8 @@
  * (admin gate, that each person holds a closes position in the term, the
  * range), and the router refreshes afterwards so the page re-reads the truth.
  *
- * A disclosure, so the one-line summary stays visible when collapsed. It starts
- * open when anyone is short or over and closed when every lead is done.
+ * A disclosure that starts closed, so the one-line summary is what the page
+ * shows until the admin opens it.
  */
 import { useState, useTransition } from "react";
 import { useRenderedTermId } from "@/components/RenderedTerm";
@@ -66,8 +66,6 @@ export function CloseLeadProgress({
   const [, startTransition] = useTransition();
 
   const count = (status: CloseLeadStatus) => leads.filter((l) => l.status === status).length;
-  // Starts open when someone needs attention; after that the admin decides.
-  const [startOpen] = useState(() => count("short") + count("over") > 0);
   const shown = filter === "all" ? leads : leads.filter((l) => l.status === filter);
   // A lead filtered out of view is not acted on, even if still ticked.
   const chosen = shown.filter((l) => selected.has(l.email)).map((l) => l.email);
@@ -109,11 +107,7 @@ export function CloseLeadProgress({
   ];
 
   return (
-    <Disclosure
-      title="Shift Lead progress"
-      summary={summarize(leads, defaultRequirement)}
-      open={startOpen}
-    >
+    <Disclosure title="Shift Lead progress" summary={summarize(leads, defaultRequirement)}>
       <div className="ms-stack">
         <div className="ms-row">
           <div className="ms-seg" role="group" aria-label="Show leads">

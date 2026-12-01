@@ -9,7 +9,7 @@ import { ChangeStatusBadge } from "@/components/admin/ChangeStatusBadge";
 import { ShowResolvedToggle } from "@/components/admin/ShowResolvedToggle";
 import { ChangeRequestsEnabledToggle } from "@/components/admin/ChangeRequestsEnabledToggle";
 import { changeRequestDayLabel } from "@/lib/domain/change-requests";
-import { getChangeRequestsEnabled } from "@/lib/settings";
+import { getChangeRequestsEnabled, getChangeRequestsOffCardShown } from "@/lib/settings";
 import { workingTermId } from "@/lib/terms/working";
 import { AdminPage } from "@/components/admin/AdminPage";
 import { ButtonLink, EmptyState, PageSettings, Panel } from "@/components/admin/ui";
@@ -33,9 +33,11 @@ export default async function AdminChangeRequestsPage({
   if (!session.isAdmin) redirect("/me");
 
   const showResolved = (await searchParams).resolved === "1";
-  const [requests, formEnabled] = await Promise.all([
-    listChangeRequestQueue(await workingTermId(), showResolved),
-    getChangeRequestsEnabled(),
+  const termId = await workingTermId();
+  const [requests, formEnabled, offCardShown] = await Promise.all([
+    listChangeRequestQueue(termId, showResolved),
+    getChangeRequestsEnabled(termId),
+    getChangeRequestsOffCardShown(termId),
   ]);
 
   return (
@@ -51,7 +53,7 @@ export default async function AdminChangeRequestsPage({
     >
       <div className="ms-stack">
         <PageSettings summary={formEnabled ? "Request form on" : "Request form off"}>
-          <ChangeRequestsEnabledToggle enabled={formEnabled} />
+          <ChangeRequestsEnabledToggle enabled={formEnabled} offCardShown={offCardShown} />
         </PageSettings>
 
         <Panel flush as="div">

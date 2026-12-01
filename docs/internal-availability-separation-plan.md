@@ -157,7 +157,7 @@ existing joins/group-bys stay the same shape. Rotation reads coalesce separately
 
 (Alternative: a DB VIEW `effective_selections`. Rejected for now — adds view lifecycle
 to the drizzle-kit migrate flow, which already fails silently on SQL errors
-per docs/deploy.md §5. A CTE helper is testable and needs no migration.)
+per docs/deploy.md, Server prerequisites step 5. A CTE helper is testable and needs no migration.)
 
 ### Read-site conversion table
 
@@ -254,7 +254,7 @@ internal writers share it rather than duplicating. Net lines should not grow.
   the past cannot be recovered — that history is gone. Separation only preserves
   originals from here forward. Worth stating to the user.
 - Generate with `npm run db:generate`; review the SQL by hand before `db:migrate`
-  (drizzle-kit migrate exits 1 silently on SQL errors — docs/deploy.md §5).
+  (drizzle-kit migrate exits 1 silently on SQL errors — docs/deploy.md, Server prerequisites step 5).
 
 ## 10. Tests (test-first where the domain allows)
 

@@ -8,7 +8,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCaretDown, faCheck } from "@awesome.me/kit-925f6dce39/icons/classic/solid";
 import { setScheduled } from "@/lib/admin/actions";
 import { Button } from "@/components/admin/ui";
-import type { ScheduleEmailDialogProps } from "@/components/admin/SendScheduleEmailDialog";
+import type { ScheduleEmailDialogData } from "@/lib/admin/schedule-email-actions";
+import type { ScheduleEmailRecipient } from "@/lib/admin/schedule-email-data";
 
 // Liquid and the sanitizer ride along with the dialog, so load it only when opened.
 const SendScheduleEmailDialog = dynamic(
@@ -29,8 +30,10 @@ export function MarkScheduledButton({
   email,
 }: {
   scheduled: boolean;
-  email: ScheduleEmailDialogProps;
+  /** The dialog's settings and this one student. */
+  email: Omit<ScheduleEmailDialogData, "recipients" | "skipped"> & ScheduleEmailRecipient;
 }) {
+  const { studentEmail, displayName, positionName, shifts, sentAt, ...settings } = email;
   const termId = useRenderedTermId();
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -84,7 +87,7 @@ export function MarkScheduledButton({
 
   function toggle() {
     startTransition(async () => {
-      const res = await setScheduled(email.studentEmail, !scheduled, termId);
+      const res = await setScheduled(studentEmail, !scheduled, termId);
       if (res.ok) router.refresh();
       else alert(res.error ?? "Could not update.");
     });
@@ -134,7 +137,13 @@ export function MarkScheduledButton({
           </button>
         </div>
       )}
-      {dialogOpen && <SendScheduleEmailDialog {...email} onClose={() => setDialogOpen(false)} />}
+      {dialogOpen && (
+        <SendScheduleEmailDialog
+          {...settings}
+          recipients={[{ studentEmail, displayName, positionName, shifts, sentAt }]}
+          onClose={() => setDialogOpen(false)}
+        />
+      )}
     </div>
   );
 }

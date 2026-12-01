@@ -85,7 +85,12 @@ function stage(over: Partial<Record<string, Row[]>> = {}): Record<string, Row[]>
         fillOrder: 1,
       },
     ],
-    app_settings: [{ value: '{"coveragePoolPositionIds":["lead","market","gone"],"seed":7}' }],
+    app_settings: [
+      {
+        key: `schedule_params:${FALL}`,
+        value: '{"coveragePoolPositionIds":["lead","market","gone"],"seed":7}',
+      },
+    ],
     term_members: [
       member("on@wisc.edu"),
       member("merged@wisc.edu", { positionId: "market" }),
@@ -262,10 +267,31 @@ describe("startNewTerm", () => {
   });
 
   it("copies params it cannot read as they are", async () => {
-    const { db, inserted } = fakeDb(stage({ app_settings: [{ value: "not json" }] }));
+    const { db, inserted } = fakeDb(
+      stage({ app_settings: [{ key: `schedule_params:${FALL}`, value: "not json" }] }),
+    );
     await startNewTerm(db, input);
     expect(inserted.get("app_settings")).toEqual([
       { key: "schedule_params:spring-2027", value: "not json" },
+    ]);
+  });
+
+  it("carries the change-request switches over, falling back to the site-wide value", async () => {
+    const { db, inserted } = fakeDb(
+      stage({
+        app_settings: [
+          // The old term's own value beats the site-wide one.
+          { key: `change_requests_enabled:${FALL}`, value: "0" },
+          { key: "change_requests_enabled", value: "1" },
+          // Never set for the old term: the site-wide value is what it read.
+          { key: "change_requests_off_card", value: "0" },
+        ],
+      }),
+    );
+    await startNewTerm(db, input);
+    expect(inserted.get("app_settings")).toEqual([
+      { key: "change_requests_enabled:spring-2027", value: "0" },
+      { key: "change_requests_off_card:spring-2027", value: "0" },
     ]);
   });
 

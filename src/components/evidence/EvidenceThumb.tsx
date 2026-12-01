@@ -20,6 +20,11 @@ import { Modal } from "@/components/Modal";
  * image, switching to the browser's PDF viewer in an <iframe> if it won't load
  * as one. `opens="tab"` (the student pages, in their own look) opens the
  * original in a new tab.
+ *
+ * `preload` (the per-student page) fetches the original in the background once
+ * the preview is in, at low priority, so the lightbox opens at once. It asks for
+ * the same URL the lightbox shows, so the browser serves it from its cache, and
+ * a file that won't load as an image opens straight in the PDF viewer.
  */
 export function EvidenceThumb({
   fileId,
@@ -29,6 +34,7 @@ export function EvidenceThumb({
   size = 96,
   fill = false,
   fillHeight = 300,
+  preload = false,
 }: {
   fileId: string;
   label: string;
@@ -41,10 +47,15 @@ export function EvidenceThumb({
   fill?: boolean;
   /** Thumb height when `fill` is set. */
   fillHeight?: number;
+  /** Load the original after the preview, for the lightbox. */
+  preload?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  // The preview that loaded, so a replaced file waits for its own.
+  const [previewed, setPreviewed] = useState<string | null>(null);
   const url = `/api/evidence/${encodeURIComponent(fileId)}`;
   const previewSrc = `${url}?size=${fill ? "preview" : "thumb"}`;
+  const preloaded = usePreloaded(url, preload && opens === "lightbox" && previewed === previewSrc);
 
   if (opens === "tab") {
     return (
@@ -117,6 +128,7 @@ export function EvidenceThumb({
             key={previewSrc}
             srcs={[previewSrc]}
             alt={label}
+            onLoad={() => setPreviewed(previewSrc)}
             style={{ width: "100%", height: "100%", objectFit: fill ? "contain" : "cover" }}
             placeholder={
               // Below 64px the label would not fit the box; the button's
@@ -146,9 +158,52 @@ export function EvidenceThumb({
         )}
       </button>
 
-      {open && <Lightbox url={url} label={label} onClose={() => setOpen(false)} />}
+      {open && (
+        <Lightbox
+          url={url}
+          label={label}
+          asFile={preloaded === "file"}
+          onClose={() => setOpen(false)}
+        />
+      )}
     </>
   );
+}
+
+/**
+ * Starts loading `url` when `start` turns true, once the browser is idle and at
+ * low priority. Says "image" when it loaded as one, "file" when it didn't (a
+ * PDF), and null until then.
+ */
+function usePreloaded(url: string, start: boolean): "image" | "file" | null {
+  // Kept with its URL, so a replaced file never borrows the last one's answer.
+  const [done, setDone] = useState<{ url: string; kind: "image" | "file" } | null>(null);
+  useEffect(() => {
+    if (!start) return;
+    let img: HTMLImageElement | null = null;
+    const begin = () => {
+      img = new Image();
+      img.setAttribute("fetchpriority", "low");
+      img.decoding = "async";
+      img.onload = () => setDone({ url, kind: "image" });
+      img.onerror = () => setDone({ url, kind: "file" });
+      img.src = url;
+    };
+    // Safari has no requestIdleCallback.
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(begin, { timeout: 2000 });
+      return () => {
+        window.cancelIdleCallback(id);
+        if (img) img.onload = img.onerror = null;
+      };
+    }
+    const id = setTimeout(begin, 200);
+    return () => {
+      clearTimeout(id);
+      if (img) img.onload = img.onerror = null;
+    };
+  }, [url, start]);
+  return done?.url === url ? done.kind : null;
 }
 
 /**
@@ -160,11 +215,13 @@ function Preview({
   alt,
   style,
   placeholder,
+  onLoad,
 }: {
   srcs: string[];
   alt: string;
   style: React.CSSProperties;
   placeholder: React.ReactNode;
+  onLoad?: () => void;
 }) {
   const [failed, setFailed] = useState(0);
   // Moves on only from the source that failed, so a late error and the check
@@ -174,8 +231,12 @@ function Preview({
   useEffect(() => {
     // A server-rendered image can fail before hydration attaches onError. Only
     // the first source is server-rendered; later ones are set here, with onError on.
+    // One that already loaded likewise missed onLoad.
     const img = ref.current;
     if (img && img.complete && img.naturalWidth === 0) setFailed((n) => (n === 0 ? 1 : n));
+    else if (img && img.complete) onLoad?.();
+    // Mount only: it checks the server-rendered image.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   if (failed >= srcs.length) return placeholder;
   return (
@@ -190,6 +251,7 @@ function Preview({
       loading="lazy"
       decoding="async"
       onError={() => fail(failed)}
+      onLoad={onLoad}
       style={style}
     />
   );
@@ -197,10 +259,21 @@ function Preview({
 
 /**
  * The full file, mounted only while open. It tries the original as an image and
- * falls back to the PDF viewer, since the preview can't say which it is.
+ * falls back to the PDF viewer, since the preview can't say which it is. `asFile`
+ * skips the try when a preload already found it isn't an image.
  */
-function Lightbox({ url, label, onClose }: { url: string; label: string; onClose: () => void }) {
-  const [asImage, setAsImage] = useState(true);
+function Lightbox({
+  url,
+  label,
+  asFile,
+  onClose,
+}: {
+  url: string;
+  label: string;
+  asFile: boolean;
+  onClose: () => void;
+}) {
+  const [asImage, setAsImage] = useState(!asFile);
   return (
     <Modal label={label} onClose={onClose}>
       {asImage ? (

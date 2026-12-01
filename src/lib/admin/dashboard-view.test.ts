@@ -853,19 +853,100 @@ describe("who is worth a nudge", () => {
     expect(view.nudge.neverStartedEmails).toEqual(["reachable@w"]);
   });
 
-  it("counts drafts with no course schedule uploaded", () => {
+  it("counts drafts with no course schedule only while their window is open", () => {
     const view = buildDashboardView(
       healthy({
+        groups: [
+          {
+            id: "open",
+            name: "Open",
+            opensAt: ago(DAY_MS),
+            closesAt: new Date(NOW.getTime() + DAY_MS),
+          },
+          { id: "shut", name: "Shut", opensAt: ago(3 * DAY_MS), closesAt: ago(DAY_MS) },
+        ],
         students: [
-          student({ email: "1@w", status: "draft", hasCourseSchedule: false }),
-          student({ email: "2@w", status: "draft", hasCourseSchedule: true }),
-          // Submitted rows are already past the upload gate.
-          student({ email: "3@w", status: "submitted", hasCourseSchedule: false }),
+          student({
+            email: "reachable@w",
+            status: "draft",
+            hasCourseSchedule: false,
+            groupId: "open",
+          }),
+          student({
+            email: "lockedout@w",
+            status: "draft",
+            hasCourseSchedule: false,
+            groupId: "shut",
+          }),
         ],
       }),
       NOW,
     );
-    expect(view.nudge.missingCourseSchedule).toBe(1);
+    expect(view.nudge.missingCourseScheduleEmails).toEqual(["reachable@w"]);
+    expect(view.nudge.allEmails).toEqual(["reachable@w"]);
+  });
+
+  it("counts drafts with no course schedule uploaded", () => {
+    const view = buildDashboardView(
+      healthy({
+        groups: [
+          {
+            id: "g1",
+            name: "Open",
+            opensAt: ago(DAY_MS),
+            closesAt: new Date(NOW.getTime() + DAY_MS),
+          },
+        ],
+        students: [
+          student({ email: "1@w", status: "draft", hasCourseSchedule: false, groupId: "g1" }),
+          student({ email: "2@w", status: "draft", hasCourseSchedule: true, groupId: "g1" }),
+          // Submitted rows are already past the upload gate.
+          student({ email: "3@w", status: "submitted", hasCourseSchedule: false, groupId: "g1" }),
+        ],
+      }),
+      NOW,
+    );
+    expect(view.nudge.missingCourseScheduleEmails).toEqual(["1@w"]);
+  });
+
+  it("lists everyone to follow up once, across all three groups", () => {
+    const view = buildDashboardView(
+      healthy({
+        groups: [
+          {
+            id: "g1",
+            name: "Open",
+            opensAt: ago(DAY_MS),
+            closesAt: new Date(NOW.getTime() + DAY_MS),
+          },
+        ],
+        students: [
+          // Stalled and missing a course schedule: listed once.
+          student({
+            email: "stale@w",
+            status: "draft",
+            hasCourseSchedule: false,
+            updatedAt: ago((STALLED_DRAFT_DAYS + 1) * DAY_MS),
+          }),
+          student({ email: "never@w", status: null, updatedAt: null }),
+          student({
+            email: "noschedule@w",
+            status: "draft",
+            hasCourseSchedule: false,
+            updatedAt: ago(HOURS(2)),
+          }),
+          student({
+            email: "fine@w",
+            status: "draft",
+            hasCourseSchedule: true,
+            updatedAt: ago(HOURS(2)),
+          }),
+          student({ email: "done@w", status: "submitted" }),
+        ],
+      }),
+      NOW,
+    );
+    expect(view.nudge.allEmails).toEqual(["stale@w", "never@w", "noschedule@w"]);
   });
 });
 
