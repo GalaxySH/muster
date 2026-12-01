@@ -39,6 +39,12 @@
   margin-bottom: 0.5rem;
   font-weight: 600;
 }
+
+/* A highlight in the email keeps its inline yellow in dark too, so the text on
+   it stays dark rather than taking the page's light ink. */
+.ms-se-preview :where(span[style*="background-color"]) {
+  color: var(--ms-on-highlight);
+}
 .ms-se-vars td:first-child {
   white-space: nowrap;
 }

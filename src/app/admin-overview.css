@@ -81,6 +81,15 @@
   margin-top: 0.5rem;
 }
 
+/* The panels looked at less often, along the bottom: three across at 1280px,
+   two on a narrower screen, one on a phone. */
+.ms-ov-panels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 0.75rem;
+  align-items: start;
+}
+
 .ms-ov-cov > * {
   display: block;
 }

@@ -17,6 +17,7 @@ import { ActionMessage, Button, Panel } from "@/components/admin/ui";
 interface Option {
   id: string;
   name: string;
+  isTest?: boolean;
 }
 
 /**
@@ -24,6 +25,10 @@ interface Option {
  * group / hire date / name) with multi-select, plus a paste-a-list-of-emails path
  * that reports matched vs. unknown addresses. The hire-date filter (3 compare
  * options + a date) mirrors the response dashboard's start-date filter.
+ *
+ * Test accounts are left out of the list and their group out of the targets:
+ * they stay in that group and nobody else goes in it (`canJoinGroup`, which
+ * the actions enforce).
  */
 export function StudentAssigner({ groups, positions }: { groups: Option[]; positions: Option[] }) {
   const termId = useRenderedTermId();
@@ -43,14 +48,15 @@ export function StudentAssigner({ groups, positions }: { groups: Option[]; posit
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
 
-  const [target, setTarget] = useState(groups[0]?.id ?? "");
+  const targets = groups.filter((g) => !g.isTest);
+  const [target, setTarget] = useState(targets[0]?.id ?? "");
   const [paste, setPaste] = useState("");
-  const [pasteTarget, setPasteTarget] = useState(groups[0]?.id ?? "");
+  const [pasteTarget, setPasteTarget] = useState(targets[0]?.id ?? "");
 
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
   const load = useCallback(() => {
-    const filters: PickerFilters = {};
+    const filters: PickerFilters = { withoutTestAccounts: true };
     if (posSel) filters.positionId = posSel as PickerFilters["positionId"];
     if (rosterSel) filters.onRoster = rosterSel === "yes";
     if (groupSel) filters.groupId = groupSel as PickerFilters["groupId"];
@@ -277,7 +283,7 @@ export function StudentAssigner({ groups, positions }: { groups: Option[]; posit
           onChange={(e) => setTarget(e.target.value)}
           aria-label="Group to assign the selected students to"
         >
-          {groups.map((g) => (
+          {targets.map((g) => (
             <option key={g.id} value={g.id}>
               {g.name}
             </option>
@@ -311,7 +317,7 @@ export function StudentAssigner({ groups, positions }: { groups: Option[]; posit
             onChange={(e) => setPasteTarget(e.target.value)}
             aria-label="Group to assign the pasted emails to"
           >
-            {groups.map((g) => (
+            {targets.map((g) => (
               <option key={g.id} value={g.id}>
                 {g.name}
               </option>

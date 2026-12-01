@@ -10,6 +10,7 @@ import {
   faBars,
   faCalendar,
   faChartColumn,
+  faCircleQuestion,
   faFileExport,
   faFileImport,
   faGauge,
@@ -29,6 +30,7 @@ import {
   faXmark,
 } from "@awesome.me/kit-925f6dce39/icons/sharp-duotone/solid";
 import { faGoogleDrive } from "@awesome.me/kit-925f6dce39/icons/classic/brands";
+import { TermSwitcher } from "@/components/TermSwitcher";
 import { ARRANGE_BUTTON_ID, setArranging, useArrangeState } from "./arrange-store";
 
 type Icon = React.ComponentProps<typeof FontAwesomeIcon>["icon"];
@@ -79,6 +81,9 @@ const NAV: { title: string; items: { href: string; label: string; icon: Icon }[]
   },
 ];
 
+/** The help page. Its link is in the rail's foot, not in NAV. */
+const HELP_HREF = "/admin/help";
+
 /** A count beside a rail link. Only the overview has the numbers to pass. */
 export type NavCount = { count: number; tone?: "warning" | "danger"; label?: string };
 
@@ -89,6 +94,7 @@ export type NavCount = { count: number; tone?: "warning" | "danger"; label?: str
  */
 function currentHref(pathname: string): string {
   if (pathname.startsWith("/admin/students/")) return "/admin/responses";
+  if (pathname === HELP_HREF) return HELP_HREF;
   let best = "";
   for (const group of NAV) {
     for (const { href } of group.items) {
@@ -110,14 +116,20 @@ function currentHref(pathname: string): string {
  * page that needs it the width. `icons` is how a page starts; the button at the
  * foot of the rail switches, for as long as the page is open. The labels stay
  * in the markup, so each link keeps its name. The drawer is never folded.
+ *
+ * `term` is the semester picker. The top bar holds it on a wide screen; under
+ * 960px it moves here, to the top of the drawer (admin.css hides the other).
  */
 export function AdminNav({
   counts = {},
   icons: startIcons = false,
+  term,
 }: {
   counts?: Record<string, NavCount>;
   /** Start as the icon strip. */
   icons?: boolean;
+  /** The semesters and the one being worked in, for the drawer's picker. */
+  term?: React.ComponentProps<typeof TermSwitcher>;
 }) {
   const [open, setOpen] = useState(false);
   const [icons, setIcons] = useState(startIcons);
@@ -208,6 +220,12 @@ export function AdminNav({
           <span className="ms-brand-name">Muster</span>
           <span className="ms-brand-role">Admin</span>
         </Link>
+        {term && (
+          <div className="ms-rail-term">
+            <div className="ms-minititle ms-rail-title">Semester</div>
+            <TermSwitcher {...term} />
+          </div>
+        )}
         {NAV.map((group) => (
           <div key={group.title}>
             <div className="ms-minititle ms-rail-title">{group.title}</div>
@@ -255,6 +273,16 @@ export function AdminNav({
               <span className="ms-rail-label">Arrange cards</span>
             </button>
           )}
+          <Link
+            href={HELP_HREF}
+            className="ms-rail-link"
+            {...tipFor("Help")}
+            aria-current={current === HELP_HREF ? "page" : undefined}
+            onClick={() => setOpen(false)}
+          >
+            <FontAwesomeIcon icon={faCircleQuestion} aria-hidden className="ms-rail-icon" />
+            <span className="ms-rail-label">Help</span>
+          </Link>
           <Link
             href="/me"
             className="ms-rail-link"

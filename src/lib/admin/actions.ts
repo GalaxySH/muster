@@ -34,9 +34,11 @@ import {
   SETTING_CHANGE_DIGEST_ENABLED,
   SETTING_CHANGE_DIGEST_RECIPIENTS,
   SETTING_CHANGE_REQUESTS_ENABLED,
+  SETTING_CHANGE_REQUESTS_OFF_CARD,
   SETTING_HIGH_DEMAND_MARKS,
 } from "@/lib/settings";
 import { parseEmailList } from "@/lib/groups/parse-emails";
+import { termSettingKey } from "@/lib/domain/terms";
 import { isEmailShaped } from "@/lib/auth/policy";
 import { normalizeTitleList } from "@/lib/roster/position-mapping";
 import {
@@ -368,18 +370,34 @@ export async function setHighDemandMarksEnabled(enabled: boolean): Promise<Admin
 }
 
 /**
- * Toggle whether the student-facing change-request form is offered
+ * Toggle whether the term's student-facing change-request form is offered
  * (/admin/change-requests). Off hides the /me card and swaps the /intro copy
  * to point at email instead; the form route and the admin queue stay reachable
  * either way, so nothing already submitted is affected.
  */
-export async function setChangeRequestsEnabled(enabled: boolean): Promise<AdminActionResult> {
-  const gate = await requireAdmin();
+export async function setChangeRequestsEnabled(
+  enabled: boolean,
+  termId: string,
+): Promise<AdminActionResult> {
+  const gate = await requireAdminIn(termId);
   if (!gate.ok) return { ok: false, error: gate.error };
-  await setSetting(SETTING_CHANGE_REQUESTS_ENABLED, enabled ? "1" : "0");
+  await setSetting(termSettingKey(SETTING_CHANGE_REQUESTS_ENABLED, termId), enabled ? "1" : "0");
   revalidatePath("/admin/change-requests");
   revalidatePath("/me");
   revalidatePath("/intro");
+  return { ok: true };
+}
+
+/** While the term's form is off, whether /me keeps its Schedule changes card (/admin/change-requests). */
+export async function setChangeRequestsOffCardShown(
+  shown: boolean,
+  termId: string,
+): Promise<AdminActionResult> {
+  const gate = await requireAdminIn(termId);
+  if (!gate.ok) return { ok: false, error: gate.error };
+  await setSetting(termSettingKey(SETTING_CHANGE_REQUESTS_OFF_CARD, termId), shown ? "1" : "0");
+  revalidatePath("/admin/change-requests");
+  revalidatePath("/me");
   return { ok: true };
 }
 

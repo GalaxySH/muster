@@ -68,8 +68,16 @@ export const SETTING_DRIVE_LAST_OK_AT = "drive_last_ok_at";
 export const SETTING_DRIVE_LAST_ERROR_AT = "drive_last_error_at";
 /** JSON SchedulingParams for the schedule engine, admin-set on /admin/schedule. Absent ⇒ defaults. */
 export const SETTING_SCHEDULE_PARAMS = "schedule_params";
-/** "1"/"0": whether the student-facing change-request form is offered (roadmap 3.1). Absent ⇒ on. */
+/**
+ * "1"/"0", per term (`termSettingKey`): whether the student-facing change-request
+ * form is offered (roadmap 3.1). Absent ⇒ the site-wide value stored before 1.70, then on.
+ */
 export const SETTING_CHANGE_REQUESTS_ENABLED = "change_requests_enabled";
+/**
+ * "1"/"0", per term: whether /me keeps its "send us an email" card while the form
+ * is off. Absent ⇒ the site-wide value, then shown.
+ */
+export const SETTING_CHANGE_REQUESTS_OFF_CARD = "change_requests_off_card";
 /** "1"/"0": whether students see the high-demand marks on their grid (roadmap 2.5). Absent ⇒ shown. */
 export const SETTING_HIGH_DEMAND_MARKS = "high_demand_marks";
 /** JSON ScheduleEmailConfig for the "schedule is posted" email. Absent ⇒ the default template. */
@@ -167,13 +175,31 @@ export async function getSchedulingParams(termId: string): Promise<SchedulingPar
 }
 
 /**
- * Whether the student-facing change-request form is offered (admin-set on
- * /admin/change-requests). On by default; off hides the /me card and swaps the
- * /intro copy to point at email instead. The `/change-requests` route itself
- * and the admin queue stay reachable either way.
+ * A per-term on/off switch, on unless stored "0". A term with no value of its own
+ * reads the site-wide one these switches had before they were per term (1.70).
  */
-export async function getChangeRequestsEnabled(): Promise<boolean> {
-  return (await getSetting(SETTING_CHANGE_REQUESTS_ENABLED)) !== "0";
+async function termSwitch(base: string, termId: string): Promise<boolean> {
+  const own = await getSetting(termSettingKey(base, termId));
+  return (own ?? (await getSetting(base))) !== "0";
+}
+
+/**
+ * Whether the term's student-facing change-request form is offered (admin-set on
+ * /admin/change-requests). On by default; off swaps the /me card and the /intro
+ * copy to point at email instead. The `/change-requests` route itself and the
+ * admin queue stay reachable either way.
+ */
+export async function getChangeRequestsEnabled(termId: string): Promise<boolean> {
+  return termSwitch(SETTING_CHANGE_REQUESTS_ENABLED, termId);
+}
+
+/**
+ * While the term's form is off, whether /me still shows its Schedule changes card
+ * (which then says to email instead). On by default; an open form always gets
+ * its card.
+ */
+export async function getChangeRequestsOffCardShown(termId: string): Promise<boolean> {
+  return termSwitch(SETTING_CHANGE_REQUESTS_OFF_CARD, termId);
 }
 
 /**

@@ -46,9 +46,10 @@
   all ship on `/admin/schedule`; see `docs/schedule-generation-plan.md`. Ops is
   complete (the nightly backup cron is installed). The batch schedule email is
   removed (0.99, roadmap 6.1); a per-student, button-only schedule email replaces it
-  (1.34). Next: the "Still open" loose ends.
-- **Version:** 1.69
-- **Last updated:** 2026-11-30
+  (1.34), and since 1.70 the same previewed email can go to a selection on the
+  response list, one email per student. Next: the "Still open" loose ends.
+- **Version:** 1.70
+- **Last updated:** 2026-12-01
 - **Owner:** Student Supervisor (scheduler) @ GDEC
 
 ---
@@ -1720,6 +1721,78 @@ live in `README.md` § "Before you start" as a pre-send checklist.
 ---
 
 ## Changelog
+- **1.70 (2026-12-01)** — **Console batch: select and email, default filters, help.**
+  - *Responses, select mode.* A Select toggle in the list's toolbar adds a checkbox
+    to each row (and "select all shown" in the header); a row click then picks
+    instead of opening. A bar above the table shows the count and the batch actions,
+    which are entries in `RESPONSE_BATCH_ACTIONS` (`response-batch-actions.tsx`,
+    rendered by the generic `SelectionBar`), so a new action is one entry. The one
+    action is **Send schedule email**: the same `SendScheduleEmailDialog` as the
+    per-student menu, now taking a list of recipients, with a picker to preview any
+    recipient's own email and the same Edit tab. Every send goes through one action,
+    `sendScheduleEmails` (the per-student path is a list of one): the gate,
+    validation and config load happen once, recipients come from
+    `loadScheduleEmailRecipients` in four queries whatever the count, each student
+    gets their own rendered email with send id `requestId:email` (a retry never
+    sends twice), and only a real send stamps `schedule_email_sent_at` and the
+    scheduled mark. Test accounts and unknown addresses are skipped without
+    stopping the batch. The dialog sends 10 per request (the server caps at 25) to
+    stay under the proxy timeout, and sends are spaced 550 ms apart for Resend's
+    rate limit; it ends with a summary of who was sent, logged or missed. While it
+    sends it cannot be dismissed; Stop ends it after the current part, and a part
+    whose call fails is reported as "may not have gone out" rather than lost.
+    Students who already got the email are left out unless the admin ticks them back
+    in, and the cc box starts unticked for a batch. This is
+    not the batch announcement 6.1 removed: each student still gets their own
+    previewed, confirmed email.
+  - *Responses, default filters.* "Save as default" stores the current filters in
+    the admin's own preferences (`responseFilters`, normalized through the filter
+    parser; no migration). A visit with no filters in the URL redirects to the saved
+    ones (sort params alone do not count as filters), any filter in the URL wins
+    (so the overview's links still land where they point), and "Reset filters"
+    returns to the default. Choosing no filters while a default is saved is
+    `filters=none`, which row links carry through the per-student walk. A saved
+    group or position the working term does not have is dropped before the
+    redirect (`usableDefaultFilters`), so a new semester opens on a working list.
+  - *Overview.* The submitted and draft counts under Response progress open the
+    list filtered to submitted or drafts; not started still opens Missing
+    responses. "Copy all" under Students to follow up copies every student listed
+    there (stalled drafts, never started, drafts with no course schedule), each
+    once; it copied only the never-started before. All three counts, and so the
+    copied list, keep to students whose group's window is open (the course
+    schedule count used to include closed windows). The More disclosure is gone:
+    Least staffed shifts, Recent submissions and System status always show, in a
+    grid at the bottom.
+  - *Help.* `/admin/help` walks an admin through a routine session, the daily loop
+    and the once-a-semester setup, one short section per task, each linked to its
+    page. It opens from a question-mark icon at the foot of the rail, not the NAV
+    list.
+  - *Mobile.* Under 960px the semester picker moves from the top bar into the menu
+    drawer (`AdminNav` takes the terms from `AdminPage`; CSS shows one picker at
+    each width).
+  - *Change requests.* While the request form is off, a second settings row on
+    `/admin/change-requests` ("Email note on student home") can hide the Schedule
+    changes card on `/me` that tells students to email instead
+    (`change_requests_off_card` in `app_settings`, shown by default, so nothing
+    changes until an admin unticks it). `/intro` keeps its email line. Both this and
+    the form switch itself (`change_requests_enabled`) are now per term: the admin
+    sets the working term's, students read the current term's, a new semester copies
+    both, and a term with no value of its own reads the site-wide value stored
+    before, so the current term keeps its setting with no data change.
+  - *Weekend closes.* The Shift Lead progress card always starts collapsed (it used
+    to open itself when a lead was short or over, 1.54).
+  - *Student page.* Proof images (course schedule, extracurriculars, travel, change
+    requests) preload their full-size original at low priority once the thumbnail
+    has loaded and the browser is idle, from the same URL the lightbox opens, so the
+    lightbox shows it at once (`EvidenceThumb`'s `preload`).
+  - *Groups.* Test accounts are locked to the test-accounts group, and only test
+    accounts can be in it (`canJoinGroup` in `groups/membership.ts`). The assign
+    students card does not list them, the group actions and the default-group sweep
+    skip them silently, and a test account's page has no group control. Nothing on
+    the page mentions it.
+  - *Dark mode.* Highlighted text in the schedule email previews (an email's
+    `<mark>` becomes a light yellow span) inherited the dark theme's light ink and
+    vanished; text on it now uses `--ms-on-highlight`.
 - **1.69 (2026-11-30)** — **A message per group on `/me`.** Each row of the groups
   table on `/admin/groups` has an "add message" link ("edit message" once one is
   set) that opens a dialog with the text, the color and a preview, the same three

@@ -16,8 +16,10 @@ import {
 } from "@/lib/admin/response-sort";
 import { hoursLabel } from "@/lib/domain/config-validation";
 import { DeleteResponseButton } from "./DeleteResponseButton";
+import { RESPONSE_BATCH_ACTIONS } from "./response-batch-actions";
+import { SelectionBar } from "./SelectionBar";
 import { StudentScheduleModalLink } from "./StudentSchedulePopup";
-import { EmptyMark, EmptyState, Panel, Pill, VisuallyHidden } from "./ui";
+import { Button, EmptyMark, EmptyState, Panel, Pill, VisuallyHidden } from "./ui";
 
 /** Flag types that keep their own red pill even in the compact count view. */
 const ALERT_FLAGS = ["position_change", "revalidation_failed", "orphaned_selection"] as const;
@@ -34,6 +36,11 @@ const STATUS_TONE = { submitted: "success", draft: undefined, missing: "danger" 
  * The page's URL filters ride in as `filters` rather than being rendered
  * alongside: filtering and searching are one job, so they share the one toolbar
  * above the table.
+ *
+ * Select mode (the toolbar's Select button) puts a checkbox on each row and a
+ * bar above the table with the batch actions (./response-batch-actions.tsx).
+ * A click on a row then picks it instead of opening it. Picks survive a search,
+ * so the count can include rows the search is hiding.
  *
  * Rows stack into labeled blocks under 720px. The flags cell names every flag
  * as its own pill, except between 720px and 1100px where there is no room: there
@@ -62,6 +69,8 @@ export function ResponseList({
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortKey>(initialSort.key);
   const [dir, setDir] = useState<1 | -1>(initialSort.dir);
+  // Null when not selecting; otherwise the picked emails.
+  const [picked, setPicked] = useState<ReadonlySet<string> | null>(null);
   // Row links carry the order as well as the filters, so the per-student view
   // walks and jumps through the list as it is on screen, not in name order.
   const linkQuery = joinQuery(filterQuery, serializeResponseSort({ key: sort, dir }));
@@ -81,6 +90,28 @@ export function ResponseList({
     const sorted = [...base].sort((a, b) => dir * compareResponses(a, b, sort));
     return sorted;
   }, [rows, query, sort, dir]);
+
+  const selecting = picked !== null;
+  const pickedRows = selecting ? rows.filter((r) => picked.has(r.email)) : [];
+  const visiblePicked = selecting ? filtered.filter((r) => picked.has(r.email)).length : 0;
+  const allVisiblePicked = filtered.length > 0 && visiblePicked === filtered.length;
+
+  const togglePick = (email: string) =>
+    setPicked((p) => {
+      const next = new Set(p);
+      if (next.has(email)) next.delete(email);
+      else next.add(email);
+      return next;
+    });
+  const toggleAllVisible = () =>
+    setPicked((p) => {
+      const next = new Set(p);
+      for (const r of filtered) {
+        if (allVisiblePicked) next.delete(r.email);
+        else next.add(r.email);
+      }
+      return next;
+    });
 
   const scheduledCount = rows.filter((r) => r.scheduled).length;
   const flaggedCount = rows.filter((r) => r.flagCount > 0).length;
@@ -125,8 +156,25 @@ export function ResponseList({
           <span role="status" className="ms-ls-count">
             {filtered.length} of {rows.length} · {scheduledCount} scheduled · {flaggedCount} flagged
           </span>
+          {rows.length > 0 && (
+            <Button
+              aria-pressed={selecting}
+              onClick={() => setPicked(selecting ? null : new Set())}
+            >
+              Select
+            </Button>
+          )}
         </div>
       </div>
+
+      {selecting && (
+        <SelectionBar
+          rows={pickedRows}
+          actions={RESPONSE_BATCH_ACTIONS}
+          onClear={() => setPicked(new Set())}
+          onDone={() => setPicked(null)}
+        />
+      )}
 
       {rows.length === 0 ? (
         <EmptyState>{emptyMessage}</EmptyState>
@@ -134,6 +182,19 @@ export function ResponseList({
         <table className="ms-table ms-table--stack ms-table--zebra ms-table--hover ms-table--middle">
           <thead>
             <tr>
+              {selecting && (
+                <th scope="col" className="ms-ls-pick">
+                  <input
+                    type="checkbox"
+                    aria-label="Select all shown"
+                    checked={allVisiblePicked}
+                    ref={(el) => {
+                      if (el) el.indeterminate = visiblePicked > 0 && !allVisiblePicked;
+                    }}
+                    onChange={toggleAllVisible}
+                  />
+                </th>
+              )}
               {sortTh("name", "Name")}
               {sortTh("position", "Position")}
               {sortTh("group", "Group")}
@@ -154,11 +215,27 @@ export function ResponseList({
             {filtered.map((r) => (
               <tr
                 key={r.email}
-                className="ms-ls-rowlink"
+                className={
+                  selecting && picked.has(r.email) ? "ms-ls-rowlink ms-ls-picked" : "ms-ls-rowlink"
+                }
                 onClick={() =>
-                  router.push(`/admin/students/${encodeURIComponent(r.email)}${suffix}`)
+                  selecting
+                    ? togglePick(r.email)
+                    : router.push(`/admin/students/${encodeURIComponent(r.email)}${suffix}`)
                 }
               >
+                {selecting && (
+                  <td className="ms-ls-pick">
+                    <input
+                      type="checkbox"
+                      aria-label={`Select ${r.displayName}`}
+                      checked={picked.has(r.email)}
+                      onChange={() => togglePick(r.email)}
+                      // The row's own click would toggle it straight back.
+                      onClick={(e) => e.stopPropagation()}
+                    />
+                  </td>
+                )}
                 <td data-label="Name">
                   <div className="ms-ls-who">
                     <span className="ms-ls-name ms-ls-name--clip" title={r.displayName}>
@@ -254,7 +331,7 @@ export function ResponseList({
             ))}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={9} className="ms-center ms-faint">
+                <td colSpan={selecting ? 10 : 9} className="ms-center ms-faint">
                   Nothing matches your search.
                 </td>
               </tr>

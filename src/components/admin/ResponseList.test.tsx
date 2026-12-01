@@ -1,11 +1,18 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), refresh: vi.fn() }) }));
+const push = vi.fn();
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push, refresh: vi.fn() }) }));
 // The row's two controls reach server actions, which drag in `server-only`.
 vi.mock("@/lib/admin/actions", () => ({ deleteResponse: vi.fn() }));
 vi.mock("@/lib/admin/student-schedule-actions", () => ({ fetchStudentSchedule: vi.fn() }));
+const loadScheduleEmailDialog = vi.fn();
+vi.mock("@/lib/admin/schedule-email-actions", () => ({
+  loadScheduleEmailDialog: (emails: string[], termId: string) =>
+    loadScheduleEmailDialog(emails, termId),
+}));
 
 import { ResponseList } from "./ResponseList";
 import { DEFAULT_SORT } from "@/lib/admin/response-sort";
@@ -120,5 +127,79 @@ describe("ResponseList", () => {
     );
     expect(screen.getByText("filter controls")).toBeInTheDocument();
     expect(screen.getByText("No one matches this filter.")).toBeInTheDocument();
+  });
+
+  describe("select mode", () => {
+    const three = [
+      row({ email: "amy@wisc.edu", displayName: "Amy Ames" }),
+      row({ email: "boyd@wisc.edu", displayName: "Boyd Barr" }),
+      row({ email: "cal@wisc.edu", displayName: "Cal Cole", positionName: "Barista" }),
+    ];
+
+    it("shows no checkboxes or selection bar until Select is pressed", async () => {
+      render(<ResponseList rows={three} initialSort={DEFAULT_SORT} />);
+      expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+      expect(screen.queryByRole("group", { name: "Selected rows" })).not.toBeInTheDocument();
+
+      await userEvent.click(screen.getByRole("button", { name: "Select" }));
+      expect(screen.getByRole("button", { name: "Select" })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      const bar = screen.getByRole("group", { name: "Selected rows" });
+      expect(bar).toHaveTextContent("0 selected");
+      // Nothing picked yet, so the action waits.
+      expect(within(bar).getByRole("button", { name: "Send schedule email…" })).toBeDisabled();
+      expect(screen.getAllByRole("checkbox")).toHaveLength(4);
+    });
+
+    it("picks a row on click instead of opening it", async () => {
+      push.mockClear();
+      render(<ResponseList rows={three} initialSort={DEFAULT_SORT} />);
+      await userEvent.click(screen.getByRole("button", { name: "Select" }));
+      await userEvent.click(screen.getByText("Amy Ames"));
+      expect(push).not.toHaveBeenCalled();
+      expect(screen.getByRole("checkbox", { name: "Select Amy Ames" })).toBeChecked();
+      await userEvent.click(screen.getByRole("checkbox", { name: "Select Boyd Barr" }));
+      expect(screen.getByRole("checkbox", { name: "Select Boyd Barr" })).toBeChecked();
+      expect(screen.getByRole("group", { name: "Selected rows" })).toHaveTextContent("2 selected");
+    });
+
+    it("selects and clears every row the search shows", async () => {
+      render(<ResponseList rows={three} initialSort={DEFAULT_SORT} />);
+      await userEvent.click(screen.getByRole("button", { name: "Select" }));
+      await userEvent.type(screen.getByRole("searchbox"), "barista");
+      const all = screen.getByRole("checkbox", { name: "Select all shown" });
+      await userEvent.click(all);
+      // Only the row the search shows.
+      expect(screen.getByRole("group", { name: "Selected rows" })).toHaveTextContent("1 selected");
+      await userEvent.clear(screen.getByRole("searchbox"));
+      await userEvent.click(screen.getByRole("checkbox", { name: "Select all shown" }));
+      expect(screen.getByRole("group", { name: "Selected rows" })).toHaveTextContent("3 selected");
+      await userEvent.click(screen.getByRole("checkbox", { name: "Select all shown" }));
+      expect(screen.getByRole("group", { name: "Selected rows" })).toHaveTextContent("0 selected");
+    });
+
+    it("clears the picks, and Done leaves select mode", async () => {
+      render(<ResponseList rows={three} initialSort={DEFAULT_SORT} />);
+      await userEvent.click(screen.getByRole("button", { name: "Select" }));
+      await userEvent.click(screen.getByText("Amy Ames"));
+      await userEvent.click(screen.getByRole("button", { name: "Clear" }));
+      expect(screen.getByRole("group", { name: "Selected rows" })).toHaveTextContent("0 selected");
+      await userEvent.click(screen.getByRole("button", { name: "Done" }));
+      expect(screen.queryByRole("group", { name: "Selected rows" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    });
+
+    it("loads the schedule email for exactly the picked students", async () => {
+      loadScheduleEmailDialog.mockResolvedValue({ ok: false, error: "Admins only." });
+      render(<ResponseList rows={three} initialSort={DEFAULT_SORT} />);
+      await userEvent.click(screen.getByRole("button", { name: "Select" }));
+      await userEvent.click(screen.getByText("Amy Ames"));
+      await userEvent.click(screen.getByText("Cal Cole"));
+      await userEvent.click(screen.getByRole("button", { name: "Send schedule email…" }));
+      expect(loadScheduleEmailDialog).toHaveBeenCalledWith(["amy@wisc.edu", "cal@wisc.edu"], "");
+      expect(await screen.findByRole("alert")).toHaveTextContent("Admins only.");
+    });
   });
 });

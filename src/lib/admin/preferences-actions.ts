@@ -7,7 +7,12 @@
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/require-admin";
 import { getAdminPrefs, saveAdminPrefs } from "./preferences";
-import { FOLDABLE_CARDS, normalizeStudentLayout, studentLayoutSchema } from "./preferences-shape";
+import {
+  FOLDABLE_CARDS,
+  normalizeStudentLayout,
+  studentLayoutSchema,
+  toResponseFiltersPref,
+} from "./preferences-shape";
 
 export type PrefsResult = { ok: true } | { ok: false; error: string };
 
@@ -43,5 +48,18 @@ export async function saveStudentLayout(layout: unknown): Promise<PrefsResult> {
   const parsed = studentLayoutSchema.safeParse(layout);
   if (!parsed.success) return { ok: false, error: "That layout could not be saved." };
   await saveAdminPrefs(gate.email, { studentLayout: normalizeStudentLayout(parsed.data) });
+  return { ok: true };
+}
+
+/**
+ * Make a filter query (as the response list's URL carries it) this admin's
+ * default view of the list. A query with no filters clears the default.
+ */
+export async function saveResponseFilterDefaults(query: string): Promise<PrefsResult> {
+  const gate = await requireAdmin();
+  if (!gate.ok) return gate;
+  const parsed = z.string().max(1000).safeParse(query);
+  if (!parsed.success) return { ok: false, error: "Those filters could not be saved." };
+  await saveAdminPrefs(gate.email, { responseFilters: toResponseFiltersPref(parsed.data) });
   return { ok: true };
 }

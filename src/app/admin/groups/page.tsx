@@ -45,7 +45,7 @@ export default async function AdminGroupsPage() {
     message: g.message,
     messageTone: g.messageTone,
   }));
-  const groupOptions = groups.map((g) => ({ id: g.id, name: g.name }));
+  const groupOptions = groups.map((g) => ({ id: g.id, name: g.name, isTest: g.isTest }));
 
   return (
     <AdminPage title="Groups and windows">

@@ -6,16 +6,13 @@ import { loadStudentDetail, getResponseNeighbors, responseStatus } from "@/lib/a
 import { loadHighDemandCells } from "@/lib/availability/data";
 import { positionOptions } from "@/lib/positions/data";
 import { listGroups } from "@/lib/groups/data";
+import { isTestAccountEmail } from "@/lib/test-accounts/email";
 import {
   loadCoverage,
   loadPositionAssignedCells,
   loadStudentCurrentAssignments,
 } from "@/lib/schedule/data";
-import {
-  parseResponseFilters,
-  serializeResponseFilters,
-  FLAG_LABELS,
-} from "@/lib/admin/response-filters";
+import { parseResponseFilters, listFilterQuery, FLAG_LABELS } from "@/lib/admin/response-filters";
 import { joinQuery, parseResponseSort, serializeResponseSort } from "@/lib/admin/response-sort";
 import { buildAdminGrid } from "@/lib/admin/summary";
 import {
@@ -170,6 +167,8 @@ export default async function StudentDetailPage({
     started?: string;
     startedDate?: string;
     review?: string;
+    /** "none": the admin chose no filters over their saved defaults. */
+    filters?: string;
     /** Sort order carried from the response list (see admin/response-sort.ts). */
     sort?: string;
     dir?: string;
@@ -190,7 +189,9 @@ export default async function StudentDetailPage({
   // The list's order rides along with its filters, so the walk and the jump
   // dropdown follow the list the admin was actually reading.
   const sort = parseResponseSort(sp);
-  const linkQuery = joinQuery(serializeResponseFilters(filters), serializeResponseSort(sort));
+  // listFilterQuery keeps an admin's "no filters" choice, so the back link
+  // doesn't land on their saved defaults instead.
+  const linkQuery = joinQuery(listFilterQuery(sp), serializeResponseSort(sort));
   const suffix = linkQuery ? `?${linkQuery}` : "";
   const detail = await loadStudentDetail(email);
 
@@ -257,8 +258,13 @@ export default async function StudentDetailPage({
     getScheduleEmailConfig(),
     getEmailSendingEnabled(),
   ]);
-  // Every group, for the change-group control under it.
-  const allGroups = (await listGroups()).map((g) => ({ id: g.id, name: g.name }));
+  // The groups the change-group control offers. The test-accounts group only
+  // shows for someone already in it, and a test account gets no control at all:
+  // it stays in that group (`canJoinGroup`).
+  const testAccount = isTestAccountEmail(detail.email);
+  const allGroups = (await listGroups())
+    .filter((g) => !g.isTest || g.id === detail.groupId)
+    .map((g) => ({ id: g.id, name: g.name }));
   // The current run's rows for this student, overlaid as the schedule half of
   // the split grid. Null before any generation, which keeps schedule mode off.
   const schedule = position
@@ -403,6 +409,7 @@ export default async function StudentDetailPage({
                   from: buildFromAddress(scheduleEmail, env.EMAIL_FROM),
                   marksScheduled: scheduleEmail.marksScheduled,
                   emailEnabled,
+                  sentAt: submission?.scheduleEmailSentAt ?? null,
                   shifts: (schedule?.cells ?? []).map((c) => ({
                     day: c.day,
                     start: c.start,
@@ -678,6 +685,7 @@ export default async function StudentDetailPage({
                     label="Course schedule"
                     fill
                     fillHeight={320}
+                    preload
                   />
                 </Panel>
               ) : (
@@ -735,6 +743,7 @@ export default async function StudentDetailPage({
                             fileId={f.fileId}
                             label="Extracurricular proof"
                             caption={`proof ${i + 1}`}
+                            preload
                           />
                           <RemoveEvidenceButton
                             kind="extracurricular"
@@ -774,6 +783,7 @@ export default async function StudentDetailPage({
                                 fileId={t.proofFileId}
                                 label="Travel proof"
                                 size={56}
+                                preload
                               />
                             </div>
                           ) : (
@@ -881,6 +891,7 @@ export default async function StudentDetailPage({
                                     fileId={fileId}
                                     label="Change request proof"
                                     size={56}
+                                    preload
                                   />
                                 ))}
                               </div>
@@ -1000,11 +1011,13 @@ export default async function StudentDetailPage({
                       currentPositionId={position?.id ?? null}
                       options={allPositions}
                     />
-                    <StudentGroupChanger
-                      studentEmail={detail.email}
-                      currentGroupId={detail.groupId}
-                      options={allGroups}
-                    />
+                    {!testAccount && (
+                      <StudentGroupChanger
+                        studentEmail={detail.email}
+                        currentGroupId={detail.groupId}
+                        options={allGroups}
+                      />
+                    )}
                     {/* Last resort: wipe this student's rows from the current run
                     outright, for when they're wrong in a way editing the grid
                     cell by cell isn't worth it. Only shown when there's

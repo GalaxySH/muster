@@ -151,7 +151,10 @@ someone with no row was never part of that term.
   `newTermDefaults`, `validateNewTerm`) are in `domain/terms.ts`. Both actions use
   the *current* term, never the working one. The engine params are stored per term
   (`getSchedulingParams(termId)` in `lib/settings.ts`); the copy remaps their position
-  ids as plain JSON so the console does not import the generator's parser.
+  ids as plain JSON so the console does not import the generator's parser. The two
+  change-request switches (1.70) are per term too and copied as they are, each falling
+  back to its site-wide pre-1.70 value when the old term never set its own; the copy
+  reads all three keys in one query.
 - **Client state and the term.** Selecting a term reloads the page
   (`TermSwitcher`), because a form that seeded `useState` from its props would
   otherwise keep the other term's values. Where a page changes term without a
@@ -381,8 +384,8 @@ warning card + a closes review link. Admin surface **`/admin/closes`** (rebuilt 
 1.54 from `docs/wireframes/admin_closes_v2.html`): `CloseLeadProgress` is a collapsible
 table of active leads with required, picked and status, a number box per lead that
 saves on blur, row checkboxes with a batch "Set closes to", and All / Short / Over
-filters, all through `setCloseRequirements`; it opens expanded when anyone is short or
-over. `CloseWeekendBoard` lays the closes out by weekend under a month heading
+filters, all through `setCloseRequirements`; it starts collapsed, showing only its
+one-line summary. `CloseWeekendBoard` lays the closes out by weekend under a month heading
 (`groupCloseWeekends`, pure): one chip per assigned lead with its own remove control,
 a dashed placeholder per open spot, the first of which is the "Add a lead" picker
 (only leads who can still take a close, assigned on select), a fill pill from
@@ -474,7 +477,8 @@ front; fixed columns replaced it because a card's position moved with the conten
 the others.)
 
 **Admin preferences (1.67).** An admin's own console settings, the theme and the
-student page layout and which foldable cards are closed, are one `app_settings` row per admin keyed `admin_prefs:<sha256 of
+student page layout, which foldable cards are closed and the response list's default
+filters, are one `app_settings` row per admin keyed `admin_prefs:<sha256 of
 the email, 40 hex>` (the key column is 64 characters), JSON parsed leniently by
 `parseAdminPrefs` in `lib/admin/preferences-shape.ts` (anything unreadable falls back
 to the default). `lib/admin/preferences.ts` reads (`getAdminPrefsCached`, once per
@@ -495,10 +499,17 @@ rows deep-linking to that anchor; an off-by-default **Show resolved** toggle
 mixes resolved rows back in via `listChangeRequestQueue(termId, includeResolved)` (withdrawn
 never appears). A settings card at the top of that page (v1.12,
 `ChangeRequestsEnabledToggle` + `setChangeRequestsEnabled`, setting
-`change_requests_enabled` in `lib/settings.ts`, on by default) is a student-facing
+`change_requests_enabled` in `lib/settings.ts`, per term since 1.70, on by default) is a student-facing
 display switch only: off keeps the "Schedule changes" card on `/me` but swaps its body
 from the `/change-requests` link to "send us an email" (same swap on `/intro`, from
-"submit a change request" to "send us an email"). The `/change-requests` route and
+"submit a change request" to "send us an email"). While the form is off, a second
+row (1.70, `setChangeRequestsOffCardShown`, setting `change_requests_off_card`, shown by
+default) can drop that `/me` card entirely; `/intro` keeps its email line either way.
+Both switches are keyed by term (`termSettingKey`): the admin sets the working term's,
+`/me` and `/intro` read the current term's, and a term with no value of its own reads
+the site-wide value stored before 1.70 (`termSwitch` in `lib/settings.ts`), so the
+current term kept its setting with no data change.
+The `/change-requests` route and
 this admin queue stay reachable either way, so an admin can still log a request on a
 student's behalf or a direct link still works. Proof files render only on the per-student page, as inline
 `EvidenceThumb`s (thumbnail → lightbox, like travel); each thumb fetches a preview through
@@ -584,7 +595,15 @@ assigns it (resolved by flag, never by id) to `groupId IS NULL AND groupAssigned
 false` students and marks them auto (sticky `students.groupAssignedAuto`, so a later
 manual unassign isn't re-grabbed). Group assignment is **persisted, never at roster
 ingest** — written by the admin (picker / pasted emails) or the dormant
-`applyDefaultGroupOnSelfAdd` hook (future magic-link self-add). Migration `0005` adds
+`applyDefaultGroupOnSelfAdd` hook (future magic-link self-add). **Test accounts are
+locked to the test-accounts group:** `canJoinGroup` in `membership.ts` (pure) lets a
+synthetic address into the group of kind `test` and nowhere else, and nobody else into
+it. `assignStudents`, `unassignStudents` and the sweep quietly skip whoever it refuses
+(the first two refuse only when that is everyone), and a pasted list for the test group
+is refused. The UI never mentions it: the assign card leaves test accounts out of its
+list (`withoutTestAccounts`) and the test group out of its targets, and the per-student
+page offers no group control for a test account. The test-users manager and the semester rollover place test accounts directly
+through `assignMembers` / the rollover insert, within the same rule. Migration `0005` adds
 `groups` + the two student columns; `0006` drops the old unused `form_windows` table
 (superseded); `0007` adds `groups.lockAfterSubmit`. The seed inserts the "New Student"
 group only if absent (default-flagged only when no group holds the flag). The
@@ -680,6 +699,22 @@ chosen, so a chosen state still governs the prev/next walk.
 The start-date filter (`started` = before|after|on + `startedDate`, applied only when
 both halves are valid) compares `students.hiredOn` by calendar day; rows with no hire
 date never match.
+**Default filters.** An admin can save the current filters as their own default
+(`responseFilters` in the admin preferences, stored as the normalized query through
+`normalizeFilterQuery`, null for none; `saveResponseFilterDefaults`). A visit whose URL
+holds **no filter key** (a sort alone does not count) is redirected server-side to
+`?<saved>` plus its sort (`defaultFiltersRedirect`, pure and tested), so the URL stays
+the one place the filters live and the row links keep carrying them. The defaults are
+per admin but group and position ids are per term, so `usableDefaultFilters` first drops
+an id the working term lacks (after a rollover, or with another term selected); if
+nothing is left there is no redirect. Any filter key wins,
+including dashboard links like `?review=todo` and a half-set start date. Because a bare
+URL now means "my defaults", choosing no filters while defaults exist navigates to the
+sentinel **`filters=none`**, which counts as a chosen (empty) view; `listFilterQuery`
+keeps it on the row links and the per-student page's links so the walk and the crumb
+back do not snap to the defaults. The filter bar shows **Save as default** and **Reset
+filters** (back to `?<saved>`, or bare) only while the active filters differ from the
+saved ones.
 **Scheduled hours on the list (1.27):** `scheduledMinutes` is the current run's cycle-
 averaged weekly minutes for that student, from a module-private
 `scheduledMinutesByStudent()` that reads the current run once and measures every
@@ -1008,7 +1043,7 @@ pure seam rather than re-deriving:
   (it would stop all future catch-up), so `dashboard-view.ts` calls `digestRunHealth()`
   directly and fires on `never-ran`/`stale` even on a quiet day (the startup grace covers
   a just-booted process).
-- **Nudge lists are scoped to open windows**: reminding a student whose window has not
+- **Nudge lists are scoped to open windows** (all three, and so "Copy all"): reminding a student whose window has not
   opened (cannot start) or has closed (locked out) points the admin at people they cannot
   help.
 - **The test-accounts group (the term's group of `kind` `test`, "Test accounts") never appears in the
@@ -1047,11 +1082,15 @@ counts here and nowhere else (the other pages do not load the dashboard). The bo
 **Response progress** (`.ms-ov-top`, two columns that stack when each would be under
 24rem); the alert panel shows `ALERTS_SHOWN` (6) rows and folds the rest under a
 "Show N more" disclosure, and the progress panel holds the bar, the per-group table and
-**Students to follow up** with its copy-emails buttons. Then the daily queues as one
+**Students to follow up** with its copy-emails buttons (the legend's submitted and
+draft counts link to `/admin/responses?status=submitted` / `?status=draft`, not started
+to `/admin/non-responses`; "Copy all N" copies `nudge.allEmails`, every stalled,
+never-started and no-course-schedule student once). Then the daily queues as one
 `StatStrip` of linked figures (To review, Change requests, Flagged, Travel, Shift lead
-closes when there is an inventory). Then a closed **More** disclosure holding Least
-staffed shifts, Recent submissions and System status in a CSS multi-column masonry
-(`.ms-masonry`). Nothing in the body may force page-level horizontal scroll. From v0.72
+closes when there is an inventory). Then Least staffed shifts, Recent submissions and
+System status, always open, in a grid (`.ms-ov-panels`: three across at 1280px, one on a
+phone; they used to sit under a closed **More** disclosure). Nothing in the body may
+force page-level horizontal scroll. From v0.72
 to 1.66 the rail was part of this page only (`.admin-shell` in `globals.css`, `NavCard`
 rows grouped Review / Configuration / Email, later This semester / All semesters) and
 the body was a tile strip over a masonry of open panels; 1.67 moved the rail into the
@@ -1174,7 +1213,11 @@ original also fails), also when it had already failed before hydration: an effec
 click: `"lightbox"` (every admin view) mounts the original only when opened, as an
 `<img>` that switches to the `<iframe>` PDF viewer if it won't load, since a preview
 can't say which the file is; `"tab"` (the student pages, in their own look) links the
-original in a new tab. The student UI is split into two client forms —
+original in a new tab. `preload` (the per-student page's evidence) starts loading the
+original once the preview has loaded and the browser is idle, as a low-priority
+`new Image()` with the lightbox's exact URL, so opening it is served from the cache
+(the proxy answers `private, max-age=300`); an original that fails as an image (a PDF)
+makes the lightbox open straight in the `<iframe>`. The student UI is split into two client forms —
 `components/evidence/CourseScheduleForm.tsx` (course schedule + extracurriculars) and
 `TravelForm.tsx` (travel) — sharing `components/evidence/shared.tsx` (the
 `useEvidenceRunner` action hook, `Thumb` (the shared thumbnail plus the student's Remove
@@ -1519,11 +1562,18 @@ or auth check changed with it.
   rail folded; a student's page does). Each page still does its own sign-in and admin
   check before rendering it; the shell is not a gate.
 - **The rail.** `AdminNav` (client) holds the one list of admin pages, grouped
-  **Daily / Schedule / Setup / Settings / Tools**, plus a Student home link. The
+  **Daily / Schedule / Setup / Settings / Tools**, plus Help and Student home links in
+  its foot. The
   current entry is the **longest href the path sits under** (`/admin/schedule/plan` is
-  the plan, not the schedule), and a student's page belongs to Responses. Under 960px
+  the plan, not the schedule), a student's page belongs to Responses, and `/admin/help`
+  is the foot's Help link (the help page is not in `NAV`; the foot link is its entry).
+  Under 960px
   it is a drawer behind a Menu button in the top bar: opening moves focus in, Escape
-  or the backdrop closes it and returns focus to the button. On a wide screen a button
+  or the backdrop closes it and returns focus to the button. The semester picker moves
+  into the drawer there: `AdminPage` reads the semesters and passes them as `term`, the
+  drawer renders its own `TermSwitcher` at the top (`.ms-rail-term`), and `admin.css`
+  hides the top bar's under 960px and the drawer's from 960px, so only one is ever
+  shown. The banner for another semester stays in the top bar. On a wide screen a button
   at its foot folds it to icons for as long as the page is open (it is component
   state, not remembered between pages); the labels stay in the markup, so each link
   keeps its name. Folded, the item under the pointer or focus slides its label out
@@ -1571,6 +1621,7 @@ or auth check changed with it.
   | `admin-plan.css` | `ms-pl-` | W2W plan, W2W positions, weekend closes |
   | `admin-setup.css` | `ms-su-` | Semester, groups and windows, positions and shifts |
   | `admin-settings.css` | `ms-se-` | roster import, email, Google Drive, test accounts |
+  | `admin-help.css` | `ms-hp-` | the help page |
 
   A hex colour belongs in a token block (`admin.css`, or the few grid-only ones at the
   top of `admin-grid.css`, which lists its own pairs), not in a rule or an inline
@@ -1772,27 +1823,52 @@ schedule in W2W. Design notes and the owner's decisions: `docs/scheduler-automat
   the edited email already match the default. A saved template never follows later
   changes to the coded default, so reset is how an admin picks up a new one.
 - **Actions:** `lib/admin/schedule-email-actions.ts` (`saveScheduleEmailConfig`,
-  `sendScheduleEmailTest` to the signed-in admin with no cc, `sendScheduleEmail`).
-  `sendScheduleEmail` takes the dialog's subject and text and checks them with
-  `validateScheduleTemplate` (the same lengths and render checks as a save) before
-  rendering them with the saved font, cc and sender. A send
-  refuses when the master switch is off, passes the request id minted when the dialog
-  opens as `sendEmail`'s `sendId` (the test send passes a fresh one each press), and
-  only after a successful send stamps `schedule_email_sent_at` (plus
-  `scheduled` when `marksScheduled` is on; since 1.47 that means a `sent` outcome, so a
-  message only logged for lack of a Resend key records nothing, and a test account is
-  refused before sending) through `updateSubmission`, which lives in
-  the `server-only` `lib/admin/update-submission.ts` so it can't become a client-callable
-  action.
+  `sendScheduleEmailTest` to the signed-in admin with no cc, `sendScheduleEmails`,
+  `loadScheduleEmailDialog`). One send action serves one student and a selection:
+  `sendScheduleEmails(emails, input, termId)` gates once (`requireAdminIn`), checks the
+  dialog's subject and text with `validateScheduleTemplate` (the same lengths and render
+  checks as a save), refuses the whole call when the master switch is off, reads the
+  config and term once, then sends each student in turn and returns one outcome each
+  (`sent` | `logged` | `skipped` | `failed` with a reason); one student's failure never
+  stops the rest. Recipients come from `lib/admin/schedule-email-data.ts`
+  (`loadScheduleEmailRecipients`: name, position and current-run shifts in a fixed number
+  of queries; test accounts and unknown addresses come back as skipped), the same reader
+  `loadScheduleEmailDialog` uses for the response list's preview, so what was previewed
+  is what is sent. Each student's `sendId` is the dialog's request id (minted when it
+  opens) plus their email, so a double click or a retried part sends nobody twice (the
+  test send passes a fresh id each press). Only a `sent` outcome stamps
+  `schedule_email_sent_at` (plus `scheduled` when `marksScheduled` is on; a message only
+  logged for lack of a Resend key records nothing) through `updateSubmission`, which
+  lives in the `server-only` `lib/admin/update-submission.ts` so it can't become a
+  client-callable action. A call takes at most 25 students, and with a Resend key the
+  sends are spaced about 550 ms apart per process (Resend allows about two a second).
 - **UI:** `MarkScheduledButton` is a split button; its caret menu opens
   `SendScheduleEmailDialog`, loaded with `next/dynamic` so Liquid and `sanitize-html`
   download only when it opens. The per-student page passes the template, cc, sender,
   toggle, master-switch state, and the student's current-run rows (the schedule table
-  and the first-shift suggestion; the send action re-reads them). The dialog has
-  Preview and Edit tabs. Edit starts from the saved subject and text and changes only
-  this send ("Undo my changes" restores it); one-off text such as a cross-over shift
-  goes there, since there is no cross-over variable. Student details shows "Schedule
-  email sent" once the column is set.
+  and the first-shift suggestion). The response list's select mode opens the same
+  dialog for the picked students (`components/admin/response-batch-actions.tsx` loads
+  its data with `loadScheduleEmailDialog` when chosen). With several recipients the
+  preview has a picker to show any one student's email, the first-shift field is left
+  out (it differs per student), the cc box starts unticked (one copy per student would
+  flood the team inbox), the skipped are listed before sending, and students who already
+  got it (the reader returns `sentAt` from `schedule_email_sent_at`) are listed with
+  their date and left out unless "Send to them again" is ticked. The dialog sends ten
+  per call so no request runs for minutes; while it runs the dialog can't be dismissed,
+  and Stop ends it after the current part. A part whose call throws (network, timeout,
+  restart) is reported as "may not have gone out" and the loop stops. Then it sums up
+  who was sent, logged or missed and why. The dialog has Preview and Edit tabs. Edit starts from the saved
+  subject and text and changes only this send ("Undo my changes" restores it); one-off
+  text such as a cross-over shift goes there, since there is no cross-over variable.
+  Student details shows "Schedule email sent" once the column is set.
+- **Batch actions on a list:** `components/admin/SelectionBar.tsx` is the select-mode
+  bar (count, actions, Clear, Done) and the `BatchAction<Row>` type (`id`, `label`,
+  `render(rows, close)`). A list keeps its picks and renders the bar; an action opens on
+  a snapshot of the picked rows. Adding one is one entry in the list's array
+  (`RESPONSE_BATCH_ACTIONS` for the response list).
+- **Dark previews:** the email's highlight is an inline `#fff59d` background (it must
+  survive mail clients), so in the dark console the previews give text on it
+  `--ms-on-highlight` (dark in both themes) instead of the page's light ink.
 - **Test safety:** `sendEmail` returns an `EmailOutcome` (`sent` | `suppressed` |
   `logged` | `blocked`). Outside production it filters every `to`/`cc` through
   `EMAIL_TEST_RECIPIENTS` (pure `lib/email/guard.ts`): a main recipient not on the list

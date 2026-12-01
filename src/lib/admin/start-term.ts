@@ -43,6 +43,12 @@ import { isTestAccountEmail } from "@/lib/test-accounts/email";
 
 /** The key the engine params are stored under, before the term is added. */
 const SCHEDULE_PARAMS_KEY = "schedule_params";
+/**
+ * The per-term change-request switches (SETTING_CHANGE_REQUESTS_* in lib/settings).
+ * A term that never set one reads the site-wide value from before they were per
+ * term, so the copy falls back to it the same way.
+ */
+const TERM_SWITCH_KEYS = ["change_requests_enabled", "change_requests_off_card"];
 const DEFAULT_GROUP_NAME = "Default";
 
 export interface StartTermInput {
@@ -217,15 +223,34 @@ export async function startNewTerm(db: Database, input: StartTermInput): Promise
     });
     if (newW2w.length > 0) await tx.insert(w2wPositionMap).values(newW2w);
 
-    const [params] = await tx
-      .select({ value: appSettings.value })
+    // The term's settings carry over: the engine params (remapped to the new
+    // positions) and the change-request switches.
+    const settingRows = await tx
+      .select({ key: appSettings.key, value: appSettings.value })
       .from(appSettings)
-      .where(eq(appSettings.key, termSettingKey(SCHEDULE_PARAMS_KEY, from)));
-    if (params) {
-      await tx.insert(appSettings).values({
-        key: termSettingKey(SCHEDULE_PARAMS_KEY, termId),
-        value: remapParams(params.value, newPosition),
-      });
+      .where(
+        inArray(appSettings.key, [
+          termSettingKey(SCHEDULE_PARAMS_KEY, from),
+          ...TERM_SWITCH_KEYS.flatMap((k) => [termSettingKey(k, from), k]),
+        ]),
+      );
+    const stored = new Map(settingRows.map((r) => [r.key, r.value]));
+    const params = stored.get(termSettingKey(SCHEDULE_PARAMS_KEY, from));
+    const carriedSettings = [
+      ...(params === undefined
+        ? []
+        : [{ key: SCHEDULE_PARAMS_KEY, value: remapParams(params, newPosition) }]),
+      ...TERM_SWITCH_KEYS.flatMap((k) => {
+        const value = stored.get(termSettingKey(k, from)) ?? stored.get(k);
+        return value === undefined ? [] : [{ key: k, value }];
+      }),
+    ];
+    if (carriedSettings.length > 0) {
+      await tx
+        .insert(appSettings)
+        .values(
+          carriedSettings.map(({ key, value }) => ({ key: termSettingKey(key, termId), value })),
+        );
     }
 
     // The two groups every term has. Nothing else about groups carries over.

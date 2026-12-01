@@ -5,18 +5,33 @@ import { AdminTools } from "@/components/AdminTools";
 import { getAppSession } from "@/lib/auth/session";
 import { getAdminPrefsCached } from "@/lib/admin/preferences";
 import type { AdminTheme } from "@/lib/admin/preferences-shape";
+import { listTerms, workingTermId } from "@/lib/terms/working";
 import { AdminNav, type NavCount } from "./AdminNav";
 import { ThemeToggle } from "./ThemeToggle";
 
 /** The signed-in admin's theme, or null to follow the device. A read that fails never breaks the page. */
-async function ownTheme(): Promise<AdminTheme | null> {
+async function ownTheme(email: string): Promise<AdminTheme | null> {
   try {
-    const session = await getAppSession();
-    if (!session?.isAdmin) return null;
-    return (await getAdminPrefsCached(session.email)).theme;
+    return (await getAdminPrefsCached(email)).theme;
   } catch {
     return null;
   }
+}
+
+/**
+ * What the shell reads for the signed-in admin: their theme, and the semesters
+ * for the drawer's picker (the top bar's comes from AdminTools). Nothing for
+ * anyone else.
+ */
+async function shellData() {
+  const session = await getAppSession();
+  if (!session?.isAdmin) return { theme: null, term: undefined };
+  const [theme, terms, workingId] = await Promise.all([
+    ownTheme(session.email),
+    listTerms(),
+    workingTermId(),
+  ]);
+  return { theme, term: { terms, workingId } };
 }
 
 /**
@@ -36,6 +51,9 @@ async function ownTheme(): Promise<AdminTheme | null> {
  *
  * The admin's saved theme is rendered as `data-theme` on the root, so the page
  * arrives in it with no flash; without one, admin.css follows the device.
+ *
+ * The semester picker is in the top bar on a wide screen and in the rail's
+ * drawer under 960px; both are rendered and admin.css shows one.
  */
 export async function AdminPage({
   title,
@@ -58,13 +76,13 @@ export async function AdminPage({
   rail?: "full" | "icons";
   children: React.ReactNode;
 }) {
-  const theme = await ownTheme();
+  const { theme, term } = await shellData();
   return (
     <div className="ms" data-theme={theme ?? undefined}>
       <a href="#main" className="ms-skip">
         Skip to content
       </a>
-      <AdminNav counts={navCounts} icons={rail === "icons"} />
+      <AdminNav counts={navCounts} icons={rail === "icons"} term={term} />
       <div className="ms-body">
         <header className="ms-topbar">
           <AdminTools account />

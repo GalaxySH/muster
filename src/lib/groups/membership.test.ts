@@ -3,6 +3,7 @@ import { getTableName, type SQL, type Table } from "drizzle-orm";
 import { MySqlDialect } from "drizzle-orm/mysql-core";
 import {
   assignMembers,
+  canJoinGroup,
   inGroup,
   inNoGroup,
   inTestGroup,
@@ -33,6 +34,17 @@ function fakeDb() {
   };
   return { db: db as never, writes };
 }
+
+describe("canJoinGroup", () => {
+  it("keeps test accounts in the test-accounts group and real students out of it", () => {
+    expect(canJoinGroup("tester@test.muster.invalid", "test")).toBe(true);
+    expect(canJoinGroup("tester@test.muster.invalid", "default")).toBe(false);
+    expect(canJoinGroup("tester@test.muster.invalid", null)).toBe(false);
+    expect(canJoinGroup("bucky@wisc.edu", "test")).toBe(false);
+    expect(canJoinGroup("bucky@wisc.edu", "default")).toBe(true);
+    expect(canJoinGroup("bucky@wisc.edu", null)).toBe(true);
+  });
+});
 
 describe("membership predicates", () => {
   // Found by the group's kind, never its id: each term has its own test group.

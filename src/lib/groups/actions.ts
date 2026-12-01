@@ -27,12 +27,15 @@ import {
 import { parseEmailList } from "./parse-emails";
 import { validateSystemMessage } from "@/lib/domain/system-message";
 import { workingTermId } from "@/lib/terms/working";
-import { assignMembers, listUnsweptEmails, unassignMembers } from "./membership";
+import { assignMembers, canJoinGroup, listUnsweptEmails, unassignMembers } from "./membership";
 
 export interface ActionResult {
   ok: boolean;
   error?: string;
 }
+
+const TEST_ACCOUNTS_STAY = "Test accounts stay in the test-accounts group.";
+const ONLY_TEST_ACCOUNTS = "Only test accounts can go in the test-accounts group.";
 
 function revalidateGroups() {
   revalidatePath("/admin/groups");
@@ -238,7 +241,11 @@ export async function deleteGroup(id: string): Promise<ActionResult> {
   return { ok: true };
 }
 
-/** Manually assign students to a group (clears the sticky auto marker). */
+/**
+ * Manually assign students to a group (clears the sticky auto marker). Anyone
+ * `canJoinGroup` refuses is quietly skipped; the move fails only when that is
+ * everyone.
+ */
 export async function assignStudents(emails: string[], groupId: string): Promise<ActionResult> {
   const gate = await requireAdmin();
   if (!gate.ok) return gate;
@@ -248,7 +255,7 @@ export async function assignStudents(emails: string[], groupId: string): Promise
   const db = getDb();
   const termId = await workingTermId();
   const [g] = await db
-    .select({ id: groups.id })
+    .select({ id: groups.id, kind: groups.kind })
     .from(groups)
     .where(thisTermsGroup(groupId, termId))
     .limit(1);
@@ -259,13 +266,11 @@ export async function assignStudents(emails: string[], groupId: string): Promise
     .select({ email: students.email })
     .from(students)
     .where(inArray(students.email, normalized));
-  await assignMembers(
-    db,
-    termId,
-    known.map((s) => s.email),
-    groupId,
-    false,
-  );
+  const allowed = known.map((s) => s.email).filter((e) => canJoinGroup(e, g.kind));
+  if (known.length > 0 && allowed.length === 0) {
+    return { ok: false, error: g.kind === "test" ? ONLY_TEST_ACCOUNTS : TEST_ACCOUNTS_STAY };
+  }
+  await assignMembers(db, termId, allowed, groupId, false);
   revalidateGroups();
   revalidatePath("/availability");
   return { ok: true };
@@ -292,7 +297,7 @@ export async function assignByPaste(blob: string, groupId: string): Promise<Past
   const db = getDb();
   const termId = await workingTermId();
   const [g] = await db
-    .select({ id: groups.id })
+    .select({ id: groups.id, kind: groups.kind })
     .from(groups)
     .where(thisTermsGroup(groupId, termId))
     .limit(1);
@@ -305,24 +310,34 @@ export async function assignByPaste(blob: string, groupId: string): Promise<Past
         .where(inArray(students.email, valid))
     : [];
   const matchedSet = new Set(matched.map((m) => m.email));
-  const matchedEmails = [...matchedSet];
   const unmatched = valid.filter((e) => !matchedSet.has(e));
+  // The list only takes @wisc.edu addresses, so this refuses the test-accounts
+  // group rather than skipping anyone from another.
+  const allowed = [...matchedSet].filter((e) => canJoinGroup(e, g.kind));
+  if (allowed.length < matchedSet.size) {
+    return { ok: false, error: ONLY_TEST_ACCOUNTS, assigned: 0, unmatched, invalid };
+  }
 
-  await assignMembers(db, termId, matchedEmails, groupId, false);
+  await assignMembers(db, termId, allowed, groupId, false);
   revalidateGroups();
   revalidatePath("/availability");
-  return { ok: true, assigned: matchedEmails.length, unmatched, invalid };
+  return { ok: true, assigned: allowed.length, unmatched, invalid };
 }
 
-/** Remove students from their group this term (keeps the sticky marker). */
+/**
+ * Remove students from their group this term (keeps the sticky marker). Test
+ * accounts are quietly skipped: they stay in the test-accounts group.
+ */
 export async function unassignStudents(emails: string[], termId: string): Promise<ActionResult> {
   const gate = await requireAdminIn(termId);
   if (!gate.ok) return gate;
   const normalized = [...new Set(emails.map(normalizeEmail).filter(Boolean))];
   if (normalized.length === 0) return { ok: false, error: "Select at least one student." };
+  const allowed = normalized.filter((e) => canJoinGroup(e, null));
+  if (allowed.length === 0) return { ok: false, error: TEST_ACCOUNTS_STAY };
 
   // The gate proved this is the working term, so it needs no second lookup.
-  await unassignMembers(getDb(), termId, normalized);
+  await unassignMembers(getDb(), termId, allowed);
   revalidateGroups();
   revalidatePath("/availability");
   return { ok: true };
@@ -359,7 +374,7 @@ export async function runDefaultAssignmentSweep(termId: string): Promise<SweepRe
   if (!target) return { ok: false, error: "No default group is set.", enabled: true, swept: 0 };
 
   const db = getDb();
-  const targets = await listUnsweptEmails(db, termId);
+  const targets = (await listUnsweptEmails(db, termId)).filter((e) => canJoinGroup(e, target.kind));
   await assignMembers(db, termId, targets, target.id, true);
   revalidateGroups();
   revalidatePath("/availability");

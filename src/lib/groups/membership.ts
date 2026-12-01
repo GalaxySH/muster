@@ -10,6 +10,18 @@
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { termMembers, groups, students } from "@/lib/db/schema";
 import type { DbOrTx } from "@/lib/terms/term-id";
+import { isTestAccountEmail } from "@/lib/test-accounts/email";
+
+/**
+ * Whether someone may be put in a group of this kind. A test account belongs in
+ * the test-accounts group and nowhere else, and only test accounts go in it, so
+ * a real student never lands in its always-open window and a test account never
+ * leaves the group /admin/test-users finds it by. The test-account manager and
+ * the semester rollover place test accounts themselves, within this rule.
+ */
+export function canJoinGroup(email: string, kind: string | null): boolean {
+  return isTestAccountEmail(email) === (kind === "test");
+}
 
 /** WHERE test: the student is in the term's test-accounts group. */
 export function inTestGroup(termId: string) {

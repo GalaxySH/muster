@@ -2,14 +2,13 @@
 
 /**
  * The "your schedule is posted" email (docs/scheduler-automation.md): saving
- * its settings, a test send to the signed-in admin, and the per-student send.
- * Every send is one button push on the per-student page; nothing here runs on
- * a schedule or in bulk.
+ * its settings, a test send to the signed-in admin, and the send itself, to
+ * one student from the per-student page or to a selection on the response
+ * list. Every send is an admin's button push; nothing here runs on a schedule.
  */
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { requireAdmin, requireAdminIn } from "@/lib/auth/require-admin";
-import { normalizeEmail } from "@/lib/auth/policy";
 import { env } from "@/lib/env";
 import { sendEmail, type EmailOutcome } from "@/lib/email/resend";
 import {
@@ -24,13 +23,10 @@ import {
   validateScheduleTemplate,
   type ScheduleEmailConfig,
   type ScheduleEmailInput,
+  type ScheduleEmailTemplate,
   type ScheduleEmailVars,
 } from "@/lib/email/schedule-email";
 import type { ShiftSpan } from "@/lib/email/schedule-table";
-import { positionOptions } from "@/lib/positions/data";
-import { loadStudentCurrentAssignments } from "@/lib/schedule/data";
-import { findStudentByEmail } from "@/lib/roster/lookup";
-import { isTestAccountEmail } from "@/lib/test-accounts/email";
 import {
   getEmailSendingEnabled,
   getScheduleEmailConfig,
@@ -42,6 +38,11 @@ import { updateSubmission } from "./update-submission";
 import { getDb } from "@/lib/db";
 import { workingTerm } from "@/lib/terms/working";
 import { getTerm } from "@/lib/terms/term-id";
+import {
+  loadScheduleEmailRecipients,
+  type ScheduleEmailRecipient,
+  type ScheduleEmailSkip,
+} from "./schedule-email-data";
 
 export interface ScheduleEmailSendResult extends AdminActionResult {
   /** What to tell the admin on success. */
@@ -153,23 +154,104 @@ export async function sendScheduleEmailTest(): Promise<ScheduleEmailSendResult> 
   return { ok: true, message: sentMessage(res.outcome, gate.email, res.cc) };
 }
 
+/** Resend takes about two requests a second, so a batch spaces its sends out. */
+const SEND_GAP_MS = 550;
+let nextSendAt = 0;
+
+/** Waits for this process's next free send slot. Only real sends need one. */
+async function waitForSendSlot(): Promise<void> {
+  if (!env.RESEND_API_KEY) return;
+  const now = Date.now();
+  const at = Math.max(now, nextSendAt);
+  nextSendAt = at + SEND_GAP_MS;
+  if (at > now) await new Promise((r) => setTimeout(r, at - now));
+}
+
+/** The most students one call sends to. The dialog sends a big selection in parts. */
+const MAX_PER_CALL = 25;
+
+/** What the dialog sends with: its fields and its copy of the template. */
+export type ScheduleEmailSendInput = ScheduleEmailInput & {
+  subject: string;
+  body: string;
+  includeCc: boolean;
+  /** Minted when the dialog opens; each student's send id is made from it. */
+  requestId: string;
+};
+
+/** What happened for one student. */
+export type ScheduleEmailOutcome = { email: string; name: string } & (
+  | { status: "sent"; message: string }
+  /** No email service here: it went to the server log and wasn't stamped. */
+  | { status: "logged" }
+  | { status: "skipped" | "failed"; reason: string }
+);
+
+export interface ScheduleEmailsResult extends AdminActionResult {
+  results?: ScheduleEmailOutcome[];
+}
+
+/** What the send dialog shows: the saved settings and who it goes to. */
+export type ScheduleEmailDialogData = {
+  /** The working term's name, for `{{term}}`. */
+  termName: string;
+  template: ScheduleEmailTemplate;
+  cc: string;
+  from: string;
+  marksScheduled: boolean;
+  emailEnabled: boolean;
+  recipients: ScheduleEmailRecipient[];
+  /** Picked people who won't get it, and why. */
+  skipped?: ScheduleEmailSkip[];
+};
+
 /**
- * Send one student their schedule email, then stamp `schedule_email_sent_at`
- * (and mark them scheduled when that setting is on). The subject and text are
- * the dialog's copy of the template, edited for this one email or not; the
- * font, cc and sender come from the saved settings. `requestId` is minted
- * when the dialog opens, so a double click can't send twice.
+ * The dialog's data for a selection on the response list, loaded when it
+ * opens: the same recipients the send reads, so the preview is what goes out.
  */
-export async function sendScheduleEmail(
-  studentEmail: string,
-  input: ScheduleEmailInput & {
-    subject: string;
-    body: string;
-    includeCc: boolean;
-    requestId: string;
-  },
+export async function loadScheduleEmailDialog(
+  studentEmails: string[],
   termId: string,
-): Promise<ScheduleEmailSendResult> {
+): Promise<{ ok: true; data: ScheduleEmailDialogData } | { ok: false; error: string }> {
+  const gate = await requireAdminIn(termId);
+  if (!gate.ok) return { ok: false, error: gate.error };
+  if (!Array.isArray(studentEmails)) return { ok: false, error: "Pick someone to send to." };
+  const [config, emailEnabled, term, picked] = await Promise.all([
+    getScheduleEmailConfig(),
+    getEmailSendingEnabled(),
+    getTerm(getDb(), termId),
+    loadScheduleEmailRecipients(studentEmails.map(String), termId),
+  ]);
+  return {
+    ok: true,
+    data: {
+      termName: term.name,
+      template: { subject: config.subject, body: config.body, font: config.font },
+      cc: config.cc,
+      from: buildFromAddress(config, env.EMAIL_FROM),
+      marksScheduled: config.marksScheduled,
+      emailEnabled,
+      ...picked,
+    },
+  };
+}
+
+/**
+ * Send each student their schedule email, then stamp `schedule_email_sent_at`
+ * (and mark them scheduled when that setting is on). One student from the
+ * per-student page, or a selection from the response list, which the dialog
+ * sends a few at a time. The subject and text are the dialog's copy of the
+ * template, edited for this send or not; the font, cc and sender come from the
+ * saved settings. Each student's send id is made from the dialog's
+ * `requestId`, so a double click or a retried part sends nobody twice. Test
+ * accounts and unknown addresses are skipped, and one student's failure
+ * doesn't stop the rest.
+ */
+export async function sendScheduleEmails(
+  studentEmails: string[],
+  input: ScheduleEmailSendInput,
+  termId: string,
+): Promise<ScheduleEmailsResult> {
   const gate = await requireAdminIn(termId);
   if (!gate.ok) return { ok: false, error: gate.error };
 
@@ -180,53 +262,68 @@ export async function sendScheduleEmail(
   const template = { subject: String(input.subject ?? ""), body: String(input.body ?? "") };
   const inputError = validateScheduleEmailInput(fields) ?? validateScheduleTemplate(template);
   if (inputError) return { ok: false, error: inputError };
-  if (!/^[\w-]{8,100}$/.test(String(input.requestId ?? ""))) {
+  const requestId = String(input.requestId ?? "");
+  if (!/^[\w-]{8,100}$/.test(requestId)) {
     return { ok: false, error: "Close this window and try again." };
   }
-
-  const email = normalizeEmail(studentEmail);
-  // A test account's address is on a domain nothing can deliver to, so a send
-  // could be accepted and then bounce, and would be stamped as sent.
-  if (isTestAccountEmail(email)) {
-    return {
-      ok: false,
-      error: "Test accounts can't get email. Use Send a test to me in Email settings instead.",
-    };
+  if (!Array.isArray(studentEmails) || studentEmails.length === 0) {
+    return { ok: false, error: "Pick someone to send to." };
   }
+  if (studentEmails.length > MAX_PER_CALL) {
+    return { ok: false, error: "Too many at once. Close this window and try again." };
+  }
+  if (!(await getEmailSendingEnabled())) {
+    return { ok: false, error: "Email sending is turned off. Turn it on in Email settings first." };
+  }
+
   // The gate proved termId is the working term, so nothing below looks it up again.
-  const student = await findStudentByEmail(email, termId);
-  if (!student) return { ok: false, error: "That employee is not a known student." };
-  const position =
-    (await positionOptions(termId)).find((p) => p.id === student.positionId)?.name ??
-    "your position";
-
   const config = { ...(await getScheduleEmailConfig()), ...template };
-  const vars = buildScheduleEmailVars(
-    { displayName: student.displayName, position },
-    fields,
-    (await getTerm(getDb(), termId)).name,
+  const termName = (await getTerm(getDb(), termId)).name;
+  const { recipients, skipped } = await loadScheduleEmailRecipients(
+    studentEmails.map(String),
+    termId,
   );
-  // The shifts the current run gives them: what the dialog previewed.
-  const shifts = (await loadStudentCurrentAssignments(email, termId))?.cells ?? [];
-  const res = await deliver(email, config, vars, shifts, input.includeCc === true, input.requestId);
-  if ("error" in res) return { ok: false, error: res.error };
-  // Only a message that actually went out is recorded. A logged one (no email
-  // service here) reached nobody, so the sent date and the scheduled mark stay
-  // as they were.
-  if (res.outcome !== "sent") {
-    return {
-      ok: true,
-      message: "No email service is set up here, so the email went to the server log. It wasn't marked as sent.",
-    };
-  }
 
-  const stamped = await updateSubmission(gate, email, {
-    scheduleEmailSentAt: new Date(),
-    ...(config.marksScheduled ? { scheduled: true } : {}),
-  });
-  const message = sentMessage(res.outcome, email, res.cc);
-  if (!stamped.ok) {
-    return { ok: true, message: `${message} The sent date couldn't be saved: ${stamped.error}` };
+  const results: ScheduleEmailOutcome[] = skipped.map((s) => ({ ...s, status: "skipped" }));
+  for (const r of recipients) {
+    const who = { email: r.studentEmail, name: r.displayName };
+    const vars = buildScheduleEmailVars(
+      { displayName: r.displayName, position: r.positionName },
+      fields,
+      termName,
+    );
+    await waitForSendSlot();
+    const res = await deliver(
+      r.studentEmail,
+      config,
+      vars,
+      r.shifts,
+      input.includeCc === true,
+      `${requestId}:${r.studentEmail}`,
+    );
+    if ("error" in res) {
+      results.push({ ...who, status: "failed", reason: res.error });
+      continue;
+    }
+    // Only a message that actually went out is recorded. A logged one (no email
+    // service here) reached nobody, so the sent date and the scheduled mark stay
+    // as they were.
+    if (res.outcome !== "sent") {
+      results.push({ ...who, status: "logged" });
+      continue;
+    }
+    const stamped = await updateSubmission(gate, r.studentEmail, {
+      scheduleEmailSentAt: new Date(),
+      ...(config.marksScheduled ? { scheduled: true } : {}),
+    });
+    const message = sentMessage(res.outcome, r.studentEmail, res.cc);
+    results.push({
+      ...who,
+      status: "sent",
+      message: stamped.ok
+        ? message
+        : `${message} The sent date couldn't be saved: ${stamped.error}`,
+    });
   }
-  return { ok: true, message };
+  return { ok: true, results };
 }

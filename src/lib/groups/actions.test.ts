@@ -28,7 +28,9 @@ vi.mock("./data", () => ({
   getDefaultGroup: vi.fn(),
   listStudentsForPicker: vi.fn(),
 }));
-vi.mock("./membership", () => ({
+// The writes are stubbed; canJoinGroup is the real, pure rule.
+vi.mock("./membership", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./membership")>()),
   assignMembers: vi.fn(),
   listUnsweptEmails: vi.fn(),
   unassignMembers: vi.fn(),
@@ -38,8 +40,17 @@ import { getTableName, type Table } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { requireAdmin, STALE_TERM_MESSAGE } from "@/lib/auth/require-admin";
 import { getDefaultAutoAssignEnabled, getDefaultGroup } from "./data";
-import { assignMembers, listUnsweptEmails } from "./membership";
-import { createGroup, runDefaultAssignmentSweep, setGroupMessage } from "./actions";
+import { assignMembers, listUnsweptEmails, unassignMembers } from "./membership";
+import {
+  assignByPaste,
+  assignStudents,
+  createGroup,
+  runDefaultAssignmentSweep,
+  setGroupMessage,
+  unassignStudents,
+} from "./actions";
+
+const TESTER = "tester@test.muster.invalid";
 
 /** Stand-in for the drizzle handle: logs each insert and the values it carried. */
 function useDb() {
@@ -53,6 +64,29 @@ function useDb() {
   };
   vi.mocked(getDb).mockReturnValue(db as unknown as ReturnType<typeof getDb>);
   return inserted;
+}
+
+/**
+ * Stand-in for the reads before a move: the target group (with its kind) and
+ * the students that exist, which is everyone asked for.
+ */
+function useGroupDb(group: { id: string; kind: "default" | "test" | null }) {
+  let asked: string[] = [];
+  const db = {
+    select: () => ({
+      from: (t: unknown) => ({
+        where: () => {
+          const rows =
+            getTableName(t as Table) === "groups" ? [group] : asked.map((email) => ({ email }));
+          return Object.assign(Promise.resolve(rows), { limit: async () => rows });
+        },
+      }),
+    }),
+  };
+  vi.mocked(getDb).mockReturnValue(db as unknown as ReturnType<typeof getDb>);
+  return (emails: string[]) => {
+    asked = emails;
+  };
 }
 
 beforeEach(() => {
@@ -151,6 +185,89 @@ describe("runDefaultAssignmentSweep", () => {
       expect.anything(),
       "test-term",
       ["a@wisc.edu", "b@wisc.edu"],
+      "g1",
+      true,
+    );
+  });
+});
+
+describe("test accounts stay in the test-accounts group", () => {
+  it("quietly skips test accounts moved to another group", async () => {
+    useGroupDb({ id: "g1", kind: "default" })(["a@wisc.edu", TESTER]);
+    expect(await assignStudents(["a@wisc.edu", TESTER], "g1")).toEqual({ ok: true });
+    expect(assignMembers).toHaveBeenCalledWith(
+      expect.anything(),
+      "test-term",
+      ["a@wisc.edu"],
+      "g1",
+      false,
+    );
+  });
+
+  it("refuses a move of only test accounts without writing", async () => {
+    useGroupDb({ id: "g1", kind: null })([TESTER]);
+    expect(await assignStudents([TESTER], "g1")).toEqual({
+      ok: false,
+      error: "Test accounts stay in the test-accounts group.",
+    });
+    expect(assignMembers).not.toHaveBeenCalled();
+  });
+
+  it("never puts a real student in the test-accounts group", async () => {
+    useGroupDb({ id: "tg", kind: "test" })(["a@wisc.edu"]);
+    expect(await assignStudents(["a@wisc.edu"], "tg")).toEqual({
+      ok: false,
+      error: "Only test accounts can go in the test-accounts group.",
+    });
+    expect(assignMembers).not.toHaveBeenCalled();
+  });
+
+  it("still lets a test account into its own group", async () => {
+    useGroupDb({ id: "tg", kind: "test" })([TESTER]);
+    expect(await assignStudents([TESTER], "tg")).toEqual({ ok: true });
+    expect(assignMembers).toHaveBeenCalledWith(
+      expect.anything(),
+      "test-term",
+      [TESTER],
+      "tg",
+      false,
+    );
+  });
+
+  it("refuses a pasted list for the test-accounts group", async () => {
+    useGroupDb({ id: "tg", kind: "test" })(["a@wisc.edu"]);
+    const res = await assignByPaste("a@wisc.edu", "tg");
+    expect(res).toMatchObject({
+      ok: false,
+      error: "Only test accounts can go in the test-accounts group.",
+      assigned: 0,
+    });
+    expect(assignMembers).not.toHaveBeenCalled();
+  });
+
+  it("quietly skips test accounts taken out of their group", async () => {
+    useGroupDb({ id: "g1", kind: "default" });
+    expect(await unassignStudents(["a@wisc.edu", TESTER], "test-term")).toEqual({ ok: true });
+    expect(unassignMembers).toHaveBeenCalledWith(expect.anything(), "test-term", ["a@wisc.edu"]);
+  });
+
+  it("refuses to take only test accounts out without writing", async () => {
+    expect(await unassignStudents([TESTER], "test-term")).toEqual({
+      ok: false,
+      error: "Test accounts stay in the test-accounts group.",
+    });
+    expect(unassignMembers).not.toHaveBeenCalled();
+  });
+
+  it("never sweeps a test account into the default group", async () => {
+    useDb();
+    vi.mocked(listUnsweptEmails).mockResolvedValue(["a@wisc.edu", TESTER]);
+    vi.mocked(getDefaultGroup).mockResolvedValue({ id: "g1", kind: "default" } as never);
+    expect(await runDefaultAssignmentSweep("test-term")).toMatchObject({ ok: true, swept: 1 });
+    expect(assignMembers).toHaveBeenCalledWith(
+      expect.anything(),
+      "test-term",
+      ["a@wisc.edu"],
       "g1",
       true,
     );

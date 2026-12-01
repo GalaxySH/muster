@@ -76,6 +76,17 @@
   overflow-x: auto;
 }
 
+/* A highlight in the email keeps its inline yellow in dark too, so the text on
+   it stays dark rather than taking the page's light ink. */
+.ms-dg-emailbody :where(span[style*="background-color"]) {
+  color: var(--ms-on-highlight);
+}
+/* Who a send skips or missed, one line each under the notice's title. */
+.ms-dg-skiplist {
+  margin: 0.25rem 0 0;
+  padding-left: 1.125rem;
+}
+
 /* ---- Form paste --------------------------------------------------------- */
 .ms-dg-paste {
   height: 7.5rem;

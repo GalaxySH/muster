@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
-import { afterEach, describe, it, expect } from "vitest";
-import { render, screen, fireEvent, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
+import { act, render, screen, fireEvent, within } from "@testing-library/react";
 import { EvidenceThumb } from "./EvidenceThumb";
 
 const ORIGINAL = "/api/evidence/file%2F1";
@@ -84,6 +84,80 @@ describe("EvidenceThumb (lightbox, the admin views)", () => {
     fireEvent.error(screen.getByRole("img"));
     fireEvent.click(screen.getByRole("button", { name: "Travel proof" }));
     expect(originals(screen.getByRole("dialog"))).toHaveLength(1);
+  });
+});
+
+describe("EvidenceThumb preload (the per-student page)", () => {
+  /** Every background load started, by the URL it asked for. */
+  let started: { src: string; priority: string | null; el: HTMLImageElement }[] = [];
+  beforeEach(() => {
+    started = [];
+    vi.useFakeTimers();
+    const Real = window.Image;
+    vi.stubGlobal(
+      "Image",
+      class {
+        constructor() {
+          const el = new Real();
+          const set = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, "src")!.set!;
+          Object.defineProperty(el, "src", {
+            set(v: string) {
+              started.push({ src: v, priority: el.getAttribute("fetchpriority"), el });
+              set.call(el, v);
+            },
+          });
+          return el;
+        }
+      },
+    );
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("loads the original at low priority only after the preview loads", () => {
+    render(<EvidenceThumb fileId="file/1" label="Course schedule" fill preload />);
+    vi.runAllTimers();
+    expect(started).toHaveLength(0);
+
+    fireEvent.load(screen.getByRole("img", { name: "Course schedule" }));
+    vi.runAllTimers();
+    expect(started.map((s) => [s.src, s.priority])).toEqual([[ORIGINAL, "low"]]);
+  });
+
+  it("never preloads without the prop, or when there is no preview", () => {
+    render(<EvidenceThumb fileId="file/1" label="Travel proof" />);
+    fireEvent.load(screen.getByRole("img"));
+    vi.runAllTimers();
+
+    render(<EvidenceThumb fileId="file/2" label="Extracurricular proof" preload />);
+    fireEvent.error(screen.getByRole("img", { name: "Extracurricular proof" }));
+    vi.runAllTimers();
+    expect(started).toHaveLength(0);
+  });
+
+  it("shows the preloaded image at the same URL", () => {
+    render(<EvidenceThumb fileId="file/1" label="Travel proof" preload />);
+    fireEvent.load(screen.getByRole("img"));
+    vi.runAllTimers();
+    act(() => fireEvent.load(started[0]!.el));
+
+    fireEvent.click(screen.getByRole("button", { name: "Travel proof" }));
+    const dialog = screen.getByRole("dialog", { name: "Travel proof" });
+    expect(within(dialog).getByRole("img")).toHaveAttribute("src", ORIGINAL);
+  });
+
+  it("opens a file that is not an image straight in the PDF viewer", () => {
+    render(<EvidenceThumb fileId="file/1" label="Travel proof" preload />);
+    fireEvent.load(screen.getByRole("img"));
+    vi.runAllTimers();
+    act(() => fireEvent.error(started[0]!.el));
+
+    fireEvent.click(screen.getByRole("button", { name: "Travel proof" }));
+    const dialog = screen.getByRole("dialog", { name: "Travel proof" });
+    expect(within(dialog).queryByRole("img")).toBeNull();
+    expect(dialog.querySelector("iframe")).toHaveAttribute("src", ORIGINAL);
   });
 });
 

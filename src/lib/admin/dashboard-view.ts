@@ -227,7 +227,10 @@ export interface DashboardView {
   nudge: {
     stalledDraftEmails: string[];
     neverStartedEmails: string[];
-    missingCourseSchedule: number;
+    /** Drafts with no course schedule uploaded. */
+    missingCourseScheduleEmails: string[];
+    /** Everyone in the three lists above, once each, in that order. */
+    allEmails: string[];
   };
   /** The thinnest blocks, worst first, plus the healthiest count for bar scaling. */
   coverage: { cells: CoverageCell[]; max: number };
@@ -277,7 +280,8 @@ export function buildDashboardView(snapshot: DashboardSnapshot, now: Date): Dash
     };
   });
 
-  // A reminder only helps a student whose window is open right now: nudging
+  // A reminder only helps a student whose window is open right now, so every
+  // follow-up list (and the "Copy all" union of them) keeps to open windows: nudging
   // someone whose window has not opened (they cannot start) or has already closed
   // (they are locked out) points the admin at people they cannot help.
   const openGroupIds = new Set(groupProgress.filter((g) => g.state === "open").map((g) => g.id));
@@ -289,6 +293,10 @@ export function buildDashboardView(snapshot: DashboardSnapshot, now: Date): Dash
     .filter(inOpenWindow)
     .map((s) => s.email);
   const neverStartedEmails = notStarted.filter(inOpenWindow).map((s) => s.email);
+  const missingCourseScheduleEmails = drafts
+    .filter((s) => !s.hasCourseSchedule)
+    .filter(inOpenWindow)
+    .map((s) => s.email);
 
   const flagTotal = snapshot.flagCounts.reduce((n, f) => n + f.count, 0);
   const flagsByType = snapshot.flagCounts
@@ -340,7 +348,10 @@ export function buildDashboardView(snapshot: DashboardSnapshot, now: Date): Dash
     nudge: {
       stalledDraftEmails,
       neverStartedEmails,
-      missingCourseSchedule: drafts.filter((s) => !s.hasCourseSchedule).length,
+      missingCourseScheduleEmails,
+      allEmails: [
+        ...new Set([...stalledDraftEmails, ...neverStartedEmails, ...missingCourseScheduleEmails]),
+      ],
     },
     coverage: { cells: coverageCells, max: coverageMax },
     recent: snapshot.recent,
@@ -470,8 +481,7 @@ function buildAlerts(
       id: "orphaned-selections",
       severity: "danger",
       title: `${orphaned} ${plural(orphaned, "response", "responses")} ${plural(orphaned, "has", "have")} picks that can't be scheduled.`,
-      detail:
-        "The shift was removed, or they changed position. Clear the picks on their response.",
+      detail: "The shift was removed, or they changed position. Clear the picks on their response.",
       href: "/admin/responses?flag=orphaned_selection",
       linkLabel: "Review",
     });

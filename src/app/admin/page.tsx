@@ -43,9 +43,10 @@ const ALERTS_SHOWN = 6;
  * The admin hub (roadmap 4.1): the daily entry point.
  *
  * It answers "what needs me today?": what is wrong and where the responses
- * stand come first, then the queues as one strip of numbers, and the panels a
- * scheduler looks at less often sit closed under More. Every count links to the
- * list it came from, and the rail beside it carries the same live counts.
+ * stand come first, then the queues as one strip of numbers, then the panels a
+ * scheduler looks at less often (least staffed shifts, recent submissions,
+ * system status) side by side at the bottom. Every count links to the list it
+ * came from, and the rail beside it carries the same live counts.
  *
  * All the policy (what counts as a problem, how bad it is, what order it appears
  * in) lives in the pure `dashboard-view.ts`. This file only renders.
@@ -155,10 +156,10 @@ export default async function AdminPageRoute() {
                 notStarted={totals.notStarted}
               />
               <div className="ms-row ms-small ms-ov-legend">
-                <Link href="/admin/responses" className="ms-ov-key">
+                <Link href="/admin/responses?status=submitted" className="ms-ov-key">
                   {totals.submitted} submitted
                 </Link>
-                <Link href="/admin/non-responses" className="ms-ov-key ms-ov-key--draft">
+                <Link href="/admin/responses?status=draft" className="ms-ov-key ms-ov-key--draft">
                   {totals.draft} draft
                 </Link>
                 <Link href="/admin/non-responses" className="ms-ov-key ms-ov-key--rest">
@@ -196,7 +197,7 @@ export default async function AdminPageRoute() {
             </table>
 
             <h3 className="ms-subhead--ruled ms-ov-subhead">
-              Students to follow up <span className="ms-faint">on roster</span>
+              Students to follow up <span className="ms-faint">groups with an open window</span>
             </h3>
             <div className="ms-list">
               <div>
@@ -211,7 +212,9 @@ export default async function AdminPageRoute() {
               <div>
                 <span>No course schedule uploaded</span>
                 <span className="ms-faint">drafts</span>
-                <strong className="ms-list-end ms-num">{nudge.missingCourseSchedule}</strong>
+                <strong className="ms-list-end ms-num">
+                  {nudge.missingCourseScheduleEmails.length}
+                </strong>
               </div>
             </div>
             <div className="ms-row ms-ov-follow">
@@ -221,10 +224,10 @@ export default async function AdminPageRoute() {
                   label={`Copy the ${nudge.stalledDraftEmails.length} stalled`}
                 />
               )}
-              {nudge.neverStartedEmails.length > 0 && (
+              {nudge.allEmails.length > 0 && (
                 <CopyEmailsButton
-                  emails={nudge.neverStartedEmails}
-                  label={`Copy all ${nudge.neverStartedEmails.length}`}
+                  emails={nudge.allEmails}
+                  label={`Copy all ${nudge.allEmails.length}`}
                 />
               )}
               <span className="ms-faint ms-small">
@@ -276,137 +279,130 @@ export default async function AdminPageRoute() {
           )}
         </StatStrip>
 
-        {/* Looked at less often: closed until asked for. */}
-        <Disclosure
-          title="More"
-          summary="Least staffed shifts · Recent submissions · System status"
-        >
-          <div className="ms-masonry">
-            {coverage.cells.length > 0 && (
-              <Panel title="Least staffed shifts" aside="students who selected each shift">
-                <div className="ms-list ms-ov-cov">
-                  {coverage.cells.map((c) => (
-                    <div key={`${c.blockId}-${c.day}`}>
-                      <div className="ms-row ms-row--between">
-                        <span>
-                          {DAY_LABEL[c.day as Day]} {c.isOpen && <Pill tone="info">open</Pill>}{" "}
-                          {c.isClose && <Pill tone="info">close</Pill>}{" "}
-                          <span className="ms-muted">
-                            {formatTime(c.startMinutes)}–{formatTime(c.endMinutes)}
-                          </span>{" "}
-                          <span className="ms-faint ms-small">{c.positionName}</span>
-                        </span>
-                        <strong className={`ms-num ${takerText(c.takers)}`}>{c.takers}</strong>
-                      </div>
-                      <div className="ms-bar ms-bar--thin">
-                        <div
-                          className={`ms-bar-fill ${takerFill(c.takers)}`}
-                          style={{
-                            width: `${coverage.max > 0 ? (c.takers / coverage.max) * 100 : 0}%`,
-                          }}
-                        />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <p className="ms-help">
-                  The best staffed shift has {coverage.max}. Auto-assigned weekend shifts are not
-                  counted.
-                </p>
-              </Panel>
-            )}
-
-            <Panel
-              title="Recent submissions"
-              aside={<Link href="/admin/responses">All responses</Link>}
-            >
-              {view.recent.length === 0 ? (
-                <p className="ms-help">No submissions yet.</p>
-              ) : (
-                <div className="ms-list">
-                  {view.recent.map((r) => (
-                    <div key={r.email}>
-                      <Link href={`/admin/students/${encodeURIComponent(r.email)}`}>
-                        {r.displayName}
-                      </Link>
-                      <span className="ms-faint">{r.positionName ?? "no position"}</span>
-                      <span className="ms-list-end ms-faint ms-small">
-                        {since(r.submittedAt, now)}
+        {/* Looked at less often, so they come last. */}
+        <div className="ms-ov-panels">
+          {coverage.cells.length > 0 && (
+            <Panel title="Least staffed shifts" aside="students who selected each shift">
+              <div className="ms-list ms-ov-cov">
+                {coverage.cells.map((c) => (
+                  <div key={`${c.blockId}-${c.day}`}>
+                    <div className="ms-row ms-row--between">
+                      <span>
+                        {DAY_LABEL[c.day as Day]} {c.isOpen && <Pill tone="info">open</Pill>}{" "}
+                        {c.isClose && <Pill tone="info">close</Pill>}{" "}
+                        <span className="ms-muted">
+                          {formatTime(c.startMinutes)}–{formatTime(c.endMinutes)}
+                        </span>{" "}
+                        <span className="ms-faint ms-small">{c.positionName}</span>
                       </span>
+                      <strong className={`ms-num ${takerText(c.takers)}`}>{c.takers}</strong>
                     </div>
-                  ))}
-                </div>
-              )}
-              <div className="ms-ov-spark">
-                <Spark days={view.perDay} caption="submissions per day" />
+                    <div className="ms-bar ms-bar--thin">
+                      <div
+                        className={`ms-bar-fill ${takerFill(c.takers)}`}
+                        style={{
+                          width: `${coverage.max > 0 ? (c.takers / coverage.max) * 100 : 0}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                ))}
               </div>
+              <p className="ms-help">
+                The best staffed shift has {coverage.max}. Auto-assigned weekend shifts are not
+                counted.
+              </p>
             </Panel>
+          )}
 
-            <Panel
-              title="System status"
-              aside={
-                <ExternalLink href="https://stats.uptimerobot.com/iSpewSMtY1">
-                  Status page
-                </ExternalLink>
-              }
-            >
-              <div className="ms-list ms-ov-system">
-                <SystemRow
-                  label="Google Drive"
-                  href="/admin/drive"
-                  ok={snapshot.drive.connected}
-                  value={
-                    snapshot.drive.connected
-                      ? (snapshot.drive.email ?? "connected")
-                      : "not connected"
-                  }
-                  detail={
-                    snapshot.drive.lastOkAt
-                      ? `last upload worked ${since(snapshot.drive.lastOkAt, now)}`
-                      : "no upload yet"
-                  }
-                />
-                <SystemRow
-                  label="Responses sheet"
-                  ok={snapshot.sheet.lastSyncedAt !== null}
-                  value={
-                    snapshot.sheet.lastSyncedAt
-                      ? `synced ${since(snapshot.sheet.lastSyncedAt, now)}`
-                      : "never synced"
-                  }
-                  detail={snapshot.sheet.url ? "Open sheet" : undefined}
-                  detailHref={snapshot.sheet.url ?? undefined}
-                />
-                <SystemRow
-                  label="Email"
-                  href="/admin/email-settings"
-                  ok={snapshot.email.sendingEnabled}
-                  value={`sending ${snapshot.email.sendingEnabled ? "on" : "off"} · digest ${
-                    snapshot.email.digestEnabled ? "on" : "off"
-                  }`}
-                  detail={
-                    snapshot.email.digestLastRun
-                      ? `digest last ran ${since(snapshot.email.digestLastRun, now)}`
-                      : "digest has never run"
-                  }
-                />
-                <SystemRow
-                  label="Roster"
-                  href="/admin/roster"
-                  ok
-                  value={`${snapshot.roster.onRoster} on · ${snapshot.roster.offRoster} off`}
-                  detail={
-                    snapshot.roster.lastImport
-                      ? `imported ${since(snapshot.roster.lastImport.importedAt, now)} by ${
-                          snapshot.roster.lastImport.importedBy
-                        }`
-                      : "never imported"
-                  }
-                />
+          <Panel
+            title="Recent submissions"
+            aside={<Link href="/admin/responses">All responses</Link>}
+          >
+            {view.recent.length === 0 ? (
+              <p className="ms-help">No submissions yet.</p>
+            ) : (
+              <div className="ms-list">
+                {view.recent.map((r) => (
+                  <div key={r.email}>
+                    <Link href={`/admin/students/${encodeURIComponent(r.email)}`}>
+                      {r.displayName}
+                    </Link>
+                    <span className="ms-faint">{r.positionName ?? "no position"}</span>
+                    <span className="ms-list-end ms-faint ms-small">
+                      {since(r.submittedAt, now)}
+                    </span>
+                  </div>
+                ))}
               </div>
-            </Panel>
-          </div>
-        </Disclosure>
+            )}
+            <div className="ms-ov-spark">
+              <Spark days={view.perDay} caption="submissions per day" />
+            </div>
+          </Panel>
+
+          <Panel
+            title="System status"
+            aside={
+              <ExternalLink href="https://stats.uptimerobot.com/iSpewSMtY1">
+                Status page
+              </ExternalLink>
+            }
+          >
+            <div className="ms-list ms-ov-system">
+              <SystemRow
+                label="Google Drive"
+                href="/admin/drive"
+                ok={snapshot.drive.connected}
+                value={
+                  snapshot.drive.connected ? (snapshot.drive.email ?? "connected") : "not connected"
+                }
+                detail={
+                  snapshot.drive.lastOkAt
+                    ? `last upload worked ${since(snapshot.drive.lastOkAt, now)}`
+                    : "no upload yet"
+                }
+              />
+              <SystemRow
+                label="Responses sheet"
+                ok={snapshot.sheet.lastSyncedAt !== null}
+                value={
+                  snapshot.sheet.lastSyncedAt
+                    ? `synced ${since(snapshot.sheet.lastSyncedAt, now)}`
+                    : "never synced"
+                }
+                detail={snapshot.sheet.url ? "Open sheet" : undefined}
+                detailHref={snapshot.sheet.url ?? undefined}
+              />
+              <SystemRow
+                label="Email"
+                href="/admin/email-settings"
+                ok={snapshot.email.sendingEnabled}
+                value={`sending ${snapshot.email.sendingEnabled ? "on" : "off"} · digest ${
+                  snapshot.email.digestEnabled ? "on" : "off"
+                }`}
+                detail={
+                  snapshot.email.digestLastRun
+                    ? `digest last ran ${since(snapshot.email.digestLastRun, now)}`
+                    : "digest has never run"
+                }
+              />
+              <SystemRow
+                label="Roster"
+                href="/admin/roster"
+                ok
+                value={`${snapshot.roster.onRoster} on · ${snapshot.roster.offRoster} off`}
+                detail={
+                  snapshot.roster.lastImport
+                    ? `imported ${since(snapshot.roster.lastImport.importedAt, now)} by ${
+                        snapshot.roster.lastImport.importedBy
+                      }`
+                    : "never imported"
+                }
+              />
+            </div>
+          </Panel>
+        </div>
       </div>
     </AdminPage>
   );

@@ -24,6 +24,14 @@
 .ms-ls-rowlink {
   cursor: pointer;
 }
+/* Select mode: the checkbox column, and a picked row, tinted like the bar
+   above (it wins over the zebra and hover tints, which come earlier). */
+.ms-ls-pick {
+  width: 2rem;
+}
+.ms-ls-picked {
+  background: var(--ms-info-tint);
+}
 /* The name line of a row: the name, then its small marks, on one line. A long
    name is cut with an ellipsis (its title has it whole) so the marks never
    drop under it and every row is two lines tall. Stacked on a phone it wraps. */

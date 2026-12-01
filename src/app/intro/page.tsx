@@ -27,7 +27,7 @@ export default async function IntroPage() {
   const nav = await loadWizardNav(session.email, termId);
   const [{ cutoff }, changeRequestsEnabled] = await Promise.all([
     getTravelCutoff(termId),
-    getChangeRequestsEnabled(),
+    getChangeRequestsEnabled(termId),
   ]);
   const travelBy = formatCutoffDate(cutoff);
 

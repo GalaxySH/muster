@@ -1,8 +1,12 @@
 "use client";
 
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { saveResponseFilterDefaults } from "@/lib/admin/preferences-actions";
+import { ActionMessage, Button } from "@/components/admin/ui";
 import {
   FLAG_FILTER_OPTIONS,
+  NO_FILTERS_QUERY,
   NO_POSITION,
   REVIEW_FILTER_OPTIONS,
   STARTED_MODE_OPTIONS,
@@ -15,6 +19,9 @@ import {
  * response dashboard (roadmap 2.2). These live in the URL (not client state) so they
  * survive navigation into the per-student view and drive its prev/next walk. Search +
  * sort stay client-side in the table.
+ *
+ * An admin can save the current filters as their default: a bare
+ * /admin/responses then opens on them, and Reset filters returns to them.
  */
 export function ResponseFilterBar({
   groups,
@@ -27,6 +34,8 @@ export function ResponseFilterBar({
   started,
   startedDate,
   review,
+  current,
+  saved,
 }: {
   groups: { id: string; name: string }[];
   group?: string;
@@ -39,8 +48,27 @@ export function ResponseFilterBar({
   started?: string;
   startedDate?: string;
   review?: string;
+  /** The active filters, normalized (`serializeResponseFilters`). */
+  current: string;
+  /** This admin's saved default filters, null when they have none. */
+  saved: string | null;
 }) {
   const router = useRouter();
+  const [saving, startSaving] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const atDefaults = current === (saved ?? "");
+
+  function saveAsDefault() {
+    setError(null);
+    startSaving(async () => {
+      const result = await saveResponseFilterDefaults(current).catch(() => ({
+        ok: false as const,
+        error: "Those filters could not be saved.",
+      }));
+      if (result.ok) router.refresh();
+      else setError(result.error);
+    });
+  }
 
   function navigate(next: {
     group?: string;
@@ -52,6 +80,7 @@ export function ResponseFilterBar({
     startedDate?: string;
     review?: string;
   }) {
+    setError(null);
     const params = new URLSearchParams();
     const g = next.group ?? group ?? "";
     const p = next.position ?? position ?? "";
@@ -73,7 +102,8 @@ export function ResponseFilterBar({
       params.set("started", sm);
       if (sd) params.set("startedDate", sd);
     }
-    const qs = params.toString();
+    // With defaults saved, a bare URL would open on them, so "no filters" says so.
+    const qs = params.toString() || (saved ? NO_FILTERS_QUERY : "");
     router.push(qs ? `/admin/responses?${qs}` : "/admin/responses");
   }
 
@@ -177,6 +207,21 @@ export function ResponseFilterBar({
         />
         Show off-roster
       </label>
+
+      {!atDefaults && (
+        <>
+          <Button onClick={saveAsDefault} pending={saving} pendingLabel="Saving…">
+            Save as default
+          </Button>
+          <Button
+            variant="quiet"
+            onClick={() => router.push(saved ? `/admin/responses?${saved}` : "/admin/responses")}
+          >
+            Reset filters
+          </Button>
+        </>
+      )}
+      {error && <ActionMessage ok={false}>{error}</ActionMessage>}
     </div>
   );
 }

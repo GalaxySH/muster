@@ -4,6 +4,11 @@ import {
   applyResponseFilters,
   neighborFallbackFilters,
   serializeResponseFilters,
+  normalizeFilterQuery,
+  listFilterQuery,
+  defaultFiltersRedirect,
+  usableDefaultFilters,
+  NO_FILTERS_QUERY,
   FLAG_FILTER_OPTIONS,
   type ResponseFilters,
 } from "./response-filters";
@@ -504,5 +509,89 @@ describe("neighborFallbackFilters", () => {
       review: "todo",
       includeOffRoster: true,
     });
+  });
+});
+
+describe("normalizeFilterQuery", () => {
+  it("reorders known filters and drops the rest", () => {
+    expect(normalizeFilterQuery("review=todo&sort=group&group=g1&flag=bogus")).toBe(
+      "group=g1&review=todo",
+    );
+    expect(normalizeFilterQuery("started=before")).toBe("");
+    expect(normalizeFilterQuery("")).toBe("");
+  });
+});
+
+describe("listFilterQuery", () => {
+  it("is the active filters when there are any", () => {
+    expect(listFilterQuery({ group: "g1", filters: "none" })).toBe("group=g1");
+  });
+
+  it("keeps the no-filters choice so it survives the per-student round trip", () => {
+    expect(listFilterQuery({ filters: "none" })).toBe(NO_FILTERS_QUERY);
+    expect(listFilterQuery({})).toBe("");
+    expect(listFilterQuery({ filters: "junk" })).toBe("");
+  });
+});
+
+describe("defaultFiltersRedirect", () => {
+  const saved = "group=g1&review=todo";
+
+  it("does nothing without saved defaults", () => {
+    expect(defaultFiltersRedirect({}, null)).toBeNull();
+    expect(defaultFiltersRedirect({ sort: "flags" }, null)).toBeNull();
+  });
+
+  it("sends a bare visit to the defaults", () => {
+    expect(defaultFiltersRedirect({}, saved)).toBe(saved);
+  });
+
+  it("counts a sort-only URL as no filters, and keeps the sort", () => {
+    expect(defaultFiltersRedirect({ sort: "flags", dir: "desc" }, saved)).toBe(
+      "group=g1&review=todo&sort=flags&dir=desc",
+    );
+    // The default sort adds nothing.
+    expect(defaultFiltersRedirect({ sort: "name" }, saved)).toBe(saved);
+  });
+
+  it("lets any filter in the URL win, dashboard links included", () => {
+    expect(defaultFiltersRedirect({ status: "draft" }, saved)).toBeNull();
+    expect(defaultFiltersRedirect({ review: "todo" }, saved)).toBeNull();
+    expect(defaultFiltersRedirect({ flag: "any", sort: "flags" }, saved)).toBeNull();
+    expect(defaultFiltersRedirect({ all: "1" }, saved)).toBeNull();
+  });
+
+  it("leaves a half-set start date alone so its date picker stays up", () => {
+    expect(defaultFiltersRedirect({ started: "before" }, saved)).toBeNull();
+  });
+
+  it("honours the no-filters sentinel", () => {
+    expect(defaultFiltersRedirect({ filters: "none" }, saved)).toBeNull();
+  });
+
+  it("ignores blank filter params", () => {
+    expect(defaultFiltersRedirect({ group: " ", flag: "" }, saved)).toBe(saved);
+  });
+});
+
+describe("usableDefaultFilters", () => {
+  const term = { groupIds: ["g1"], positionIds: ["p1"] };
+
+  it("keeps defaults the working term can show", () => {
+    expect(usableDefaultFilters("group=g1&position=p1&review=todo", term)).toBe(
+      "group=g1&position=p1&review=todo",
+    );
+    expect(usableDefaultFilters("group=none&position=none", term)).toBe("group=none&position=none");
+  });
+
+  it("drops a group or position from another semester", () => {
+    expect(usableDefaultFilters("group=old&position=p0&flag=any", term)).toBe("flag=any");
+  });
+
+  it("is null when nothing is left, so a bare visit stays put", () => {
+    expect(usableDefaultFilters("position=p0", term)).toBeNull();
+    expect(usableDefaultFilters(null, term)).toBeNull();
+    const saved = usableDefaultFilters("group=old", term);
+    expect(defaultFiltersRedirect({}, saved)).toBeNull();
   });
 });
