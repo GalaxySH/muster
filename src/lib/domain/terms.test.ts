@@ -2,8 +2,6 @@ import { describe, it, expect } from "vitest";
 import {
   chooseWorkingTerm,
   newTermDefaults,
-  SYSTEM_MESSAGE_TONES,
-  systemMessageTone,
   TERM_ID_MAX,
   termSlug,
   validateNewTerm,
@@ -13,6 +11,7 @@ import {
   validateTermDetails,
   type TermDetails,
 } from "./terms";
+import { SYSTEM_MESSAGE_TONES } from "./system-message";
 
 const fall: TermDetails = {
   name: "Fall 2026",
@@ -41,14 +40,6 @@ describe("cleanTermDetails", () => {
       "Closed Friday.",
     );
     expect(cleanTermDetails({ ...fall, systemMessage: "  \n " }).systemMessage).toBe("");
-  });
-});
-
-describe("systemMessageTone", () => {
-  it("keeps a known tone and falls back to blue", () => {
-    expect(systemMessageTone("warning")).toBe("warning");
-    expect(systemMessageTone("purple")).toBe("info");
-    expect(systemMessageTone("")).toBe("info");
   });
 });
 

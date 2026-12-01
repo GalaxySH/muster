@@ -23,6 +23,7 @@ import {
 } from "./steps";
 import { isReturningStudent } from "./returner";
 import { getTerm } from "@/lib/terms/term-id";
+import type { SystemMessageTone } from "@/lib/domain/system-message";
 import { submissionOf } from "@/lib/terms/scope";
 
 export type FlowAccess =
@@ -37,6 +38,8 @@ export type FlowAccess =
       lockedAfterSubmit: boolean;
       /** The travel cutoff while travel alone stays open past the close, else null. */
       travelOpenUntil: Date | null;
+      /** The group's message for its members, shown on /me. Null when it has none. */
+      message: { text: string; tone: SystemMessageTone } | null;
     };
 
 export type FlowState =
@@ -148,6 +151,7 @@ export async function loadFlowState(email: string, termId: string): Promise<Flow
           canEdit: accessRaw.canEdit,
           lockedAfterSubmit: accessRaw.lockedAfterSubmit,
           travelOpenUntil: accessRaw.travelOpenUntil,
+          message: accessRaw.message,
         };
 
   const closes = await loadCloses(form.student.positionId, email, termId);

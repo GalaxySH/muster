@@ -47,8 +47,8 @@
   complete (the nightly backup cron is installed). The batch schedule email is
   removed (0.99, roadmap 6.1); a per-student, button-only schedule email replaces it
   (1.34). Next: the "Still open" loose ends.
-- **Version:** 1.68
-- **Last updated:** 2026-11-25
+- **Version:** 1.69
+- **Last updated:** 2026-11-30
 - **Owner:** Student Supervisor (scheduler) @ GDEC
 
 ---
@@ -1720,6 +1720,18 @@ live in `README.md` § "Before you start" as a pre-send checklist.
 ---
 
 ## Changelog
+- **1.69 (2026-11-30)** — **A message per group on `/me`.** Each row of the groups
+  table on `/admin/groups` has an "add message" link ("edit message" once one is
+  set) that opens a dialog with the text, the color and a preview, the same three
+  controls the Semester page has for the term's system message
+  (`SystemMessageFields`, now shared by both). `setGroupMessage` saves it. A
+  student in the group sees it on `/me` right under the term's system message, in
+  its own color; a student in no group sees only the term's. Empty text shows
+  nothing. Groups are not copied to a new semester, so neither are their messages.
+  The colors, the 1000 character limit and the check moved from `domain/terms.ts`
+  to `domain/system-message.ts`, which the term and the group both use. Migration
+  `0057` adds `groups.message` (varchar 1000, default empty) and
+  `groups.message_tone` (default `info`); additive, no data change.
 - **1.68 (2026-11-29)** — **The admin console works with an ad blocker on.** The 1.67
   console named its classes `ad-` (`ad-main`, `ad-body`, `ad-panel`...), and EasyList, the
   list uBlock Origin and most other blockers use, hides about twenty of those names on

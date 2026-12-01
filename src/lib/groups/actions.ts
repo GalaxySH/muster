@@ -25,6 +25,7 @@ import {
   type PickerStudent,
 } from "./data";
 import { parseEmailList } from "./parse-emails";
+import { validateSystemMessage } from "@/lib/domain/system-message";
 import { workingTermId } from "@/lib/terms/working";
 import { assignMembers, listUnsweptEmails, unassignMembers } from "./membership";
 
@@ -148,6 +149,32 @@ export async function setGroupLockAfterSubmit(
     .where(thisTermsGroup(id, await workingTermId()));
   revalidateGroups();
   revalidatePath("/availability");
+  return { ok: true };
+}
+
+/**
+ * Set the message a group's members see at the top of /me, under the term's
+ * own system message. Empty text turns it off.
+ */
+export async function setGroupMessage(
+  id: string,
+  textRaw: string,
+  tone: string,
+): Promise<ActionResult> {
+  const gate = await requireAdmin();
+  if (!gate.ok) return gate;
+
+  const message = String(textRaw ?? "").trim();
+  const error = validateSystemMessage(message, tone, "message");
+  if (error) return { ok: false, error };
+
+  const db = getDb();
+  await db
+    .update(groups)
+    .set({ message, messageTone: tone })
+    .where(thisTermsGroup(id, await workingTermId()));
+  revalidateGroups();
+  revalidatePath("/me");
   return { ok: true };
 }
 

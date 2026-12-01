@@ -21,6 +21,7 @@ import {
   type WindowState,
 } from "@/lib/domain/window";
 import { matchesStarted, type StartedMode } from "@/lib/domain/calendar-day";
+import { systemMessageTone, type SystemMessageTone } from "@/lib/domain/system-message";
 import { workingTermId } from "@/lib/terms/working";
 import { getTerm } from "@/lib/terms/term-id";
 import { submissionOf, memberOf } from "@/lib/terms/scope";
@@ -32,6 +33,9 @@ export interface GroupRow {
   opensAt: Date | null;
   closesAt: Date | null;
   lockAfterSubmit: boolean;
+  /** Shown to the group's members at the top of /me. Empty means no message. */
+  message: string;
+  messageTone: SystemMessageTone;
   isDefault: boolean;
   /** The term's test-accounts group, which is managed on /admin/test-users. */
   isTest: boolean;
@@ -71,6 +75,8 @@ export async function listGroups(): Promise<GroupRow[]> {
         opensAt: g.opensAt,
         closesAt: g.closesAt,
         lockAfterSubmit: g.lockAfterSubmit,
+        message: g.message,
+        messageTone: systemMessageTone(g.messageTone),
         isDefault: g.isDefault,
         isTest: g.kind === "test",
         memberCount: memberEmails.length,
@@ -121,6 +127,8 @@ export type StudentAccess =
        * window's close (the term's bypass, `travelOpenPastClose`). Null otherwise.
        */
       travelOpenUntil: Date | null;
+      /** The group's message for its members, or null when it has none. */
+      message: { text: string; tone: SystemMessageTone } | null;
     };
 
 /**
@@ -169,6 +177,7 @@ export async function resolveStudentAccess(
     canEdit: canEditSubmission(state, grp.lockAfterSubmit, submitted),
     lockedAfterSubmit: isLockedAfterSubmit(state, grp.lockAfterSubmit, submitted),
     travelOpenUntil: travelPastClose ? term.travelCutoff : null,
+    message: grp.message ? { text: grp.message, tone: systemMessageTone(grp.messageTone) } : null,
   };
 }
 

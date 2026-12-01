@@ -6,7 +6,8 @@ import { AdminPage } from "@/components/admin/AdminPage";
 import { Notice } from "@/components/admin/ui";
 import { TermDetailsForm } from "@/components/admin/TermDetailsForm";
 import { MakeCurrentPanel, StartSemesterPanel } from "@/components/admin/StartSemesterPanel";
-import { systemMessageTone, termNamesIn } from "@/lib/domain/terms";
+import { termNamesIn } from "@/lib/domain/terms";
+import { systemMessageTone } from "@/lib/domain/system-message";
 import { getLateTravelPolicy, getScheduleEmailConfig, getTravelCutoff } from "@/lib/settings";
 import {
   currentTermId,

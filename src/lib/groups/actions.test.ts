@@ -39,7 +39,7 @@ import { getDb } from "@/lib/db";
 import { requireAdmin, STALE_TERM_MESSAGE } from "@/lib/auth/require-admin";
 import { getDefaultAutoAssignEnabled, getDefaultGroup } from "./data";
 import { assignMembers, listUnsweptEmails } from "./membership";
-import { createGroup, runDefaultAssignmentSweep } from "./actions";
+import { createGroup, runDefaultAssignmentSweep, setGroupMessage } from "./actions";
 
 /** Stand-in for the drizzle handle: logs each insert and the values it carried. */
 function useDb() {
@@ -81,6 +81,49 @@ describe("createGroup", () => {
         values: expect.objectContaining({ termId: "test-term", name: "Late hires" }),
       },
     ]);
+  });
+});
+
+describe("setGroupMessage", () => {
+  /** Stand-in for the drizzle handle: logs what each update set. */
+  function useUpdates() {
+    const sets: unknown[] = [];
+    const db = {
+      update: () => ({
+        set: (values: unknown) => {
+          sets.push(values);
+          return { where: async () => undefined };
+        },
+      }),
+    };
+    vi.mocked(getDb).mockReturnValue(db as unknown as ReturnType<typeof getDb>);
+    return sets;
+  }
+
+  it("saves the trimmed text and its color", async () => {
+    const sets = useUpdates();
+    expect(await setGroupMessage("g1", "  Training is Friday.\n", "warning")).toEqual({ ok: true });
+    expect(sets).toEqual([{ message: "Training is Friday.", messageTone: "warning" }]);
+  });
+
+  it("saves empty text, which turns the message off", async () => {
+    const sets = useUpdates();
+    expect(await setGroupMessage("g1", "   ", "info")).toEqual({ ok: true });
+    expect(sets).toEqual([{ message: "", messageTone: "info" }]);
+  });
+
+  it("refuses long text and an unknown color without writing", async () => {
+    const sets = useUpdates();
+    expect((await setGroupMessage("g1", "x".repeat(1001), "info")).error).toMatch(/under 1000/);
+    expect((await setGroupMessage("g1", "Hi", "purple")).error).toMatch(/color/);
+    expect(sets).toEqual([]);
+  });
+
+  it("is admin only", async () => {
+    const sets = useUpdates();
+    vi.mocked(requireAdmin).mockResolvedValue({ ok: false, error: "Admins only." });
+    expect((await setGroupMessage("g1", "Hi", "info")).ok).toBe(false);
+    expect(sets).toEqual([]);
   });
 });
 

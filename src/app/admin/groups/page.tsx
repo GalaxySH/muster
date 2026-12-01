@@ -42,6 +42,8 @@ export default async function AdminGroupsPage() {
     opensAtMs: g.opensAt ? g.opensAt.getTime() : null,
     closesAtMs: g.closesAt ? g.closesAt.getTime() : null,
     lockAfterSubmit: g.lockAfterSubmit,
+    message: g.message,
+    messageTone: g.messageTone,
   }));
   const groupOptions = groups.map((g) => ({ id: g.id, name: g.name }));
 
