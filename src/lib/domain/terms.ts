@@ -5,6 +5,7 @@
  */
 
 import { isValidCloseRequirement, MAX_CLOSE_REQUIREMENT } from "./close-claims";
+import { validateSystemMessage, type SystemMessageTone } from "./system-message";
 
 /** The fields an admin edits on the Semester page. Dates are "YYYY-MM-DD". */
 export interface TermDetails {
@@ -19,16 +20,6 @@ export interface TermDetails {
   /** How many weekend closes a new Shift Lead starts on (PLAN §18a). */
   closeRequirement: number;
 }
-
-/** The card colours a system message can take: blue, green, yellow, red. */
-export const SYSTEM_MESSAGE_TONES = ["info", "success", "warning", "danger"] as const;
-export type SystemMessageTone = (typeof SYSTEM_MESSAGE_TONES)[number];
-
-/** A stored tone, or blue when the value is not one of the four. */
-export const systemMessageTone = (value: string): SystemMessageTone =>
-  (SYSTEM_MESSAGE_TONES as readonly string[]).includes(value)
-    ? (value as SystemMessageTone)
-    : "info";
 
 /**
  * The term a request works in (docs/semester-domains-plan.md §2.9). A selection
@@ -53,8 +44,6 @@ export const termSettingKey = (base: string, termId: string): string => `${base}
 
 export const TERM_NAME_MAX = 64;
 export const SCHEDULE_NOTE_MAX = 500;
-/** The column's width. */
-export const SYSTEM_MESSAGE_MAX = 1000;
 
 const isIsoDate = (value: string): boolean =>
   /^\d{4}-\d{2}-\d{2}$/.test(value) &&
@@ -91,12 +80,12 @@ export function validateTermDetails(details: TermDetails): string | null {
   if (details.scheduleNote.length > SCHEDULE_NOTE_MAX) {
     return `Keep the schedule note under ${SCHEDULE_NOTE_MAX} characters.`;
   }
-  if (details.systemMessage.length > SYSTEM_MESSAGE_MAX) {
-    return `Keep the system message under ${SYSTEM_MESSAGE_MAX} characters.`;
-  }
-  if (!SYSTEM_MESSAGE_TONES.includes(details.systemMessageTone)) {
-    return "Pick a color for the system message.";
-  }
+  const messageError = validateSystemMessage(
+    details.systemMessage,
+    details.systemMessageTone,
+    "system message",
+  );
+  if (messageError) return messageError;
   if (!isValidCloseRequirement(details.closeRequirement)) {
     return `Closes per Shift Lead must be a whole number from 0 to ${MAX_CLOSE_REQUIREMENT}.`;
   }

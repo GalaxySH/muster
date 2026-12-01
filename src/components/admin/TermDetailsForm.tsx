@@ -19,7 +19,7 @@
 import { useState, useTransition } from "react";
 import { useRenderedTermId } from "@/components/RenderedTerm";
 import { useRouter } from "next/navigation";
-import { Notice as StudentNotice } from "@/components/student/ui";
+import { SystemMessageFields } from "@/components/admin/SystemMessageFields";
 import { ActionMessage, Button, CheckRow, Field, Panel } from "@/components/admin/ui";
 import { saveTermDetails } from "@/lib/admin/term-actions";
 import { setLateTravelAccepted, setTravelAfterClose, setTravelCutoff } from "@/lib/admin/actions";
@@ -28,20 +28,10 @@ import { defaultTravelCutoff } from "@/lib/domain/travel";
 import { MAX_CLOSE_REQUIREMENT } from "@/lib/domain/close-claims";
 import {
   SCHEDULE_NOTE_MAX,
-  SYSTEM_MESSAGE_MAX,
-  SYSTEM_MESSAGE_TONES,
   TERM_NAME_MAX,
   cleanTermDetails,
-  type SystemMessageTone,
   type TermDetails,
 } from "@/lib/domain/terms";
-
-const TONE_LABELS: Record<SystemMessageTone, string> = {
-  info: "Blue",
-  success: "Green",
-  warning: "Yellow",
-  danger: "Red",
-};
 
 /** The term's travel cutoff as stored, and whether late travel is accepted. */
 export interface TravelSettings {
@@ -281,46 +271,15 @@ export function TermDetailsForm({
               onChange={(e) => set("scheduleNote", e.target.value)}
             />
           </Field>
-          <Field
+          <SystemMessageFields
+            idPrefix="term"
             label="System message"
-            htmlFor="term-system-message"
             help="Students see this at the top of their home page. Leave it empty to show no message."
-          >
-            <textarea
-              id="term-system-message"
-              className="ms-input--block"
-              value={draft.systemMessage}
-              maxLength={SYSTEM_MESSAGE_MAX}
-              rows={3}
-              onChange={(e) => set("systemMessage", e.target.value)}
-            />
-          </Field>
-          <div className="ms-su-narrow">
-            <Field label="Message color" htmlFor="term-message-tone">
-              <select
-                id="term-message-tone"
-                value={draft.systemMessageTone}
-                onChange={(e) => set("systemMessageTone", e.target.value as SystemMessageTone)}
-              >
-                {SYSTEM_MESSAGE_TONES.map((tone) => (
-                  <option key={tone} value={tone}>
-                    {TONE_LABELS[tone]}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          </div>
-          {draft.systemMessage.trim() && (
-            <div className="ms-field">
-              <span className="ms-label">Preview</span>
-              {/* The student design's own notice, as /me renders it. */}
-              <div className="sf-scope ms-su-preview">
-                <StudentNotice tone={draft.systemMessageTone} role="note">
-                  <p className="sf-prewrap">{draft.systemMessage.trim()}</p>
-                </StudentNotice>
-              </div>
-            </div>
-          )}
+            text={draft.systemMessage}
+            tone={draft.systemMessageTone}
+            onText={(text) => set("systemMessage", text)}
+            onTone={(tone) => set("systemMessageTone", tone)}
+          />
         </div>
       </section>
 

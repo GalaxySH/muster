@@ -17,7 +17,7 @@ import { getChangeRequestsEnabled } from "@/lib/settings";
 import { currentTermId } from "@/lib/terms/working";
 import { getTerm } from "@/lib/terms/term-id";
 import { getDb } from "@/lib/db";
-import { systemMessageTone } from "@/lib/domain/terms";
+import { systemMessageTone } from "@/lib/domain/system-message";
 import { APP_TIME_ZONE } from "@/lib/domain/time";
 import { formatCutoffDate } from "@/lib/domain/travel";
 
@@ -71,6 +71,11 @@ export default async function MePage() {
       {flow.onRoster && term.systemMessage && (
         <Notice tone={systemMessageTone(term.systemMessageTone)} role="note">
           <p className="sf-prewrap">{term.systemMessage}</p>
+        </Notice>
+      )}
+      {flow.onRoster && flow.access.kind === "windowed" && flow.access.message && (
+        <Notice tone={flow.access.message.tone} role="note">
+          <p className="sf-prewrap">{flow.access.message.text}</p>
         </Notice>
       )}
 

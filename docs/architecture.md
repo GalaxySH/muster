@@ -75,7 +75,13 @@ someone with no row was never part of that term.
   student-design `Notice` in that colour. The form's preview renders that same
   `Notice` (1.67; before that it was a console-styled `SystemMessage` card that no
   longer matched what students saw). Empty
-  means none, and a new term starts with none. Saving the details never
+  means none, and a new term starts with none. A group has a message of its own
+  (1.69, `groups.message` and `groups.messageTone`): `GroupMessageButton` in the
+  groups table opens it in the shared `Modal` and saves through
+  `setGroupMessage`; it reaches `/me` on the flow state (`access.message`, read
+  off the group row `resolveStudentAccess` already loads) and shows under the
+  term's. Both messages share their controls (`SystemMessageFields`) and their
+  rules (`domain/system-message.ts`). Saving the details never
   moves the travel cutoff, even when the first day changes. The travel cutoff
   and the late-travel toggle sit in the same details card (1.63) and save with
   it, through their own actions (`setTravelCutoff`, `setLateTravelAccepted`). The

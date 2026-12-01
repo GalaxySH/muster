@@ -14,6 +14,8 @@ import {
   deleteGroup,
 } from "@/lib/groups/actions";
 import { CopyEmailsButton } from "@/components/admin/CopyEmailsButton";
+import { GroupMessageButton } from "@/components/admin/GroupMessageButton";
+import type { SystemMessageTone } from "@/lib/domain/system-message";
 import { ActionMessage, Button, Panel, Pill, VisuallyHidden } from "@/components/admin/ui";
 
 export interface GroupView {
@@ -26,6 +28,8 @@ export interface GroupView {
   opensAtMs: number | null;
   closesAtMs: number | null;
   lockAfterSubmit: boolean;
+  message: string;
+  messageTone: SystemMessageTone;
 }
 
 /** Group list with inline window scheduling, rename, create, and delete (PLAN §13). */
@@ -184,6 +188,12 @@ function GroupRow({ group }: { group: GroupView }) {
                 make default
               </button>
             )}
+            <GroupMessageButton
+              groupId={group.id}
+              groupName={group.name}
+              message={group.message}
+              tone={group.messageTone}
+            />
           </span>
         )}
       </td>

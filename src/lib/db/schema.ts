@@ -217,6 +217,10 @@ export const groups = mysqlTable(
     // locks (read-only) once a student finalizes; they can't edit after submit
     // (PLAN.md §13). Default false preserves edit-until-close behavior.
     lockAfterSubmit: boolean("lock_after_submit").notNull().default(false),
+    // Shown to the group's members at the top of /me, under the term's own
+    // system message. Empty means no message.
+    message: varchar("message", { length: 1000 }).notNull().default(""),
+    messageTone: varchar("message_tone", { length: 16 }).notNull().default("info"),
     isDefault: boolean("is_default").notNull().default(false),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },

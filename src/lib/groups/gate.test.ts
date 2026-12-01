@@ -37,6 +37,7 @@ const openWindow = () =>
     canEdit: true,
     lockedAfterSubmit: false,
     travelOpenUntil: null,
+    message: null,
   });
 
 const lockedWindow = () =>
@@ -51,6 +52,7 @@ const lockedWindow = () =>
     canEdit: false,
     lockedAfterSubmit: true,
     travelOpenUntil: null,
+    message: null,
   });
 
 const closedWindow = (travelOpenUntil: Date | null) =>
@@ -65,6 +67,7 @@ const closedWindow = (travelOpenUntil: Date | null) =>
     canEdit: false,
     lockedAfterSubmit: false,
     travelOpenUntil,
+    message: null,
   });
 
 beforeEach(() => {
