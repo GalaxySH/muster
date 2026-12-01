@@ -27,7 +27,9 @@ function renderInRoot(theme: "light" | "dark" | null) {
   return container.querySelector<HTMLElement>(".ms")!;
 }
 
-const button = () => screen.getByRole("button", { name: "Dark mode" });
+const button = () => screen.getByRole("button", { name: /^Switch to (dark|light) mode$/ });
+/** The button names the theme a click switches to, so it reads "light" while dark is on. */
+const showsDark = () => button().getAttribute("aria-label") === "Switch to light mode";
 
 describe("ThemeToggle", () => {
   beforeEach(() => {
@@ -40,9 +42,15 @@ describe("ThemeToggle", () => {
     delete window.matchMedia;
   });
 
-  it("shows the saved theme as pressed or not", () => {
+  it("names what a click does for the saved theme", () => {
     renderInRoot("dark");
-    expect(button().getAttribute("aria-pressed")).toBe("true");
+    expect(button().getAttribute("aria-label")).toBe("Switch to light mode");
+    expect(button().getAttribute("title")).toBe("Switch to light mode");
+  });
+
+  it("offers dark mode while light is on", () => {
+    renderInRoot("light");
+    expect(button().getAttribute("aria-label")).toBe("Switch to dark mode");
   });
 
   it("turns dark on at once and saves it", async () => {
@@ -51,7 +59,7 @@ describe("ThemeToggle", () => {
 
     await user.click(button());
     expect(root.getAttribute("data-theme")).toBe("dark");
-    expect(button().getAttribute("aria-pressed")).toBe("true");
+    expect(showsDark()).toBe(true);
     expect(saveAdminTheme).toHaveBeenCalledWith("dark");
   });
 
@@ -60,7 +68,7 @@ describe("ThemeToggle", () => {
     const user = userEvent.setup();
     const root = renderInRoot(null);
 
-    await waitFor(() => expect(button().getAttribute("aria-pressed")).toBe("true"));
+    await waitFor(() => expect(showsDark()).toBe(true));
     await user.click(button());
     expect(root.getAttribute("data-theme")).toBe("light");
     expect(saveAdminTheme).toHaveBeenCalledWith("light");
@@ -73,7 +81,7 @@ describe("ThemeToggle", () => {
 
     await user.click(button());
     await waitFor(() => expect(root.hasAttribute("data-theme")).toBe(false));
-    expect(button().getAttribute("aria-pressed")).toBe("false");
+    expect(showsDark()).toBe(false);
     expect(screen.getByRole("status").textContent).toBe("Could not save the theme.");
   });
 
@@ -84,6 +92,6 @@ describe("ThemeToggle", () => {
 
     await user.click(button());
     await waitFor(() => expect(root.getAttribute("data-theme")).toBe("dark"));
-    expect(button().getAttribute("aria-pressed")).toBe("true");
+    expect(showsDark()).toBe(true);
   });
 });

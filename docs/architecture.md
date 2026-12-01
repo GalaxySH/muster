@@ -547,7 +547,7 @@ value = the-value-read, or insert-if-absent for the first run; 0 affected rows =
 race) before calling `runChangeDigest`, so two processes on one DB cannot double-send.
 `POST /api/cron/change-digest` with `Authorization: Bearer $CRON_SECRET` remains as a
 **manual fallback trigger** (it bypasses due-check + claim deliberately; unset secret ⇒
-the route refuses; docs/deploy.md §7).
+the route refuses; docs/deploy.md, Server prerequisites step 7).
 The shared `DAY_LABEL` map now lives in `domain/types.ts` (grids, exports, emails).
 
 **A request can span several days, and admins can edit or delete one (1.33).** The day
@@ -1631,7 +1631,8 @@ or auth check changed with it.
   `prefers-color-scheme: dark`; the two copies are kept identical by
   `app/admin-theme.test.ts`, which also checks the contrast pairs in both themes.
   `AdminPage` renders `data-theme` from the admin's saved preference (no flash), and
-  `ThemeToggle` in the top bar flips it and saves it (`saveAdminTheme`). A new colour
+  `ThemeToggle` in the top bar flips it and saves it (`saveAdminTheme`); its name says
+  what a click does ("Switch to light mode" / "Switch to dark mode"). A new colour
   needs a dark value too; a grid-only colour gets its dark override in `admin-grid.css`.
 - **Page patterns.** Lists share one pattern, a toolbar over a dense table
   (`ResponseList` is the model); Missing responses is one table with a heading row per

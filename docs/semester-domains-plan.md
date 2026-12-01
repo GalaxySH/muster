@@ -391,7 +391,7 @@ from here on:
   is always the current term. For an admin it is the term they have selected, or
   the current term when they have selected none.
 
-**One resolver.** `currentTermId()` and `currentTerm()` in `lib/terms/current.ts`
+**One resolver.** `currentTermId()` and `currentTerm()` in `lib/terms/current.ts` (now `lib/terms/working.ts`)
 become `workingTermId()` and `workingTerm()`, and every loader and action that
 calls them today keeps calling them. That is the whole of how a page or an action
 learns its term: no route segment, no form field, no second source. The rename is
@@ -574,7 +574,7 @@ requires every insert to supply it.
 
 Both migrations are rehearsed against a restored copy of last night's
 production backup before tagging, with the troubleshooting probe from
-`docs/deploy.md` §5.
+`docs/deploy.md` (Server prerequisites, step 5).
 
 ## 5. Phases
 
@@ -810,7 +810,7 @@ left with a single caller, and update `CLAUDE.md`'s current-state section.
   a term enrolls every test account in the new term's test group.
 - A student can never read or write an earlier term, whatever cookie they send
   (§2.9). An admin can, after selecting it.
-- `scripts/generate-availability.ts` and `tune-schedule-params.ts` need the term
+- `src/scripts/generate-availability.ts` and `tune-schedule-params.ts` need the term
   in their inserts and snapshot shape.
 - A missing or dangling `current_term_id` must fail closed: student forms lock
   and the admin hub shows an alert. It must never fall back to "all terms".

@@ -257,7 +257,7 @@ em dashes and read naturally.
   `musteru`) is **DML-only**; only the one-shot `migrate` service
   (`MIGRATE_DATABASE_URL`, `musterm`) can change schema.
 - `drizzle-kit migrate` exits 1 **silently** on SQL errors; see `docs/deploy.md`
-  ("Server prerequisites", "If migrate fails or hangs").
+  ("Server prerequisites" step 5, and "If migrate fails or hangs").
 - The host Apache terminates TLS (`apache/muster.conf`) and proxies to the app on
   loopback-only `127.0.0.1:3000`. No proxy or DB container in prod; local dev uses
   `compose.dev.yaml`. Health: `GET /api/health`. Backups: `ops/backup/backup-mariadb.sh`.

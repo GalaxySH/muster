@@ -165,7 +165,7 @@ render on the admin per-student page (§10) and are batched into a **daily diges
 of the current semester's new requests (1.61) to the admin-configured recipients (0.47), sent by the **in-app scheduler** (0.75: due
 daily at 7:00 America/Chicago, atomic claim on the last-run stamp, downtime catch-up;
 no host setup). The token-authenticated `POST /api/cron/change-digest` (`CRON_SECRET`)
-remains as a manual fallback trigger (docs/deploy.md §7). An admin toggle on
+remains as a manual fallback trigger (docs/deploy.md, Server prerequisites step 7). An admin toggle on
 `/admin/change-requests` (1.12, on by default) controls only whether it's advertised
 to students: off drops the `/me` card and points the `/intro` copy at email instead,
 but `/change-requests` itself and the admin queue stay reachable.
@@ -1792,7 +1792,13 @@ live in `README.md` § "Before you start" as a pre-send checklist.
     the page mentions it.
   - *Dark mode.* Highlighted text in the schedule email previews (an email's
     `<mark>` becomes a light yellow span) inherited the dark theme's light ink and
-    vanished; text on it now uses `--ms-on-highlight`.
+    vanished; text on it now uses `--ms-on-highlight`. The theme button in the top
+    bar was named "Dark mode" in both themes; its name and tooltip now say what a
+    click does ("Switch to light mode" / "Switch to dark mode"), with a moon or a
+    plain sun (`faSunBright`; `faSun` read as a gear), and no `aria-pressed`.
+  - *Docs.* The `docs/deploy.md` "§5"/"§7" references (that file has no numbered
+    sections) now name "Server prerequisites" step 5 or 7, and two stale paths in
+    `docs/semester-domains-plan.md` point at the current files.
 - **1.69 (2026-11-30)** — **A message per group on `/me`.** Each row of the groups
   table on `/admin/groups` has an "add message" link ("edit message" once one is
   set) that opens a dialog with the text, the color and a preview, the same three
@@ -4069,7 +4075,7 @@ live in `README.md` § "Before you start" as a pre-send checklist.
   from the v0.71 `change_digest_last_run` stamp. While enabled but unhealthy the card
   goes danger-toned, titles the specific failure ("the daily job has not run yet" /
   "has stopped running" / "the server cannot send it"), and shows the **crontab setup
-  steps** (verbatim from docs/deploy.md §7) until the job's first recorded run; a
+  steps** (verbatim from docs/deploy.md, Server prerequisites step 7) until the job's first recorded run; a
   **"Last run"** line renders always. `DIGEST_STALE_HOURS` moved out of
   `dashboard-view.ts` into the new module so the hub and the settings page share one
   staleness threshold.
@@ -4394,7 +4400,7 @@ live in `README.md` § "Before you start" as a pre-send checklist.
   (stamps `digestSentAt` only after a successful send; every skip leaves rows unstamped
   so requests are never silently lost), triggered by host cron via the
   token-authenticated `POST /api/cron/change-digest` (new `CRON_SECRET` env; unset ⇒ the
-  route always refuses; crontab example in docs/deploy.md §7). Refactor while touching:
+  route always refuses; crontab example in docs/deploy.md, Server prerequisites step 7). Refactor while touching:
   the `DAY_LABEL` map moved to `domain/types.ts`, replacing four identical copies.
 - **0.47 (2026-07-10)** — **Schedule-change digest settings (roadmap 3.1 prep).**
   `/admin/email-settings` gains a second panel (`DigestSettingsPanel`): an on/off toggle
@@ -4614,7 +4620,7 @@ live in `README.md` § "Before you start" as a pre-send checklist.
   (§15).** Found during first boot: the deliberately DROP-less app account made
   migration `0006` (`DROP TABLE form_windows`) fail — silently, because
   `drizzle-kit migrate` swallows SQL errors (exit 1, no message; a troubleshooting
-  note is now in `docs/deploy.md` §5). Rather than granting DROP to the app, the
+  note is now in `docs/deploy.md` (Server prerequisites, step 5)). Rather than granting DROP to the app, the
   compose `migrate` service now uses its own `MIGRATE_DATABASE_URL` (account
   `musterm`, ALL on `muster.*`) while the runtime `DATABASE_URL` account (`musteru`)
   is trimmed to `SELECT/INSERT/UPDATE/DELETE` — the internet-facing process can never
