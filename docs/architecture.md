@@ -1703,6 +1703,11 @@ One version names a release, in three places that must agree: `package.json`'s
   `next.config.ts` inlines it into the bundle through `env`, so the running container
   needs nothing. Local dev, a manual `docker compose up` and an untagged commit leave it
   empty and show package.json's version.
+- **Bumps keep the install cached.** The Dockerfile's `deps` stage installs from
+  copies of `package.json` and the lockfile whose `version` the `manifest` stage sets
+  to `0.0.0`, so a release that only bumps the version reuses the cached `npm ci`
+  layer (v1.72, the first bump, re-ran it and took a 13-minute deploy). The builder
+  stage's `COPY . .` puts the real files back before `next build`.
 - **Drift guards.** `src/lib/version.test.ts` fails CI when PLAN.md's Version line and
   package.json disagree. The Deploy workflow fails a tag push whose tag does not match
   package.json at that commit, before anything reaches the server; a manual run (a

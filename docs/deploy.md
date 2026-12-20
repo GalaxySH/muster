@@ -175,7 +175,9 @@ page shows it:
 | the git tag that deploys it | `vX.Y` (`vX.Y.Z`) | `v1.72` |
 
 Bump `package.json`, the lockfile and PLAN.md in the same change as the Changelog
-entry (CI's `src/lib/version.test.ts` fails if PLAN.md and package.json differ). Then,
+entry (CI's `src/lib/version.test.ts` fails if PLAN.md and package.json differ). A
+bump alone doesn't re-run the image's `npm ci`: the Dockerfile's `manifest` stage
+blanks the version before the install layer sees the files. Then,
 once it is on `main`, tag that version:
 
 ```bash
