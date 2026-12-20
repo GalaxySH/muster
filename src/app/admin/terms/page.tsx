@@ -6,9 +6,15 @@ import { AdminPage } from "@/components/admin/AdminPage";
 import { Notice } from "@/components/admin/ui";
 import { TermDetailsForm } from "@/components/admin/TermDetailsForm";
 import { MakeCurrentPanel, StartSemesterPanel } from "@/components/admin/StartSemesterPanel";
+import { WelcomeTextPanel } from "@/components/admin/WelcomeTextPanel";
 import { termNamesIn } from "@/lib/domain/terms";
 import { systemMessageTone } from "@/lib/domain/system-message";
-import { getLateTravelPolicy, getScheduleEmailConfig, getTravelCutoff } from "@/lib/settings";
+import {
+  getLateTravelPolicy,
+  getScheduleEmailConfig,
+  getTravelCutoff,
+  getWelcomeText,
+} from "@/lib/settings";
 import {
   currentTermId,
   listOtherTermNames,
@@ -21,8 +27,9 @@ export const metadata: Metadata = { title: "Semester" };
 
 /**
  * Admin: the working semester's own details (docs/semester-domains-plan.md
- * §2.1): its name, dates, new hire date, schedule note, system message and travel cutoff. Below
- * them, starting a new semester, which always acts on the current one.
+ * §2.1): its name, dates, new hire date, schedule note, system message and travel cutoff. Then
+ * the welcome screen's text, which is the same for every semester. Below them, starting a new
+ * semester, which always acts on the current one.
  */
 export default async function AdminTermPage() {
   const session = await getAppSession();
@@ -30,18 +37,27 @@ export default async function AdminTermPage() {
   if (!session.isAdmin) redirect("/me");
 
   const termId = await workingTermId();
-  const [term, travelCutoff, lateTravelPolicy, scheduleEmail, otherNames, allTerms, currentId] =
-    await Promise.all([
-      workingTerm(),
-      getTravelCutoff(termId),
-      getLateTravelPolicy(termId),
-      getScheduleEmailConfig(),
-      listOtherTermNames(),
-      listTerms(),
-      // The current semester, not the working one: starting a new semester
-      // closes the one students are filling in, whichever is selected here.
-      currentTermId(),
-    ]);
+  const [
+    term,
+    travelCutoff,
+    lateTravelPolicy,
+    scheduleEmail,
+    welcome,
+    otherNames,
+    allTerms,
+    currentId,
+  ] = await Promise.all([
+    workingTerm(),
+    getTravelCutoff(termId),
+    getLateTravelPolicy(termId),
+    getScheduleEmailConfig(),
+    getWelcomeText(),
+    listOtherTermNames(),
+    listTerms(),
+    // The current semester, not the working one: starting a new semester
+    // closes the one students are filling in, whichever is selected here.
+    currentTermId(),
+  ]);
   const current = allTerms.find((t) => t.id === currentId) ?? { id: currentId, name: currentId };
   const isCurrent = term.id === currentId;
   // A saved schedule email that still names another semester would go out wrong.
@@ -87,6 +103,7 @@ export default async function AdminTermPage() {
             afterClose: term.travelAfterClose,
           }}
         />
+        <WelcomeTextPanel text={welcome.text} isCustom={welcome.isCustom} />
         {!isCurrent && (
           <MakeCurrentPanel working={{ id: term.id, name: term.name }} current={current} />
         )}
