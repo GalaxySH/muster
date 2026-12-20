@@ -25,6 +25,9 @@ WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
+# The release tag (e.g. v1.72), passed by compose from the deploy script. The
+# build inlines it into the footer; empty falls back to package.json's version.
+ARG APP_RELEASE_TAG=""
 RUN npm run build
 
 # --- runner: minimal runtime image serving the standalone output ---

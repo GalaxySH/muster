@@ -1506,6 +1506,8 @@ The student pages have their own look, separate from the admin console's.
   is listed by region so it leaves the tools out. A component both sides render
   (`EvidenceThumb`, `TravelDateRange`'s stacked layout, `Modal`) keeps its own look
   there, drawn from the `--color-*` tokens in `globals.css`.
+- **Footer.** `StudentPage` ends every page with a quiet `.sf-footer`, the app version
+  (see "App version"), centred under `<main>`.
 - **Primitives.** `components/student/ui.tsx` (no hooks, usable from server pages):
   `Button`, `ButtonLink`, `Card`, `Notice`, `Pill`, `ActionBar`, `StepActions` (the
   Back and gated Continue bar every step shares), `StatusLine`, `VisuallyHidden`.
@@ -1553,8 +1555,8 @@ or auth check changed with it.
   `ad`, `ads`, `advert` or `sponsor` name; `app/no-ad-classes.test.ts` fails on one.
 - **The shell.** `AdminPage` is what every admin page renders in: a skip link, the
   section rail (`AdminNav`), a sticky top bar holding `AdminTools` (student finder,
-  semester switcher, the other-semester banner, the signed-in email and Sign out), and
-  `<main>`. Props: `title` (the page's one `<h1>`; a student's page draws its own and
+  semester switcher, the other-semester banner, the signed-in email and Sign out),
+  `<main>`, and a quiet `.ms-footer` with the app version (see "App version"). Props: `title` (the page's one `<h1>`; a student's page draws its own and
   leaves it out), `description` (one line under it), `back` (the list the page was
   opened from), `actions` (right of the title), `width` (`full` for tables, the
   overview, a student's page and the schedule; `form` for pages that are mostly
@@ -1682,6 +1684,30 @@ or auth check changed with it.
   `.admin-nav-*`, `.app-header`, `.stack-table*`, `.zebra-table`, `.ruled-table`,
   `.hover-table`, `.btn-hover`, `.flags-expanded`, `.avail-grid*`,
   `.response-actionbar`, `.response-identity`.
+
+## App version (1.72)
+
+One version names a release, in three places that must agree: `package.json`'s
+`version` (`1.72.0`), PLAN.md's Version line (`1.72`) and the git tag that deploys it
+(`v1.72`). A patch release is `1.72.1` / `1.72.1` / `v1.72.1`.
+
+- **What the footers show.** `APP_VERSION` from `src/lib/version.ts`, rendered by both
+  shells (`.sf-footer` in `StudentPage`, `.ms-footer` in `AdminPage`) as "Muster v1.72".
+  `resolveAppVersion` is the pure rule: a well-formed release tag (`vX.Y` or `vX.Y.Z`)
+  is shown as it is; anything else, or none, falls back to package.json, with a `.0`
+  patch dropped so it reads like a tag.
+- **How the tag gets in.** Nothing reads git or GitHub at runtime. The deploy script
+  (`ops/deploy/muster-deploy.sh`) finds the newest well-formed `v*` tag on the commit it
+  checked out and passes it as `APP_RELEASE_TAG` to `docker compose up --build`;
+  compose hands it to the Dockerfile's builder stage as a build arg, and
+  `next.config.ts` inlines it into the bundle through `env`, so the running container
+  needs nothing. Local dev, a manual `docker compose up` and an untagged commit leave it
+  empty and show package.json's version.
+- **Drift guards.** `src/lib/version.test.ts` fails CI when PLAN.md's Version line and
+  package.json disagree. The Deploy workflow fails a tag push whose tag does not match
+  package.json at that commit, before anything reaches the server; a manual run (a
+  rollback to an older tag) skips that check. The bump itself is in `docs/deploy.md`,
+  "Releasing".
 
 ## Groups & form-windows layering (`src/lib/groups/` + `src/components/admin/`)
 

@@ -20,6 +20,9 @@ services:
       target: builder
       secrets:
         - fa_token
+      # Same arg as `app`, so the shared builder stage is built once.
+      args:
+        APP_RELEASE_TAG: ${APP_RELEASE_TAG:-}
     command: npx drizzle-kit migrate
     network_mode: host
     security_opt:
@@ -38,6 +41,10 @@ services:
       target: runner
       secrets:
         - fa_token
+      # The release tag the footer shows, set by ops/deploy/muster-deploy.sh.
+      # Unset (a manual `docker compose up`) falls back to package.json.
+      args:
+        APP_RELEASE_TAG: ${APP_RELEASE_TAG:-}
     restart: unless-stopped
     # Host networking: shares the host network namespace so 127.0.0.1 IS the
     # host — that's how it reaches the central MariaDB as the localhost-only
