@@ -4,16 +4,23 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useRenderedTermId } from "@/components/RenderedTerm";
 import { setDefaultAutoAssign, runDefaultAssignmentSweep } from "@/lib/groups/actions";
-import { ActionMessage, Button, CheckRow, SettingRow } from "@/components/admin/ui";
+import { ActionMessage, Button, CheckRow, Notice, SettingRow } from "@/components/admin/ui";
 
 /**
  * The default-assignment toggle + batch "Save" sweep (PLAN §13). The toggle only
  * governs whether ungrouped students are swept into the default group; the sweep
  * runs on Save and skips anyone already grouped or already auto-assigned. With it
  * on, a roster import into the current term also places its new people
- * (`placeNewMembers`).
+ * (`placeNewMembers`). That only happens in the current term, so the toggle is
+ * locked while another term is selected; Save still sweeps the selected term.
  */
-export function DefaultAssignmentPanel({ initialEnabled }: { initialEnabled: boolean }) {
+export function DefaultAssignmentPanel({
+  initialEnabled,
+  isCurrentTerm,
+}: {
+  initialEnabled: boolean;
+  isCurrentTerm: boolean;
+}) {
   const router = useRouter();
   const termId = useRenderedTermId();
   const [enabled, setEnabled] = useState(initialEnabled);
@@ -24,7 +31,7 @@ export function DefaultAssignmentPanel({ initialEnabled }: { initialEnabled: boo
     setEnabled(next);
     setMsg(null);
     startTransition(async () => {
-      const res = await setDefaultAutoAssign(next);
+      const res = await setDefaultAutoAssign(next, termId);
       if (!res.ok) {
         setEnabled(!next);
         setMsg({ ok: false, text: res.error ?? "Failed." });
@@ -64,11 +71,14 @@ export function DefaultAssignmentPanel({ initialEnabled }: { initialEnabled: boo
       }
     >
       <div className="ms-su-setting-control">
+        {!isCurrentTerm && (
+          <Notice tone="warning">Auto-assign only works in the current semester.</Notice>
+        )}
         <CheckRow label="Auto-assign ungrouped students to the default group">
           <input
             type="checkbox"
             checked={enabled}
-            disabled={pending}
+            disabled={pending || !isCurrentTerm}
             onChange={(e) => toggle(e.target.checked)}
           />
         </CheckRow>

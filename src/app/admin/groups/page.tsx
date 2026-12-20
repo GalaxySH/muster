@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getAppSession } from "@/lib/auth/session";
 import { listGroups, getDefaultAutoAssignEnabled } from "@/lib/groups/data";
 import { positionOptions } from "@/lib/positions/data";
-import { workingTermId } from "@/lib/terms/working";
+import { currentTermId, workingTermId } from "@/lib/terms/working";
 import { GroupWindowsTable } from "@/components/admin/GroupWindowsTable";
 import { DefaultAssignmentPanel } from "@/components/admin/DefaultAssignmentPanel";
 import { StudentAssigner } from "@/components/admin/StudentAssigner";
@@ -24,11 +24,13 @@ export default async function AdminGroupsPage() {
   if (!session) redirect("/signin?callbackUrl=/admin/groups");
   if (!session.isAdmin) redirect("/me");
 
-  const [groups, autoAssignEnabled, highDemandMarks, positions] = await Promise.all([
+  const termId = await workingTermId();
+  const [groups, autoAssignEnabled, highDemandMarks, positions, currentId] = await Promise.all([
     listGroups(),
     getDefaultAutoAssignEnabled(),
     getHighDemandMarksEnabled(),
-    positionOptions(await workingTermId()),
+    positionOptions(termId),
+    currentTermId(),
   ]);
 
   // Dates → epoch ms so the client can render them in the admin's local timezone.
@@ -63,7 +65,10 @@ export default async function AdminGroupsPage() {
           summary={`Popular shift marks ${highDemandMarks ? "shown" : "hidden"} · Default assignment ${autoAssignEnabled ? "on" : "off"}`}
         >
           <PopularShiftsPanel initialEnabled={highDemandMarks} />
-          <DefaultAssignmentPanel initialEnabled={autoAssignEnabled} />
+          <DefaultAssignmentPanel
+            initialEnabled={autoAssignEnabled}
+            isCurrentTerm={termId === currentId}
+          />
         </PageSettings>
 
         <GroupWindowsTable groups={groupViews} />

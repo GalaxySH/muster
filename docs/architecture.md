@@ -597,8 +597,10 @@ manual unassign isn't re-grabbed). Group assignment is **persisted** — written
 admin (picker / pasted emails), the sweep, or `placeNewMembers` (`membership.ts`, plain),
 which the roster import calls in its transaction for everyone new to the term: when the
 import's term is the current one and the toggle is on, they land in the default group,
-marked auto. An import into another term places nobody. A future self-add flow would
-call the same function. **Test accounts are
+marked auto. An import into another term places nobody, so `/admin/roster` warns
+there and the toggle on `/admin/groups` is locked (`setDefaultAutoAssign` refuses
+outside the current term; Save still sweeps the selected one). A future self-add flow
+would call the same function. **Test accounts are
 locked to the test-accounts group:** `canJoinGroup` in `membership.ts` (pure) lets a
 synthetic address into the group of kind `test` and nowhere else, and nobody else into
 it. `assignStudents`, `unassignStudents` and the sweep quietly skip whoever it refuses

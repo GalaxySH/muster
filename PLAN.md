@@ -1732,7 +1732,11 @@ live in `README.md` § "Before you start" as a pre-send checklist.
   replaces the dormant `applyDefaultGroupOnSelfAdd` hook, which a future self-add flow
   would call instead. The import summary (`placedInDefaultGroup`) shows the count on
   `/admin/roster` and in the CLI. The toggle's settings key moved to
-  `lib/groups/constants.ts` for the same reason.
+  `lib/groups/constants.ts` for the same reason. While another semester is selected,
+  `/admin/roster` warns that new students there need assigning by hand, and the
+  toggle on `/admin/groups` is locked with a short warning; `setDefaultAutoAssign`
+  now takes the rendered term and refuses unless it is the current one. Save still
+  sweeps the selected semester.
 - **1.70 (2026-12-01)** — **Console batch: select and email, default filters, help.**
   - *Responses, select mode.* A Select toggle in the list's toolbar adds a checkbox
     to each row (and "select all shown" in the header); a row click then picks

@@ -27,7 +27,7 @@ import {
 } from "./data";
 import { parseEmailList } from "./parse-emails";
 import { validateSystemMessage } from "@/lib/domain/system-message";
-import { workingTermId } from "@/lib/terms/working";
+import { currentTermId, workingTermId } from "@/lib/terms/working";
 import { assignMembers, canJoinGroup, listUnsweptEmails, unassignMembers } from "./membership";
 
 export interface ActionResult {
@@ -344,10 +344,20 @@ export async function unassignStudents(emails: string[], termId: string): Promis
   return { ok: true };
 }
 
-/** Persist the default-assignment toggle (PLAN §13). */
-export async function setDefaultAutoAssign(enabled: boolean): Promise<ActionResult> {
-  const gate = await requireAdmin();
+/**
+ * Persist the default-assignment toggle (PLAN §13). It is one global setting,
+ * but new students are only auto-assigned in the current term
+ * (`placeNewMembers`), so it is only changed from the current term's page.
+ */
+export async function setDefaultAutoAssign(
+  enabled: boolean,
+  termId: string,
+): Promise<ActionResult> {
+  const gate = await requireAdminIn(termId);
   if (!gate.ok) return gate;
+  if (termId !== (await currentTermId())) {
+    return { ok: false, error: "Switch to the current semester to change this." };
+  }
   await setSetting(SETTING_DEFAULT_GROUP_AUTO_ASSIGN, enabled ? "1" : "0");
   revalidateGroups();
   return { ok: true };
