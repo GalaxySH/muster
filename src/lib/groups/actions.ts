@@ -5,8 +5,8 @@
  *
  * Assignment is persisted per term through `./membership`. Manual assignments
  * (picker / pasted emails) clear the sticky auto-assigned marker; the
- * default-assignment sweep sets it. The sweep is the batch "Save" action: it
- * only runs when the toggle is on and only touches genuinely-ungrouped,
+ * default-assignment sweep sets it. The sweep is the "Assign ungrouped students
+ * now" button: it only runs when the toggle is on and only touches genuinely-ungrouped,
  * never-auto-assigned students, so an admin's manual choices are never undone.
  */
 import { randomUUID } from "node:crypto";
@@ -369,8 +369,8 @@ export interface SweepResult extends ActionResult {
 }
 
 /**
- * The batch "Save" action (PLAN §13): if the toggle is on, assign the default
- * group to every ungrouped, never-auto-assigned student and mark them auto
+ * The "Assign ungrouped students now" button (PLAN §13): if the toggle is on,
+ * assign the default group to every ungrouped, never-auto-assigned student and mark them auto
  * (sticky). A no-op when the toggle is off. Idempotent: already-grouped and
  * already-auto students are skipped.
  */

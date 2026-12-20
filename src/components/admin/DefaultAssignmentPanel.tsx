@@ -7,12 +7,12 @@ import { setDefaultAutoAssign, runDefaultAssignmentSweep } from "@/lib/groups/ac
 import { ActionMessage, Button, CheckRow, Notice, SettingRow } from "@/components/admin/ui";
 
 /**
- * The default-assignment toggle + batch "Save" sweep (PLAN §13). The toggle only
+ * The default-assignment toggle + the batch sweep button (PLAN §13). The toggle only
  * governs whether ungrouped students are swept into the default group; the sweep
- * runs on Save and skips anyone already grouped or already auto-assigned. With it
+ * runs on the button and skips anyone already grouped or already auto-assigned. With it
  * on, a roster import into the current term also places its new people
  * (`placeNewMembers`). That only happens in the current term, so the toggle is
- * locked while another term is selected; Save still sweeps the selected term.
+ * locked while another term is selected; the button still sweeps the selected term.
  */
 export function DefaultAssignmentPanel({
   initialEnabled,
@@ -41,18 +41,18 @@ export function DefaultAssignmentPanel({
     });
   }
 
-  function save() {
+  function assignNow() {
     setMsg(null);
     startTransition(async () => {
       const res = await runDefaultAssignmentSweep(termId);
       if (!res.ok) {
         setMsg({ ok: false, text: res.error ?? "Failed." });
       } else if (!res.enabled) {
-        setMsg({ ok: true, text: "Default assignment is off. Nothing was swept." });
+        setMsg({ ok: true, text: "Default assignment is off. Nobody was assigned." });
       } else {
         setMsg({
           ok: true,
-          text: `Swept ${res.swept} ungrouped student${res.swept === 1 ? "" : "s"} into the default group.`,
+          text: `Assigned ${res.swept} ungrouped student${res.swept === 1 ? "" : "s"} to the default group.`,
         });
       }
       router.refresh();
@@ -64,9 +64,9 @@ export function DefaultAssignmentPanel({
       name="Default assignment"
       help={
         <>
-          When on, new students from a roster import join the default group right away, and clicking{" "}
-          <strong>Save</strong> assigns every ungrouped employee to it. Turning off does not
-          unassign.
+          When on, new students from a roster import join the default group right away.{" "}
+          <strong>Assign ungrouped students now</strong> puts everyone without a group in it.
+          Turning off does not unassign.
         </>
       }
     >
@@ -82,8 +82,8 @@ export function DefaultAssignmentPanel({
             onChange={(e) => toggle(e.target.checked)}
           />
         </CheckRow>
-        <Button onClick={save} pending={pending} disabled={!enabled}>
-          Save (run default assignment)
+        <Button onClick={assignNow} pending={pending} disabled={!enabled}>
+          Assign ungrouped students now
         </Button>
         {msg && <ActionMessage ok={msg.ok}>{msg.text}</ActionMessage>}
       </div>

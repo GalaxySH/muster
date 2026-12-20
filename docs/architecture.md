@@ -590,7 +590,7 @@ the window banner; admins toggle the lock per group via `setGroupLockAfterSubmit
 **Exactly one group holds `groups.isDefault`** (seeded as **"New Student"**, id `default`;
 re-pointable via `setDefaultGroup` — test group refused; the flag holder can't be
 deleted): it catches ungrouped/self-added students **only when** the admin's
-default-assignment toggle is on; the batch **Save sweep** (`runDefaultAssignmentSweep`)
+default-assignment toggle is on; the batch sweep, the **Assign ungrouped students now** button (`runDefaultAssignmentSweep`),
 assigns it (resolved by flag, never by id) to `groupId IS NULL AND groupAssignedAuto =
 false` students and marks them auto (sticky `students.groupAssignedAuto`, so a later
 manual unassign isn't re-grabbed). Group assignment is **persisted** — written by the
@@ -599,7 +599,7 @@ which the roster import calls in its transaction for everyone new to the term: w
 import's term is the current one and the toggle is on, they land in the default group,
 marked auto. An import into another term places nobody, so `/admin/roster` warns
 there and the toggle on `/admin/groups` is locked (`setDefaultAutoAssign` refuses
-outside the current term; Save still sweeps the selected one). A future self-add flow
+outside the current term; the sweep button still sweeps the selected one). A future self-add flow
 would call the same function. **Test accounts are
 locked to the test-accounts group:** `canJoinGroup` in `membership.ts` (pure) lets a
 synthetic address into the group of kind `test` and nowhere else, and nobody else into

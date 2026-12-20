@@ -1387,7 +1387,7 @@ cohorts). Two gates decide a student's form access (availability **and** evidenc
 - **Default-assignment toggle** (admin, in the groups surface): controls *only* default
   auto-assignment. **OFF ⇒** ungrouped roster students + self-adds get no group ⇒ denied.
   **ON ⇒** they get the default group. Assignment is written to the DB: on the admin
-  **Save sweep** (a batch that assigns the default group to every
+  **sweep** button, "Assign ungrouped students now" (a batch that assigns the default group to every
   `groupId IS NULL AND groupAssignedAuto = false` student, marking them auto — sticky, so
   already-auto-assigned students are skipped and an admin's later unassign isn't undone),
   and at **roster import into the current term** for everyone new to that term
@@ -1725,7 +1725,7 @@ live in `README.md` § "Before you start" as a pre-send checklist.
   import into the **current** term now puts everyone new to that term (no
   `term_members` row there before) into its default group in the same transaction,
   marked auto, when the default-assignment toggle is on. Before, they sat ungrouped,
-  with their form closed, until an admin pressed the sweep's Save. An import into any
+  with their form closed, until an admin ran the sweep. An import into any
   other term places nobody, and test accounts are never placed. People already in the
   term keep whatever group they have, or none. `placeNewMembers`
   (`lib/groups/membership.ts`, plain so the CLI import can call it) does the work and
@@ -1735,8 +1735,9 @@ live in `README.md` § "Before you start" as a pre-send checklist.
   `lib/groups/constants.ts` for the same reason. While another semester is selected,
   `/admin/roster` warns that new students there need assigning by hand, and the
   toggle on `/admin/groups` is locked with a short warning; `setDefaultAutoAssign`
-  now takes the rendered term and refuses unless it is the current one. Save still
-  sweeps the selected semester.
+  now takes the rendered term and refuses unless it is the current one. The sweep
+  button, relabeled from "Save (run default assignment)" to "Assign ungrouped
+  students now", still sweeps the selected semester.
 - **1.70 (2026-12-01)** — **Console batch: select and email, default filters, help.**
   - *Responses, select mode.* A Select toggle in the list's toolbar adds a checkbox
     to each row (and "select all shown" in the header); a row click then picks
