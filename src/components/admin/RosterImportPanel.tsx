@@ -234,6 +234,12 @@ function SummaryReport({ summary, termName }: { summary: ImportSummary; termName
         </p>
       )}
 
+      {summary.placedInDefaultGroup.length > 0 && (
+        <p className="ms-muted">
+          New students put in the default group: {summary.placedInDefaultGroup.length}
+        </p>
+      )}
+
       {positions.length > 0 && (
         <p className="ms-muted">
           By position: {positions.map(([pos, n]) => `${pos} ${n}`).join(" · ")}

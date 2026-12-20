@@ -13,7 +13,8 @@ import { getDb } from "@/lib/db";
 import { groups, students, positions, submissions, termMembers } from "@/lib/db/schema";
 import { normalizeEmail } from "@/lib/auth/policy";
 import { isTestAccountEmail } from "@/lib/test-accounts/email";
-import { getSetting, SETTING_DEFAULT_GROUP_AUTO_ASSIGN } from "@/lib/settings";
+import { getSetting } from "@/lib/settings";
+import { SETTING_DEFAULT_GROUP_AUTO_ASSIGN } from "./constants";
 import {
   windowState,
   canEditSubmission,

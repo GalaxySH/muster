@@ -21,7 +21,6 @@ vi.mock("@/lib/auth/require-admin", async (importOriginal) => {
 });
 vi.mock("@/lib/settings", () => ({
   setSetting: vi.fn(),
-  SETTING_DEFAULT_GROUP_AUTO_ASSIGN: "default_group_auto_assign",
 }));
 vi.mock("./data", () => ({
   getDefaultAutoAssignEnabled: vi.fn(),

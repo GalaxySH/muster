@@ -48,7 +48,7 @@
   removed (0.99, roadmap 6.1); a per-student, button-only schedule email replaces it
   (1.34), and since 1.70 the same previewed email can go to a selection on the
   response list, one email per student. Next: the "Still open" loose ends.
-- **Version:** 1.70
+- **Version:** 1.71
 - **Last updated:** 2026-12-01
 - **Owner:** Student Supervisor (scheduler) @ GDEC
 
@@ -809,7 +809,7 @@ Design and phases: `docs/semester-domains-plan.md`.
   position, §6.1), `groupId?`, `assignedAuto: bool`. A person's place in one term.
   No row, or a row with no group, means no form access, so a new term starts with
   every form closed. `assignedAuto` is the sticky
-  marker (set by the default-assignment sweep / self-add hook, cleared by a manual
+  marker (set by the default-assignment sweep / `placeNewMembers`, cleared by a manual
   assignment): taking a swept student out keeps their row with a null group, so the
   sweep does not put them straight back. `lib/terms/members.ts` writes the roster
   place and `lib/groups/membership.ts` the group.
@@ -1383,16 +1383,16 @@ cohorts). Two gates decide a student's form access (availability **and** evidenc
   and the admin can **re-point** it to any group (`setDefaultGroup`; transactional flip;
   the test group refused). The flag holder can't be deleted; catches ungrouped and
   **non-roster self-added** students *when the default-assignment toggle is on* (the
-  sweep and the self-add hook resolve the flag, never a hardcoded id).
+  sweep and `placeNewMembers` resolve the flag, never a hardcoded id).
 - **Default-assignment toggle** (admin, in the groups surface): controls *only* default
   auto-assignment. **OFF ⇒** ungrouped roster students + self-adds get no group ⇒ denied.
-  **ON ⇒** they get the default group. Assignment is written to the DB (never at roster
-  ingest): on the admin **Save sweep** (a batch that assigns the default group to every
+  **ON ⇒** they get the default group. Assignment is written to the DB: on the admin
+  **Save sweep** (a batch that assigns the default group to every
   `groupId IS NULL AND groupAssignedAuto = false` student, marking them auto — sticky, so
   already-auto-assigned students are skipped and an admin's later unassign isn't undone),
-  and on **self-add** (a dormant hook, `applyDefaultGroupOnSelfAdd`, assigns immediately
-  when the toggle is on — the magic-link/self-add flow isn't built yet). Turning the
-  toggle off never un-assigns anyone.
+  and at **roster import into the current term** for everyone new to that term
+  (`placeNewMembers`, 1.71; also the entry point for a future self-add flow). An import
+  into any other term places nobody. Turning the toggle off never un-assigns anyone.
 - **Assignment surfaces:** a filterable picker (position / roster / group / hire date /
   name) with multi-select, plus a **paste-delimited-emails** path (reports matched vs.
   unknown). The hire-date filter is a before/after/on compare against a chosen date
@@ -1721,6 +1721,18 @@ live in `README.md` § "Before you start" as a pre-send checklist.
 ---
 
 ## Changelog
+- **1.71 (2026-12-20)** — **New hires go straight into the default group.** A roster
+  import into the **current** term now puts everyone new to that term (no
+  `term_members` row there before) into its default group in the same transaction,
+  marked auto, when the default-assignment toggle is on. Before, they sat ungrouped,
+  with their form closed, until an admin pressed the sweep's Save. An import into any
+  other term places nobody, and test accounts are never placed. People already in the
+  term keep whatever group they have, or none. `placeNewMembers`
+  (`lib/groups/membership.ts`, plain so the CLI import can call it) does the work and
+  replaces the dormant `applyDefaultGroupOnSelfAdd` hook, which a future self-add flow
+  would call instead. The import summary (`placedInDefaultGroup`) shows the count on
+  `/admin/roster` and in the CLI. The toggle's settings key moved to
+  `lib/groups/constants.ts` for the same reason.
 - **1.70 (2026-12-01)** — **Console batch: select and email, default filters, help.**
   - *Responses, select mode.* A Select toggle in the list's toolbar adds a checkbox
     to each row (and "select all shown" in the header); a row click then picks

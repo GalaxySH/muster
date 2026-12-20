@@ -212,7 +212,8 @@ const CYCLE: Topic[] = [
         A student can open the form only while their group&apos;s window is open. On Groups and
         windows, set each group&apos;s window, then assign students. Turn on{" "}
         <strong>Default assignment</strong> to put everyone without a group in the default group.
-        Overview lists anyone still without one.
+        New students from a roster import then join it right away. Overview lists anyone still
+        without one.
       </p>
     ),
   },

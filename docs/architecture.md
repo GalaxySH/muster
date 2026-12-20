@@ -593,9 +593,12 @@ deleted): it catches ungrouped/self-added students **only when** the admin's
 default-assignment toggle is on; the batch **Save sweep** (`runDefaultAssignmentSweep`)
 assigns it (resolved by flag, never by id) to `groupId IS NULL AND groupAssignedAuto =
 false` students and marks them auto (sticky `students.groupAssignedAuto`, so a later
-manual unassign isn't re-grabbed). Group assignment is **persisted, never at roster
-ingest** — written by the admin (picker / pasted emails) or the dormant
-`applyDefaultGroupOnSelfAdd` hook (future magic-link self-add). **Test accounts are
+manual unassign isn't re-grabbed). Group assignment is **persisted** — written by the
+admin (picker / pasted emails), the sweep, or `placeNewMembers` (`membership.ts`, plain),
+which the roster import calls in its transaction for everyone new to the term: when the
+import's term is the current one and the toggle is on, they land in the default group,
+marked auto. An import into another term places nobody. A future self-add flow would
+call the same function. **Test accounts are
 locked to the test-accounts group:** `canJoinGroup` in `membership.ts` (pure) lets a
 synthetic address into the group of kind `test` and nowhere else, and nobody else into
 it. `assignStudents`, `unassignStudents` and the sweep quietly skip whoever it refuses
@@ -1766,8 +1769,8 @@ eligibility = known student/admin only; 60 s/email cooldown; **always-neutral** 
 provider in `config.ts`). The recipient's name is inferred from the roster via
 `inferRosterName`, kept separate from `isEligibleForMagicLink` (both in `magic-link-store.ts`)
 so a future self-add can broaden eligibility without coupling to name resolution. Access
-still requires the roster + group gates (§13); non-roster self-add stays deferred (the
-dormant `applyDefaultGroupOnSelfAdd` hook).
+still requires the roster + group gates (§13); non-roster self-add stays deferred (it
+would place the new person with `placeNewMembers`).
 
 Admins can also mint a link **for** a student from the per-student view
 (`/admin/students/[email]`): the **Sign-in link** header control

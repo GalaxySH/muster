@@ -9,7 +9,9 @@ import { ActionMessage, Button, CheckRow, SettingRow } from "@/components/admin/
 /**
  * The default-assignment toggle + batch "Save" sweep (PLAN §13). The toggle only
  * governs whether ungrouped students are swept into the default group; the sweep
- * runs on Save and skips anyone already grouped or already auto-assigned.
+ * runs on Save and skips anyone already grouped or already auto-assigned. With it
+ * on, a roster import into the current term also places its new people
+ * (`placeNewMembers`).
  */
 export function DefaultAssignmentPanel({ initialEnabled }: { initialEnabled: boolean }) {
   const router = useRouter();
@@ -55,8 +57,9 @@ export function DefaultAssignmentPanel({ initialEnabled }: { initialEnabled: boo
       name="Default assignment"
       help={
         <>
-          When on, clicking <strong>Save</strong> assigns every ungrouped employee to the default
-          group. Turning off does not unassign.
+          When on, new students from a roster import join the default group right away, and clicking{" "}
+          <strong>Save</strong> assigns every ungrouped employee to it. Turning off does not
+          unassign.
         </>
       }
     >

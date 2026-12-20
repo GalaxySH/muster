@@ -63,6 +63,7 @@ import { currentRunOf, submissionInTerm } from "@/lib/terms/scope";
 import { loadRosterConfig } from "./config-data";
 import { enrollMember, takeOffRoster } from "@/lib/terms/members";
 import { ensureCloseRequirements } from "@/lib/closes/requirements";
+import { placeNewMembers } from "@/lib/groups/membership";
 
 /** One student whose stored position differed from the sheet's (names, not ids). */
 export interface PositionChangeSummary {
@@ -122,6 +123,12 @@ export interface ImportSummary {
    * position_change flagged, availability revalidated).
    */
   positionChanges: PositionChangeSummary[];
+  /**
+   * People new to the term that this import put in its default group. Only an
+   * import into the current term with the default-assignment toggle on places
+   * anyone (`placeNewMembers`).
+   */
+  placedInDefaultGroup: string[];
 }
 
 export interface ImportOptions {
@@ -252,6 +259,8 @@ export async function importRoster({
   const nameOf = (id: string | null) => (id === null ? null : (positionName.get(id) ?? id));
   const positionChanges: PositionChangeSummary[] = [];
   const closesFromMoves: { email: string; date: string }[] = [];
+  const joined: string[] = [];
+  let placedInDefaultGroup: string[] = [];
 
   await db.transaction(async (tx) => {
     for (const s of parsed.students) {
@@ -285,6 +294,7 @@ export async function importRoster({
       // Keep the in-memory view current so a duplicate row for the same email
       // compares against what the first row just wrote.
       priorPosition.set(s.email, s.positionId);
+      if (!hadRow) joined.push(s.email);
       if (!hadRow || before === s.positionId) continue;
       const change = await applyPositionChange(tx, {
         email: s.email,
@@ -333,6 +343,9 @@ export async function importRoster({
         );
     }
 
+    // New to the term: into the default group now, not at the next sweep.
+    placedInDefaultGroup = await placeNewMembers(tx, termId, joined);
+
     // Anyone the sheet made a lead (a new hire, a promotion) gets their number.
     await ensureCloseRequirements(tx, termId);
 
@@ -364,6 +377,7 @@ export async function importRoster({
     unmappedTitles: Object.fromEntries(parsed.unmappedTitles),
     byPosition,
     positionChanges,
+    placedInDefaultGroup,
   };
 }
 

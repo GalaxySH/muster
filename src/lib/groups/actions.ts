@@ -16,7 +16,8 @@ import { getDb } from "@/lib/db";
 import { groups, students } from "@/lib/db/schema";
 import { requireAdmin, requireAdminIn } from "@/lib/auth/require-admin";
 import { normalizeEmail } from "@/lib/auth/policy";
-import { setSetting, SETTING_DEFAULT_GROUP_AUTO_ASSIGN } from "@/lib/settings";
+import { setSetting } from "@/lib/settings";
+import { SETTING_DEFAULT_GROUP_AUTO_ASSIGN } from "./constants";
 import {
   getDefaultAutoAssignEnabled,
   getDefaultGroup,
@@ -182,7 +183,7 @@ export async function setGroupMessage(
 }
 
 /**
- * Re-point the default group: the one the sweep/self-add hook drop ungrouped
+ * Re-point the default group: the one the sweep and placeNewMembers drop ungrouped
  * students into (PLAN §13). Exactly one group holds the flag; flipping it is
  * transactional so a crash can't leave zero or two defaults.
  */
