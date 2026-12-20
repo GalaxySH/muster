@@ -48,7 +48,7 @@
   removed (0.99, roadmap 6.1); a per-student, button-only schedule email replaces it
   (1.34), and since 1.70 the same previewed email can go to a selection on the
   response list, one email per student. Next: the "Still open" loose ends.
-- **Version:** 1.72
+- **Version:** 1.72.1
 - **Last updated:** 2026-12-20
 - **Owner:** Student Supervisor (scheduler) @ GDEC
 
@@ -1722,6 +1722,13 @@ live in `README.md` § "Before you start" as a pre-send checklist.
 ---
 
 ## Changelog
+- **1.72.1 (2026-12-20)** — **A version bump alone keeps the image's install cached.**
+  The Dockerfile's new `manifest` stage writes copies of `package.json` and the
+  lockfile with `version` set to `0.0.0`, and the `deps` stage installs from them, so a
+  release that only bumps the version reuses the cached `npm ci` layer. v1.72, the first
+  release to bump `package.json`, re-ran the install and took a 13-minute deploy. This
+  release still re-runs it once, since the install's input changes; later bumps don't.
+  The builder's `COPY . .` restores the real files before `next build`. No app change.
 - **1.72 (2026-12-20)** — **The app version, in one place and in the footer.**
   - *One version, three places.* `package.json` now carries the release
     (`1.72.0`, was the scaffold's `0.1.0`), alongside PLAN.md's Version line (`1.72`)
