@@ -34,7 +34,13 @@ deploy() {
   git merge-base --is-ancestor "$sha" origin/main 2>/dev/null ||
     refuse "$sha is not on main"
   git checkout --detach "$sha"
-  docker compose up -d --build
+  # The footer shows the release tag on this commit (v1.72 or v1.72.1), the
+  # newest if there are several. None (a deploy of an untagged commit) leaves it
+  # empty, and the build falls back to package.json's version.
+  local tag
+  tag=$(git tag --points-at "$sha" --list 'v*' |
+    grep -E '^v[0-9]+\.[0-9]+(\.[0-9]+)?$' | sort -V | tail -n 1 || true)
+  APP_RELEASE_TAG=$tag docker compose up -d --build
 
   # Drop dangling images from previous builds so the disk doesn't fill.
   docker image prune -f

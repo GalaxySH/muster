@@ -270,5 +270,8 @@ em dashes and read naturally.
   `validateAvailability` runs on the client (live feedback) and server (authority).
 - **Docs move with code.** When behavior changes, update `PLAN.md` (Changelog and
   version) and the relevant `docs/architecture.md` section in the same change.
+- **One version, three places.** A version bump sets PLAN.md's Version (`1.72`),
+  `package.json` and the lockfile root (`1.72.0`) together; the release tag is `v1.72`.
+  CI and the Deploy workflow fail on drift. Details: `docs/deploy.md`, "Releasing".
 - **Verify UI changes in the running app** with the Playwright MCP server (not
   Playwright via Bash): open it on localhost, screenshot, confirm before calling it done.

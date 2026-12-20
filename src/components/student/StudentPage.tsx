@@ -3,14 +3,15 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faHouse } from "@awesome.me/kit-925f6dce39/icons/classic/solid";
 import { getAppSession } from "@/lib/auth/session";
 import { AdminTools } from "@/components/AdminTools";
+import { APP_VERSION } from "@/lib/version";
 import type { WizardNav } from "@/lib/flow/data";
 import type { WizardStepKey } from "@/lib/flow/steps";
 import { StepProgress } from "./StepProgress";
 
 /**
  * The shell every student page renders in: the top bar, the form-step progress
- * on the pages that belong to the flow, and the `.sf` scope the student design
- * system (app/student.css) hangs off.
+ * on the pages that belong to the flow, a footer with the app version, and the
+ * `.sf` scope the student design system (app/student.css) hangs off.
  *
  *   - `narrow`: sign-in and other single-card pages
  *   - `default`: reading and the form steps
@@ -76,6 +77,7 @@ export async function StudentPage({
       <main id="main" className="sf-main" tabIndex={-1}>
         {children}
       </main>
+      <footer className="sf-footer">Muster {APP_VERSION}</footer>
     </div>
   );
 }

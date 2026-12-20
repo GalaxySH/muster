@@ -6,6 +6,7 @@ import { getAppSession } from "@/lib/auth/session";
 import { getAdminPrefsCached } from "@/lib/admin/preferences";
 import type { AdminTheme } from "@/lib/admin/preferences-shape";
 import { listTerms, workingTermId } from "@/lib/terms/working";
+import { APP_VERSION } from "@/lib/version";
 import { AdminNav, type NavCount } from "./AdminNav";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -36,8 +37,8 @@ async function shellData() {
 
 /**
  * The shell every admin page renders in: the section rail, the top bar (student
- * finder, semester, who is signed in) and the `.ms` scope the console's design
- * system (app/admin.css) hangs off.
+ * finder, semester, who is signed in), a footer with the app version, and the
+ * `.ms` scope the console's design system (app/admin.css) hangs off.
  *
  *   - `full`: tables, the overview, a student's page, the schedule
  *   - `form`: settings and other pages that are mostly fields
@@ -109,6 +110,7 @@ export async function AdminPage({
           )}
           {children}
         </main>
+        <footer className="ms-footer">Muster {APP_VERSION}</footer>
       </div>
     </div>
   );
