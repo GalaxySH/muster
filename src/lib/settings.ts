@@ -15,6 +15,7 @@ import {
 } from "@/lib/domain/travel";
 import { parseSchedulingParams, type SchedulingParams } from "@/lib/domain/scheduling/params";
 import { parseScheduleEmailConfig, type ScheduleEmailConfig } from "@/lib/email/schedule-email";
+import { DEFAULT_WELCOME_TEXT } from "@/lib/domain/welcome-text";
 import { workingTermId } from "@/lib/terms/working";
 import { getTerm } from "@/lib/terms/term-id";
 import { termSettingKey } from "@/lib/domain/terms";
@@ -80,6 +81,8 @@ export const SETTING_CHANGE_REQUESTS_OFF_CARD = "change_requests_off_card";
 export const SETTING_HIGH_DEMAND_MARKS = "high_demand_marks";
 /** JSON ScheduleEmailConfig for the "schedule is posted" email. Absent ⇒ the default template. */
 export const SETTING_SCHEDULE_EMAIL = "schedule_email";
+/** The welcome screen's text, sanitized on save. Site-wide, not per term. Absent ⇒ the built-in text. */
+export const SETTING_WELCOME_TEXT = "welcome_text";
 
 export async function getSetting(key: string): Promise<string | null> {
   const [row] = await getDb()
@@ -217,6 +220,18 @@ export async function getHighDemandMarksEnabled(): Promise<boolean> {
  */
 export async function getScheduleEmailConfig(): Promise<ScheduleEmailConfig> {
   return parseScheduleEmailConfig(await getSetting(SETTING_SCHEDULE_EMAIL));
+}
+
+/**
+ * The welcome screen's text (admin-set on /admin/terms, the same for every
+ * semester). `isCustom` is false while the built-in text applies. Render it only
+ * through `welcomeTextToHtml`, which sanitizes it again.
+ */
+export async function getWelcomeText(): Promise<{ text: string; isCustom: boolean }> {
+  const stored = await getSetting(SETTING_WELCOME_TEXT);
+  return stored
+    ? { text: stored, isCustom: true }
+    : { text: DEFAULT_WELCOME_TEXT, isCustom: false };
 }
 
 /** Parse a stored ISO instant, treating an unparseable value as absent. */

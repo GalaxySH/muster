@@ -1739,6 +1739,29 @@ live in `README.md` § "Before you start" as a pre-send checklist.
   now takes the rendered term and refuses unless it is the current one. The sweep
   button, relabeled from "Save (run default assignment)" to "Assign ungrouped
   students now", still sweeps the selected semester.
+- **1.73 (2026-12-20)** — **Admin-editable welcome screen text.** The paragraph
+  under "Welcome to Muster" on `/` comes from one site-wide setting,
+  `welcome_text` in `app_settings` (not per term), edited in a new **Welcome
+  screen** panel on the Semester page with a live preview and **Reset to
+  default**. Unset means the built-in text, so nothing changes until an admin
+  edits it. It is written like the schedule email's text (blank lines split
+  paragraphs) and allows minimal HTML: paragraphs, line breaks, bold, italics,
+  underline, links (http, https, mailto or relative) and lists. The same
+  `sanitize-html` the email uses strips everything else, on save and again on
+  render (`domain/welcome-text.ts`, tested): scripts and styles with their
+  contents, every attribute but a link's address, and a `javascript:` or `data:`
+  link's address (the link becomes its text). `/` is now `force-dynamic` and falls
+  back to the default text if the read fails. The actions gate with
+  `requireAdmin`, since the setting names no term. The heading and the sign-in
+  and Continue buttons are unchanged. `package.json` moves to `1.73.0`. No
+  migration.
+- **1.72.1 (2026-12-20)** — **A version bump alone keeps the image's install cached.**
+  The Dockerfile's new `manifest` stage writes copies of `package.json` and the
+  lockfile with `version` set to `0.0.0`, and the `deps` stage installs from them, so a
+  release that only bumps the version reuses the cached `npm ci` layer. v1.72, the first
+  release to bump `package.json`, re-ran the install and took a 13-minute deploy. This
+  release still re-runs it once, since the install's input changes; later bumps don't.
+  The builder's `COPY . .` restores the real files before `next build`. No app change.
 - **1.72 (2026-12-20)** — **The app version, in one place and in the footer.**
   - *One version, three places.* `package.json` now carries the release
     (`1.72.0`, was the scaffold's `0.1.0`), alongside PLAN.md's Version line (`1.72`)
