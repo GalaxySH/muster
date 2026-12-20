@@ -89,6 +89,26 @@ someone with no row was never part of that term.
   another term (`listOtherTermNames`). `AdminTools` (the console's top bar) shows the
   term's name to admins. The nav was grouped into "This semester" and "All semesters"
   until 1.67, which regrouped the rail by job (see "Admin design system").
+- **The welcome screen text (1.73).** The paragraph under "Welcome to Muster" on
+  `/` is one site-wide `app_settings` row, `welcome_text` (not per term, so a new
+  semester keeps it), read through `getWelcomeText` in `lib/settings.ts`; absent
+  means `DEFAULT_WELCOME_TEXT`, the copy the page had before. It is edited in the
+  Semester page's **Welcome screen** panel (`WelcomeTextPanel`), an open panel
+  because that page is all settings, through `saveWelcomeText` /
+  `resetWelcomeText` (`lib/admin/welcome-actions.ts`, gated by `requireAdmin`
+  since it names no term; reset deletes the row). It is written like the schedule
+  email's text, a textarea where blank lines split paragraphs, and the rules are
+  pure in `domain/welcome-text.ts`, on the same `sanitize-html` the email uses
+  with a wider allowlist: `p`, `br`, `b`/`strong`, `i`/`em`, `u`, `a` (only
+  `href`, only http, https, mailto or relative), `ul`, `ol`, `li`. A block that
+  starts with one of those block tags is not wrapped in a paragraph. Every
+  student sees it, so it is sanitized twice: `sanitizeWelcomeText` on save (the
+  row is always clean; a typed `&` is kept as typed, and nothing else is decoded,
+  so `&lt;` never becomes a tag) and `welcomeTextToHtml` on render. A link that
+  loses its address (`javascript:`, `data:`) is unwrapped to its text. The panel's
+  preview runs the same renderer under `sf-scope`. `/` is `force-dynamic` (never
+  prerendered with a build-time text) and falls back to the default text if the
+  read fails, so the way to sign-in stays up.
 - **Who resolves the term.** Request-side loaders call `workingTermId()`
   themselves: they are defined as "the working term's" data. **A server action or
   route handler resolves the term once, at the top, and passes it down (1.58).**

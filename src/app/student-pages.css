@@ -8,3 +8,13 @@
   align-items: center;
   min-height: 2.75rem;
 }
+
+/* The welcome screen's admin-written text: paragraphs get their margin from
+   .sf-main, lists match it. */
+.sf .sf-welcome :where(ul, ol) {
+  margin: 0 0 0.75rem;
+  padding-left: 1.25rem;
+}
+.sf .sf-welcome {
+  overflow-wrap: anywhere;
+}

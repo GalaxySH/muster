@@ -39,6 +39,25 @@
   margin: 0;
 }
 
+/* The welcome screen's text as students see it, on the student page colours
+   (`sf-scope` on the same element brings the tokens). */
+.ms-su-welcome-preview {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--sf-border);
+  border-radius: var(--ms-radius);
+  background: var(--sf-page);
+  color: var(--sf-ink);
+  overflow-wrap: anywhere;
+}
+.ms-su-welcome-preview :where(a) {
+  color: var(--sf-ink);
+}
+.ms-su-welcome-title {
+  margin: 0 0 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
 /* What a new semester starts with: three short lists side by side. */
 .ms-su-outcome {
   margin-top: 0.25rem;
