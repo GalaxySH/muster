@@ -27,7 +27,8 @@ version tag deploys to the production box over SSH — automating the same
   `workflow_dispatch`, with an optional tag to return to): SSH to the server,
   which runs `ops/deploy/muster-deploy.sh` as a forced command. It refuses
   anything not on `main`, `git checkout`s the exact commit in the deploy clone,
-  runs `docker compose up -d --build`, prunes dangling images, and caps the build
+  runs `docker compose up -d --build` with that commit's release tag as
+  `APP_RELEASE_TAG` (the footer's version, see "Releasing"), prunes dangling images, and caps the build
   cache at 20 GB. A second SSH call polls `http://127.0.0.1:3000/api/health` on
   the box until healthy (fails the run after 5 minutes). The check runs on the
   box, not against the public URL, because Cloudflare Bot Fight Mode 403s the GitHub runner and
@@ -164,10 +165,34 @@ update the installed copy.
 
 ## Releasing
 
+A release's version lives in three places that must agree, and the footer of every
+page shows it:
+
+| Where | Form | Example |
+| --- | --- | --- |
+| `package.json` `version` (and the two root entries in `package-lock.json`) | `X.Y.0`, or `X.Y.Z` for a patch | `1.72.0` |
+| PLAN.md's `- **Version:**` line, and its Changelog entry | `X.Y` (`X.Y.Z`) | `1.72` |
+| the git tag that deploys it | `vX.Y` (`vX.Y.Z`) | `v1.72` |
+
+Bump `package.json`, the lockfile and PLAN.md in the same change as the Changelog
+entry (CI's `src/lib/version.test.ts` fails if PLAN.md and package.json differ). Then,
+once it is on `main`, tag that version:
+
 ```bash
 git checkout main && git pull
-git tag v1.0.0 && git push origin v1.0.0   # → Deploy workflow runs
+git tag v1.72 && git push origin v1.72   # → Deploy workflow runs
 ```
+
+The Deploy workflow refuses a tag push whose tag doesn't match package.json at that
+commit, before it touches the server. A manual run skips that check, so rolling back
+to an older tag still works.
+
+The deploy script passes the tag on the deployed commit to the build as
+`APP_RELEASE_TAG` (compose build arg, inlined by `next.config.ts`), and the footer shows
+it. Without one (an untagged commit, a manual `docker compose up`, local dev) the
+footer shows package.json's version. Since 1.72 this needs the reinstalled deploy
+script (see "Deploy key"); until then the footer falls back to package.json, which the
+check above keeps equal to the tag.
 
 Watch the Actions run; it ends by verifying `/api/health` on the box's loopback
 bind over SSH (not the public URL; see the deploy.yml note above). From 1.58 the

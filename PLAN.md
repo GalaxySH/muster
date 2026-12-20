@@ -48,8 +48,8 @@
   removed (0.99, roadmap 6.1); a per-student, button-only schedule email replaces it
   (1.34), and since 1.70 the same previewed email can go to a selection on the
   response list, one email per student. Next: the "Still open" loose ends.
-- **Version:** 1.71
-- **Last updated:** 2026-12-01
+- **Version:** 1.74
+- **Last updated:** 2026-12-20
 - **Owner:** Student Supervisor (scheduler) @ GDEC
 
 ---
@@ -1391,7 +1391,7 @@ cohorts). Two gates decide a student's form access (availability **and** evidenc
   `groupId IS NULL AND groupAssignedAuto = false` student, marking them auto — sticky, so
   already-auto-assigned students are skipped and an admin's later unassign isn't undone),
   and at **roster import into the current term** for everyone new to that term
-  (`placeNewMembers`, 1.71; also the entry point for a future self-add flow). An import
+  (`placeNewMembers`, 1.74; also the entry point for a future self-add flow). An import
   into any other term places nobody. Turning the toggle off never un-assigns anyone.
 - **Assignment surfaces:** a filterable picker (position / roster / group / hire date /
   name) with multi-select, plus a **paste-delimited-emails** path (reports matched vs.
@@ -1480,7 +1480,8 @@ signal `/me`, the admin dashboard, and non-response tracking all key off. Concre
 - **CI/CD:** ✅ built (see `docs/deploy.md`). GitHub Actions: quality gate (lint/
   typecheck/tests/build) on PRs and `main`, a Docker build check when image inputs
   change (1.34: both cache the ~166 MB Font Awesome kit, whose registry bills by
-  bandwidth; see `docs/deploy.md`); deploy on `v*` tag via
+  bandwidth; see `docs/deploy.md`); deploy on `v*` tag (1.72: the tag must match
+  `package.json`, and the build shows it in the page footer) via
   SSH — the server checks out the tagged commit and rebuilds the compose stack, then
   the workflow verifies `/api/health` (DB round-trip probe, also used as the compose
   `app` healthcheck and for external uptime monitoring) over SSH on the box's loopback
@@ -1721,7 +1722,7 @@ live in `README.md` § "Before you start" as a pre-send checklist.
 ---
 
 ## Changelog
-- **1.71 (2026-12-20)** — **New hires go straight into the default group.** A roster
+- **1.74 (2026-12-20)** — **New hires go straight into the default group.** A roster
   import into the **current** term now puts everyone new to that term (no
   `term_members` row there before) into its default group in the same transaction,
   marked auto, when the default-assignment toggle is on. Before, they sat ungrouped,
@@ -1738,6 +1739,27 @@ live in `README.md` § "Before you start" as a pre-send checklist.
   now takes the rendered term and refuses unless it is the current one. The sweep
   button, relabeled from "Save (run default assignment)" to "Assign ungrouped
   students now", still sweeps the selected semester.
+- **1.72 (2026-12-20)** — **The app version, in one place and in the footer.**
+  - *One version, three places.* `package.json` now carries the release
+    (`1.72.0`, was the scaffold's `0.1.0`), alongside PLAN.md's Version line (`1.72`)
+    and the release tag (`v1.72`). A bump moves all three together
+    (`docs/deploy.md`, "Releasing"; a line in CLAUDE.md §8). `src/lib/version.test.ts`
+    fails CI when PLAN.md and package.json differ, and the Deploy workflow fails a tag
+    push whose tag doesn't match package.json at that commit, before anything reaches
+    the server (a manual run, such as a rollback, skips it).
+  - *Footer.* Every student page (`.sf-footer` in `StudentPage`) and every console
+    page (`.ms-footer` in `AdminPage`) ends with a quiet "Muster v1.72". Neither shell
+    had a footer before; each is one rule in its own design system.
+  - *Where the shown version comes from.* `resolveAppVersion` (`src/lib/version.ts`,
+    pure, tested) shows a well-formed release tag (`vX.Y` or `vX.Y.Z`) as it is and
+    otherwise falls back to package.json, `.0` patch dropped. The tag reaches the
+    build as `APP_RELEASE_TAG`: `ops/deploy/muster-deploy.sh` reads the newest such tag
+    on the commit it checked out, compose passes it as a build arg (to both `migrate`
+    and `app`, so the shared builder stage builds once), and `next.config.ts` inlines
+    it through `env`. Nothing reads git or GitHub at runtime. **The deploy script must
+    be reinstalled on the server** for the tag to come through (`docs/deploy.md`,
+    "Deploy key"); until then the footer shows package.json's version, which the tag
+    check keeps equal to the tag. Docs: `docs/architecture.md`, "App version".
 - **1.70 (2026-12-01)** — **Console batch: select and email, default filters, help.**
   - *Responses, select mode.* A Select toggle in the list's toolbar adds a checkbox
     to each row (and "select all shown" in the header); a row click then picks

@@ -80,6 +80,25 @@ jobs:
           sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/refs/tags/$VERSION" --jq .sha)
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
 
+      # A pushed tag must name the version package.json and PLAN.md carry (CI's
+      # src/lib/version.test.ts holds those two together), so the three can't
+      # drift. Tag v1.72 matches 1.72.0, v1.72.1 matches 1.72.1. Only a tag push
+      # is checked: a manual run (a rollback to an older tag) is not.
+      - name: Check tag matches package.json
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          SHA: ${{ steps.target.outputs.sha }}
+        run: |
+          version=$(gh api -H "Accept: application/vnd.github.raw" \
+            "repos/$GITHUB_REPOSITORY/contents/package.json?ref=$SHA" | jq -r .version)
+          expected="v$(printf '%s' "$version" | sed -E 's/^([0-9]+\.[0-9]+)\.0$/\1/')"
+          if [ "$TAG" != "$expected" ]; then
+            echo "::error::Tag $TAG does not match package.json ($version, tag $expected). Bump package.json and PLAN.md, then tag again, or deploy by hand with Run workflow." >&2
+            exit 1
+          fi
+
       - name: Deploy commit on server
         env:
           HOST: ${{ secrets.DEPLOY_HOST }}

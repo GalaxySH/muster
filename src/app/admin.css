@@ -506,6 +506,13 @@ html:has(.ms) {
 .ms-main--form {
   max-width: 58rem;
 }
+/* The app version, quiet under the page. */
+.ms-footer {
+  margin: 0;
+  padding: 0 var(--ms-gutter) 1rem;
+  color: var(--ms-text-3);
+  font-size: 0.75rem;
+}
 @media (min-width: 960px) {
   .ms {
     display: grid;
