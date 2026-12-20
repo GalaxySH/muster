@@ -9,6 +9,7 @@ import { getRosterConfig } from "@/lib/settings";
 import { RosterImportPanel } from "@/components/admin/RosterImportPanel";
 import { ExcludedTitlesPanel } from "@/components/admin/ExcludedTitlesPanel";
 import { RosterReadingPanel } from "@/components/admin/RosterReadingPanel";
+import { currentTermId, workingTermId } from "@/lib/terms/working";
 
 export const metadata: Metadata = { title: "Roster import" };
 
@@ -17,7 +18,12 @@ export default async function AdminRosterPage() {
   if (!session) redirect("/signin?callbackUrl=/admin/roster");
   if (!session.isAdmin) redirect("/me");
 
-  const [status, config] = await Promise.all([getRosterStatus(), getRosterConfig()]);
+  const [status, config, termId, currentId] = await Promise.all([
+    getRosterStatus(),
+    getRosterConfig(),
+    workingTermId(),
+    currentTermId(),
+  ]);
   const defaultSheet = config.sheetCandidates[0];
   const excludedTitles = [...config.excludedTitles];
 
@@ -44,7 +50,7 @@ export default async function AdminRosterPage() {
         )}
 
         <Panel title="Upload workbook">
-          <RosterImportPanel defaultSheet={defaultSheet} />
+          <RosterImportPanel defaultSheet={defaultSheet} isCurrentTerm={termId === currentId} />
         </Panel>
 
         <PageSettings

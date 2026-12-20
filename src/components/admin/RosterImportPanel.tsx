@@ -29,7 +29,14 @@ const SKIP_REASON_LABEL: Record<string, string> = {
   excluded_title: "excluded title",
 };
 
-export function RosterImportPanel({ defaultSheet }: { defaultSheet?: string }) {
+export function RosterImportPanel({
+  defaultSheet,
+  isCurrentTerm,
+}: {
+  defaultSheet?: string;
+  /** Only an import into the current term auto-assigns new students. */
+  isCurrentTerm: boolean;
+}) {
   const termId = useRenderedTermId();
   const termName = useRenderedTermName();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -87,6 +94,12 @@ export function RosterImportPanel({ defaultSheet }: { defaultSheet?: string }) {
 
   return (
     <div className="ms-stack">
+      {!isCurrentTerm && (
+        <Notice tone="warning">
+          New students imported here won&apos;t be auto-assigned, so assign them on{" "}
+          <Link href="/admin/groups">Groups and windows</Link>.
+        </Notice>
+      )}
       <div className="ms-row ms-row--end">
         <Field label="Roster tracker (.xlsx or .csv)">
           <input
@@ -231,6 +244,12 @@ function SummaryReport({ summary, termName }: { summary: ImportSummary; termName
         <p className="ms-muted">
           Promoted to supervisor, now an admin and off the student roster:{" "}
           {summary.movedToAdmin.join(", ")}
+        </p>
+      )}
+
+      {summary.placedInDefaultGroup.length > 0 && (
+        <p className="ms-muted">
+          New students put in the default group: {summary.placedInDefaultGroup.length}
         </p>
       )}
 

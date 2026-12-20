@@ -8,9 +8,10 @@
  * lib/terms/members.ts, and joined through `memberOf` in lib/terms/scope.ts.
  */
 import { and, eq, inArray, isNull, sql } from "drizzle-orm";
-import { termMembers, groups, students } from "@/lib/db/schema";
-import type { DbOrTx } from "@/lib/terms/term-id";
+import { appSettings, termMembers, groups, students } from "@/lib/db/schema";
+import { getCurrentTermId, type DbOrTx } from "@/lib/terms/term-id";
 import { isTestAccountEmail } from "@/lib/test-accounts/email";
+import { SETTING_DEFAULT_GROUP_AUTO_ASSIGN } from "./constants";
 
 /**
  * Whether someone may be put in a group of this kind. A test account belongs in
@@ -56,7 +57,7 @@ export async function groupOf(
 /**
  * Put students in a group for the term. `assignedAuto` says who did it: false
  * for an admin's manual assignment (which clears the sticky marker), true for
- * the default sweep and the self-add hook.
+ * the default sweep and placeNewMembers.
  */
 export async function assignMembers(
   db: DbOrTx,
@@ -101,4 +102,38 @@ export async function listUnsweptEmails(db: DbOrTx, termId: string): Promise<str
       ),
     );
   return rows.map((r) => r.email);
+}
+
+/**
+ * Put people who just joined the term in its default group, as the default
+ * sweep would, so a new hire's form opens without an admin running the sweep.
+ * Only in the current term: an import into any other term places nobody, and
+ * a term being set up for later is filled in by hand. Does nothing when the
+ * default-assignment toggle is off or the term has no default group. Test
+ * accounts are never placed. Returns who was placed.
+ *
+ * Plain like the rest of this file, because the roster import runs from the CLI.
+ */
+export async function placeNewMembers(
+  db: DbOrTx,
+  termId: string,
+  emails: string[],
+): Promise<string[]> {
+  if (emails.length === 0) return [];
+  if ((await getCurrentTermId(db)) !== termId) return [];
+  const [toggle] = await db
+    .select({ value: appSettings.value })
+    .from(appSettings)
+    .where(eq(appSettings.key, SETTING_DEFAULT_GROUP_AUTO_ASSIGN))
+    .limit(1);
+  if (toggle?.value !== "1") return [];
+  const [target] = await db
+    .select({ id: groups.id, kind: groups.kind })
+    .from(groups)
+    .where(and(eq(groups.termId, termId), eq(groups.isDefault, true)))
+    .limit(1);
+  if (!target) return [];
+  const placed = [...new Set(emails)].filter((e) => canJoinGroup(e, target.kind));
+  await assignMembers(db, termId, placed, target.id, true);
+  return placed;
 }

@@ -21,7 +21,6 @@ vi.mock("@/lib/auth/require-admin", async (importOriginal) => {
 });
 vi.mock("@/lib/settings", () => ({
   setSetting: vi.fn(),
-  SETTING_DEFAULT_GROUP_AUTO_ASSIGN: "default_group_auto_assign",
 }));
 vi.mock("./data", () => ({
   getDefaultAutoAssignEnabled: vi.fn(),
@@ -38,6 +37,8 @@ vi.mock("./membership", async (importOriginal) => ({
 
 import { getTableName, type Table } from "drizzle-orm";
 import { getDb } from "@/lib/db";
+import { setSetting } from "@/lib/settings";
+import { currentTermId } from "@/lib/terms/working";
 import { requireAdmin, STALE_TERM_MESSAGE } from "@/lib/auth/require-admin";
 import { getDefaultAutoAssignEnabled, getDefaultGroup } from "./data";
 import { assignMembers, listUnsweptEmails, unassignMembers } from "./membership";
@@ -46,6 +47,7 @@ import {
   assignStudents,
   createGroup,
   runDefaultAssignmentSweep,
+  setDefaultAutoAssign,
   setGroupMessage,
   unassignStudents,
 } from "./actions";
@@ -158,6 +160,30 @@ describe("setGroupMessage", () => {
     vi.mocked(requireAdmin).mockResolvedValue({ ok: false, error: "Admins only." });
     expect((await setGroupMessage("g1", "Hi", "info")).ok).toBe(false);
     expect(sets).toEqual([]);
+  });
+});
+
+describe("setDefaultAutoAssign", () => {
+  it("saves the toggle from the current semester", async () => {
+    expect(await setDefaultAutoAssign(true, "test-term")).toEqual({ ok: true });
+    expect(setSetting).toHaveBeenCalledWith("default_group_auto_assign", "1");
+  });
+
+  // New students are only auto-assigned in the current term, so the toggle is
+  // not changed from another one (the page locks it there too).
+  it("refuses while another semester is selected", async () => {
+    vi.mocked(currentTermId).mockResolvedValueOnce("spring-2027");
+    const res = await setDefaultAutoAssign(false, "test-term");
+    expect(res.ok).toBe(false);
+    expect(setSetting).not.toHaveBeenCalled();
+  });
+
+  it("refuses a page rendered for another semester", async () => {
+    expect(await setDefaultAutoAssign(true, "2026-fall")).toEqual({
+      ok: false,
+      error: STALE_TERM_MESSAGE,
+    });
+    expect(setSetting).not.toHaveBeenCalled();
   });
 });
 

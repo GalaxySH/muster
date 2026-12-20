@@ -68,6 +68,10 @@ export async function importRosterFromUpload(formData: FormData): Promise<Roster
     revalidatePath("/admin/roster");
     revalidatePath("/admin/responses");
     revalidatePath("/admin/non-responses");
+    if (summary.placedInDefaultGroup.length > 0) {
+      revalidatePath("/admin/groups");
+      revalidatePath("/availability");
+    }
     if (summary.closesReleased.length > 0) {
       revalidatePath("/admin/closes");
       revalidatePath("/closes");

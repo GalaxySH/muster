@@ -255,7 +255,7 @@ export const students = mysqlTable("students", {
  * No group, or no row, means no form access (PLAN.md §13).
  *
  * `assigned_auto` is the sticky marker: true when the default-assignment sweep
- * or the self-add hook placed them, false for a manual admin assignment. The
+ * or placeNewMembers placed them, false for a manual admin assignment. The
  * sweep skips anyone already marked, so an admin taking a swept student back
  * out is not undone. That is why removing someone keeps their row with a null
  * group, and why deleting a group nulls the column and leaves the rows.

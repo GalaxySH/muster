@@ -7,6 +7,7 @@ import {
   inGroup,
   inNoGroup,
   inTestGroup,
+  placeNewMembers,
   unassignMembers,
 } from "./membership";
 
@@ -102,8 +103,104 @@ describe("unassignMembers", () => {
   it("clears the group and leaves the auto marker alone", async () => {
     const { db, writes } = fakeDb();
     await unassignMembers(db, "2026-fall", ["a@wisc.edu"]);
-    expect(writes).toEqual([
-      { op: "update", table: "term_members", set: { groupId: null } },
+    expect(writes).toEqual([{ op: "update", table: "term_members", set: { groupId: null } }]);
+  });
+});
+
+describe("placeNewMembers", () => {
+  /**
+   * Answers each select by the table it reads: the current-term pointer
+   * (app_settings joined to terms), the toggle (app_settings) and the default
+   * group (groups), in the order placeNewMembers asks.
+   */
+  function placingDb(opts: {
+    currentTerm: string;
+    toggle: string | null;
+    defaultGroup: { id: string; kind: string } | null;
+  }) {
+    const { db, writes } = fakeDb();
+    const answers = [
+      [{ id: opts.currentTerm }],
+      opts.toggle === null ? [] : [{ value: opts.toggle }],
+      opts.defaultGroup ? [opts.defaultGroup] : [],
+    ];
+    const reads: string[] = [];
+    const select = () => {
+      const chain = {
+        from: (t: unknown) => {
+          reads.push(nameOf(t));
+          return chain;
+        },
+        innerJoin: () => chain,
+        where: () => chain,
+        limit: async () => answers.shift() ?? [],
+      };
+      return chain;
+    };
+    return { db: Object.assign(db as object, { select }) as never, writes, reads };
+  }
+
+  const on = {
+    currentTerm: "spring-2027",
+    toggle: "1",
+    defaultGroup: { id: "g1", kind: "default" },
+  };
+
+  it("puts new people in the current term's default group, marked automatic", async () => {
+    const { db, writes } = placingDb(on);
+    const placed = await placeNewMembers(db, "spring-2027", [
+      "a@wisc.edu",
+      "a@wisc.edu",
+      "b@wisc.edu",
     ]);
+    expect(placed).toEqual(["a@wisc.edu", "b@wisc.edu"]);
+    expect(writes).toEqual([
+      {
+        op: "upsert",
+        table: "term_members",
+        values: [
+          { termId: "spring-2027", studentEmail: "a@wisc.edu", groupId: "g1", assignedAuto: true },
+          { termId: "spring-2027", studentEmail: "b@wisc.edu", groupId: "g1", assignedAuto: true },
+        ],
+        set: { groupId: "g1", assignedAuto: true },
+      },
+    ]);
+  });
+
+  it("places nobody when the import is into a term that is not current", async () => {
+    const { db, writes, reads } = placingDb(on);
+    expect(await placeNewMembers(db, "2026-fall", ["a@wisc.edu"])).toEqual([]);
+    expect(writes).toEqual([]);
+    // It stops at the pointer: no other term's settings or groups are read.
+    expect(reads).toEqual(["app_settings"]);
+  });
+
+  it("places nobody when the toggle is off or was never set", async () => {
+    for (const toggle of ["0", null]) {
+      const { db, writes } = placingDb({ ...on, toggle });
+      expect(await placeNewMembers(db, "spring-2027", ["a@wisc.edu"])).toEqual([]);
+      expect(writes).toEqual([]);
+    }
+  });
+
+  it("places nobody when the term has no default group", async () => {
+    const { db, writes } = placingDb({ ...on, defaultGroup: null });
+    expect(await placeNewMembers(db, "spring-2027", ["a@wisc.edu"])).toEqual([]);
+    expect(writes).toEqual([]);
+  });
+
+  it("never puts a test account in the default group", async () => {
+    const { db } = placingDb(on);
+    const placed = await placeNewMembers(db, "spring-2027", [
+      "tester@test.muster.invalid",
+      "a@wisc.edu",
+    ]);
+    expect(placed).toEqual(["a@wisc.edu"]);
+  });
+
+  it("reads nothing for an empty list", async () => {
+    const { db, reads } = placingDb(on);
+    expect(await placeNewMembers(db, "spring-2027", [])).toEqual([]);
+    expect(reads).toEqual([]);
   });
 });

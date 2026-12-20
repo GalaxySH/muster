@@ -72,6 +72,7 @@ async function main() {
     console.log(`  students upserted: ${summary.studentsUpserted}`);
     console.log(`  admins upserted:   ${summary.adminsUpserted}`);
     console.log(`  taken off roster:  ${summary.deactivatedByAbsence.length}`);
+    console.log(`  default group:     ${summary.placedInDefaultGroup.length}`);
     console.log(`  rows skipped:      ${summary.skipped.length}`);
 
     if (summary.deactivatedByAbsence.length > 0) {

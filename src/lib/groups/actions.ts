@@ -5,8 +5,8 @@
  *
  * Assignment is persisted per term through `./membership`. Manual assignments
  * (picker / pasted emails) clear the sticky auto-assigned marker; the
- * default-assignment sweep sets it. The sweep is the batch "Save" action: it
- * only runs when the toggle is on and only touches genuinely-ungrouped,
+ * default-assignment sweep sets it. The sweep is the "Assign ungrouped students
+ * now" button: it only runs when the toggle is on and only touches genuinely-ungrouped,
  * never-auto-assigned students, so an admin's manual choices are never undone.
  */
 import { randomUUID } from "node:crypto";
@@ -16,7 +16,8 @@ import { getDb } from "@/lib/db";
 import { groups, students } from "@/lib/db/schema";
 import { requireAdmin, requireAdminIn } from "@/lib/auth/require-admin";
 import { normalizeEmail } from "@/lib/auth/policy";
-import { setSetting, SETTING_DEFAULT_GROUP_AUTO_ASSIGN } from "@/lib/settings";
+import { setSetting } from "@/lib/settings";
+import { SETTING_DEFAULT_GROUP_AUTO_ASSIGN } from "./constants";
 import {
   getDefaultAutoAssignEnabled,
   getDefaultGroup,
@@ -26,7 +27,7 @@ import {
 } from "./data";
 import { parseEmailList } from "./parse-emails";
 import { validateSystemMessage } from "@/lib/domain/system-message";
-import { workingTermId } from "@/lib/terms/working";
+import { currentTermId, workingTermId } from "@/lib/terms/working";
 import { assignMembers, canJoinGroup, listUnsweptEmails, unassignMembers } from "./membership";
 
 export interface ActionResult {
@@ -182,7 +183,7 @@ export async function setGroupMessage(
 }
 
 /**
- * Re-point the default group: the one the sweep/self-add hook drop ungrouped
+ * Re-point the default group: the one the sweep and placeNewMembers drop ungrouped
  * students into (PLAN §13). Exactly one group holds the flag; flipping it is
  * transactional so a crash can't leave zero or two defaults.
  */
@@ -343,10 +344,20 @@ export async function unassignStudents(emails: string[], termId: string): Promis
   return { ok: true };
 }
 
-/** Persist the default-assignment toggle (PLAN §13). */
-export async function setDefaultAutoAssign(enabled: boolean): Promise<ActionResult> {
-  const gate = await requireAdmin();
+/**
+ * Persist the default-assignment toggle (PLAN §13). It is one global setting,
+ * but new students are only auto-assigned in the current term
+ * (`placeNewMembers`), so it is only changed from the current term's page.
+ */
+export async function setDefaultAutoAssign(
+  enabled: boolean,
+  termId: string,
+): Promise<ActionResult> {
+  const gate = await requireAdminIn(termId);
   if (!gate.ok) return gate;
+  if (termId !== (await currentTermId())) {
+    return { ok: false, error: "Switch to the current semester to change this." };
+  }
   await setSetting(SETTING_DEFAULT_GROUP_AUTO_ASSIGN, enabled ? "1" : "0");
   revalidateGroups();
   return { ok: true };
@@ -358,8 +369,8 @@ export interface SweepResult extends ActionResult {
 }
 
 /**
- * The batch "Save" action (PLAN §13): if the toggle is on, assign the default
- * group to every ungrouped, never-auto-assigned student and mark them auto
+ * The "Assign ungrouped students now" button (PLAN §13): if the toggle is on,
+ * assign the default group to every ungrouped, never-auto-assigned student and mark them auto
  * (sticky). A no-op when the toggle is off. Idempotent: already-grouped and
  * already-auto students are skipped.
  */

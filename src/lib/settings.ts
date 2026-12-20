@@ -39,8 +39,6 @@ export const SETTING_CLOSES_SHEET_ID = "closes_sheet_id";
 export const SETTING_CLOSES_SHEET_SYNCED_AT = "closes_sheet_synced_at";
 export const SETTING_SCHEDULE_SHEET_ID = "schedule_sheet_id";
 export const SETTING_SCHEDULE_SHEET_SYNCED_AT = "schedule_sheet_synced_at";
-/** "1"/"0": whether ungrouped students get swept into the default group (PLAN §13). Absent ⇒ off. */
-export const SETTING_DEFAULT_GROUP_AUTO_ASSIGN = "default_group_auto_assign";
 /** "1"/"0": master switch for outbound email. Absent ⇒ enabled (the default). */
 export const SETTING_EMAIL_SENDING_ENABLED = "email_sending_enabled";
 /** "1"/"0": the daily schedule-change digest (roadmap 3.1). Absent ⇒ enabled. */
